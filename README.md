@@ -11,8 +11,9 @@ Start empty with independent uniform key homes, no deletion and no relocation. W
 | [Expected insertion time for fixed quadratic probing](notes/large/quadratic_probing.pdf) | Sharp mean of order u | n ≥ u^(3+δ), for every fixed δ > 0 |
 | [Quadratic probing at every load](notes/all-loads/quadratic_probing_all_loads.pdf) | Upper bound O(u log(2 min(m,u))^(5/2)) | Every load in both families |
 | [Quadratic probing near capacity](notes/near-capacity/quadratic_probing_near_capacity.pdf) | Sharp mean of order u, also a moment above one | m ≤ n^a for any fixed a < 0.2503 |
+| [Quadratic probing below the square-root scale](notes/sparse/quadratic_probing_sparse.pdf) | Sharp mean of order u, also conditional on a typical table | m ≤ √n / log(2n)^C for an absolute C, hence any fixed power below 1/2 |
 
-The proofs are unreviewed. For instance, m near √n lies between the sharp regimes. Sections 10–11 of the near-capacity paper show an obstruction to extending one lemma literally and describe a sufficient condition on the actual insertion history. The two models should be distinguished from square probing at arbitrary composite sizes, for which a uniform sharp claim fails.
+The proofs are unreviewed. The fourth draft proves the cumulative probability bound in Section 11 of the near-capacity draft for the new range. It uses total probability over a group of holes. The corresponding bound on each individual hole faces the obstruction in Section 10 of the near-capacity draft. Loads around m = √n and up to the large-table range still require a sharp bound. The two models should be distinguished from square probing at arbitrary composite sizes, for which a uniform sharp claim fails.
 
 ## Reading and reproduction
 

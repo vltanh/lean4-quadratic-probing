@@ -1,0 +1,8 @@
+Exponent inequalities passed
+Reciprocals 228 groups, 2592 lifts, 1963 factorizations
+Triangular half-period cancellations 1974
+n = 8 group inequalities 7644 survival bounds 1568
+n = 11 group inequalities 77990 survival bounds 25872
+n = 13 group inequalities 381186 survival bounds 96096
+n = 13 greedy stopping paths 37492
+n = 16 greedy stopping paths 136192
