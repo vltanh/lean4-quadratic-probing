@@ -1,0 +1,17 @@
+# Lean and Python build products
+.lake/
+*.olean
+*.ilean
+__pycache__/
+*.py[cod]
+
+# TeX build products (the papers themselves are tracked)
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.toc
+*.new
+/build/
