@@ -1,0 +1,489 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,headheight=15pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{teal}{HTML}{006E6B}
+\definecolor{soft}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Quadratic probing near capacity}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}ALGORITHMS \enspace / \enspace HASH TABLES}
+\fancyhead[R]{\small\sffamily\color{ink}Proof draft \enspace $\cdot$ \enspace 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Quadratic probing near capacity}
+\fancyfoot[R]{\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\linespread{1.06}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[2]{\noindent{\Large\bfseries\sffamily\color{ink}\textcolor{teal}{#1}\quad #2}\par\vspace{4pt}}
+\newcommand{\hd}[1]{\par\smallskip{\bfseries\sffamily\color{teal}#1}\par\nopagebreak}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
+\newcommand{\e}{\varepsilon}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ex}{\mathrm e}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ms}{\mathcal M}
+\newcommand{\vs}{\mathcal V}
+\newcommand{\ws}{\mathcal W}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ph}{\varphi}
+\newcommand{\CZ}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\begin{document}
+\raggedbottom
+{\fontsize{26}{30}\selectfont\bfseries\sffamily\color{ink}Quadratic probing near capacity\par}
+\vspace{6pt}
+{\large\sffamily\color{teal}A bound on the probability that a specified set of holes survives\par}
+\medskip
+
+Start with $n$ empty slots. Insert distinct keys without relocations or deletions. Each key has an independent uniform home $h\in\Z/n\Z$ and probes $h+p_i$ for $i=0,1,\ldots$ until it reaches a free slot. We use two standard orders.
+\begin{itemize}
+\item For an odd prime $n$, take $p_i=i^2$ and, if necessary after $n$ probes, scan the table from home as in [1].
+\item For $n$ a power of two, take $p_i=i(i+1)/2$. These offsets permute the table within $n$ probes.
+\end{itemize}
+Let $F_j$ be the set of $j$ holes after $n-j$ insertions. With $m$ holes write $u=n/m$ and let $T_m$ count the probes for a fresh key, including its last probe.
+
+\boxtext{\textbf{Theorem 1.} For either order, for every fixed $a<0.2503$ and all $1\le m\le n^a$,
+\[
+                        \E T_m=\Theta_a(u).
+\]
+More strongly, for any fixed $A>0$, with probability at least $1-n^{-A}$ over the insertion sequence, the conditional mean over a fresh uniform home is $O_{A,a}(u)$ simultaneously at all these loads.}
+
+\hd{What changes near capacity}
+A bound for every prescribed vacancy set would be false for the triangular order. There are sets with mean cost $\Omega(u\log m)$ even with arbitrarily large $n$ relative to $m$ [4, Section 8]. We exploit the random history. A small subset of the final holes suffices to describe a short list of candidates for the rest whenever too many homes miss. A specified set has very little chance of surviving the intervening insertions.
+
+For $a<1/4$ this argument needs only standard pair estimates. Crossing $1/4$ uses two extra steps. For primes we average the large errors via a theorem of Ping Xi [2] and a fixed-count concentration bound. For powers of two we prove cancellation in a sum of Kloosterman sums using elementary differencing.
+
+\hd{Status}
+This is an unreviewed proof draft. The exponents are chosen to leave slack. The uniform conjecture at every load is still open in this argument. In particular $m\asymp\sqrt n$ is outside its range. Sections 1--3 give the probabilistic argument, Sections 4--8 prove the arithmetic inputs, and Sections 9--11 analyze the remaining gap.
+\newpage
+\sect{1}{Two estimates on the table with more holes}
+Write $M=\lfloor n^{0.2503}\rfloor$ and $G=F_M$. We may take $n$ sufficiently large. All estimates are uniform thereafter. Fix a sufficiently small absolute $c_0>0$, as specified below. For $k\le n/4$ put
+\[
+ S_k=\{p_i:0\le i<k\},\qquad
+ N_k(d)=\#\{(i,j):0\le i,j<k,\ p_i-p_j=d\bmod n\}.
+\]
+Here $|S_k|=k$. For squares this follows by factoring a difference. For triangles a repeat would imply $2n\mid(i-j)(i+j+1)$ with one factor odd and the other nonzero and smaller than $2n$ in magnitude.
+
+\hd{Lemma 1}
+Except on an event of probability at most $n^{-B}$ for any fixed $B>0$, the following hold on $G$. We take $n$ sufficiently large depending on $B$.
+\begin{enumerate}
+\item For every $2\le j\le M$, every $Y\subseteq G$ with $|Y|=j$, and every $x\in Y$, a fresh key fills $x$ in the table with holes $Y$ with probability at least $\gamma/j$, for an absolute $\gamma>0$.
+\item Suppose $1\le m\le M$, $n/m\le k\le n/4$, $L=km/n$. There is a deterministic nonnegative function $g$ supported on $S_k$, bounded by one and with mean $\mu\asymp k/n$ on the group. For all $Y\subseteq G$ with $|Y|=s\ge m$,
+\[
+ \frac{\Var_h\left(\sum_{x\in Y}g(x-h)\right)}{(s\mu)^2}
+                 \le C\left(\frac{m}{sL}+L^{-1.05}\right).       \tag{1}
+\]
+\end{enumerate}
+The event in this lemma is measurable from $G$ alone. In particular the assertions hold for subsets selected by subsequent insertions.
+
+\hd{How (i) follows from overlap estimates}
+For $t=\lfloor c_0 n/j\rfloor$, it suffices to have
+\[
+                 \sum_{y\in Y\setminus\{x\}}N_t(y-x)
+                                  \le C_0 jt^2/n .              \tag{2}
+\]
+The $t$ distinct homes $x-S_t$ probe $x$ within $t$ steps. The sum bounds the number that could also probe another hole within those steps. Choose $c_0<\min(1/8,1/(2C_0))$ and then $n$ large enough that $t\ge c_0n/(2j)$. At least $t/2$ homes fill $x$. This gives $\gamma=c_0/4$. The constant $C_0$ in Sections 5 and 8 can be chosen independently of the fixed $c_0$ by taking $n$ sufficiently large after that choice.
+\newpage
+\sect{2}{Encoding a set with many misses}
+Fix a realization of $G$ satisfying Lemma 1. All probabilities over subsequent insertions in this section are conditional on this realization. From (i), for a specified $m$-subset $U\subseteq G$,
+\[
+ \Pp(F_m=U\mid G)\le\prod_{j=m+1}^{M}(1-\gamma m/j)
+                    \le(2m/M)^{\gamma m}.                      \tag{3}
+\]
+Indeed, as long as all members of $U$ are still free their filling events for the next key are disjoint. At $m$ holes, survival of all of $U$ forces equality. The logarithmic sum is at least $\log((M+1)/(m+1))$.
+
+For a candidate set $U$ define $p_k(U)$ as the fraction of homes missing $U$ for the first $k$ probes. Take $0<\eta<\gamma/8$, $r=\lfloor\eta m\rfloor$, and assume $m\ge2/\eta$. Use the notation of (1). Suppose $p_k(U)>\alpha>0$. We show that whenever
+\[
+         \alpha\ge e^{-c_1 L},\qquad \alpha\ge 8C L^{-1.05},    \tag{4}
+\]
+a subset $J\subseteq U$ of size at most $r$ determines a set $D_J\subseteq G$ such that
+\[
+          U\subseteq J\cup D_J,\qquad
+          |D_J|\le m+\frac{8C m}{\alpha L}.                    \tag{5}
+\]
+Here $c_1>0$ is sufficiently small depending on $\eta$ and the lower bound on $\mu/(k/n)$.
+
+\hd{Greedy selection}
+Start with $J$ empty. Let $H=H_J$ be the homes missing all holes in $J$ in the first $k$ probes. While possible select $x\in U\setminus J$ that covers at least $\mu |H|/2$ of those homes, meaning $x-h\in S_k$, and add it to $J$. After $r$ selections the uncovered fraction would be at most $\exp(-\mu r/2)\le e^{-c_1 L}$. This contradicts $p_k(U)>\alpha$. Hence the procedure stops earlier. The set $H$ at that time has density greater than $\alpha$.
+
+Define $D_J$ to consist of all $x\in G$ covering fewer than $\mu|H|/2$ of the homes in $H$. This depends only on $J,G,k$ and the chosen weights. It contains $U\setminus J$. Put $s=|D_J|$. If $s\ge m$, the mean of $\sum_{x\in D_J}g(x-h)$ over $h\in H$ is at most $s\mu/2$, since $g\le\one_{S_k}$. The variance over all homes is therefore at least $\alpha(s\mu)^2/4$ by Jensen's inequality. Apply (1) and (4) to obtain $s\le 8C m/(\alpha L)$. For $s<m$ the other term in (5) suffices. This proves (5).
+
+The variance argument is used only to restrict the list of possible surviving slots. Its $1/L$ term will be reduced by the small probability in (3).
+\newpage
+\sect{3}{Counting the candidates and summing the tail}
+Let $R=M/m$ and suppose $R$ is sufficiently large depending only on absolute constants. Choose
+\[
+       \alpha=e^{-c_1 L}+8C L^{-1.05}+ R^{-\gamma/4}/L .
+\]
+If $\alpha\ge1$ there is no bad set. Otherwise (5) gives $|J\cup D_J|\le C_2mR^{\gamma/4}$. Every bad $U$ can be counted by choosing $J$ inside $G$ and then choosing $U$ inside this list. Thus their number is at most
+\[
+   \left(\sum_{i\le r}\binom{M}{i}\right)(e C_2 R^{\gamma/4})^m
+     \le (eR/\eta)^{\eta m}(e C_2 R^{\gamma/4})^m .
+\]
+For the last estimate use the binomial sum bound $(eM/r)^r$ and monotonicity in $r$. Multiplication by (3), using $\eta<\gamma/8$, gives
+\[
+           \Pp(p_k(F_m)>\alpha\mid G)\le R^{-\gamma m/2}         \tag{6}
+\]
+for all sufficiently large $R$. We did not condition on the greedy choices in applying (3). All possible descriptions are enumerated before the probability estimate.
+
+\hd{A bound uniform in the load}
+For fixed $a<0.2503$ and $m\le n^a$, $R\ge n^{(0.2503-a)/2}$ for large $n$. Choose any $B>0$. There is a constant $m_0=m_0(B,a)$ such that for $m\ge m_0$ the bound (6) is at most $n^{-B-4}$. Taking the union over $m,k$ and using Lemma 1 with exponent $B+2$ gives failure probability at most $n^{-B}$. For $m<m_0$, simply use $T_m\le2n\le2m_0u$.
+
+On success, sum the miss probabilities for $m\ge m_0$. The terms below $u$ cost $O(u)$. In the range $u\le k\le n/4$ the exponential and $L^{-1.05}$ terms sum to $O(u)$. The last term costs at most
+\[
+               O\left(u R^{-\gamma/4}\log(2m)\right)=O_a(u).
+\]
+Through $2n$, the rest costs $O(u)$ by monotonicity at $\lfloor n/4\rfloor$ where $L\asymp m$. This proves the conditional mean assertion of Theorem 1. Taking $B=3$ and using $T_m\le2n$ on the exceptional event proves the mean upper bound. For the lower bound, any prescribed probe hits with probability $m/n$ given the layout, so $\Pp_h(T_m\le k)\le k/u$. Sum the complementary estimate through $\lfloor u/2\rfloor$. Bounded $n$ can be included by enlarging constants.\hfill$\square$
+
+Only Lemma 1 remains. The same argument before the final summation gives a moment of order $1+\delta$ for sufficiently small $\delta>0$ depending on $a$. We quantify this in Section 9.
+\newpage
+\sect{4}{Prime squares and a bilinear estimate}
+Take $n=p$ prime and $c_0p/(2M)\le k\le p/4$. Fix one of two smooth real nonnegative functions $w$. For (2) take $w$ compactly supported in $(-2,2)$ and at least one on $[0,1]$. For (1) take $w$ supported in $(0,1)$, bounded by one and positive on an interval. Set
+\[
+ g(z)=\sum_{i^2\equiv z\bmod p}w(i/k),\quad W=\sum_zg(z)\asymp k,\quad
+ J(d)=\frac p{W^2}\sum_z g(z)g(z+d)-1.
+\]
+The two definitions are used separately. In the second case $g\le1$ by injectivity on the support. Write $e_q(v)=\exp(2\pi i v/q)$. We claim for $d\ne0$ that
+\begin{align}
+ |J(d)|&\ll_\xi p^\xi\quad(\xi>0),\qquad
+ |J(d)|\ll (p/k)^2/\sqrt p,                                  \tag{7}\\
+ \#\{d\ne0: |J(d)|>p^{-0.0008}\}&\le 2p^{0.498}.               \tag{8}
+\end{align}
+For the first bound, the nonzero integer difference of two squares in the support has $O(1+k^2/p)$ possible lifts of $d$, each with $O_\xi(p^\xi)$ representations by the divisor bound. Here $k^2\ge p$ for large $p$.
+
+\hd{Fourier expansion}
+Define $\widehat w(y)=\int_{\R}w(t)\exp(-2\pi i ty)\,dt$. For $b\ne0\bmod p$, Poisson summation by residue class and completion of the square give
+\[
+ \sum_zg(z)e_p(bz)=\frac{k}{p}\,G(b)\sum_{l\in\Z}
+       \widehat w(lk/p)e_p(-\overline{4b}\,l^2),
+ \quad G(b)=\sum_{z\bmod p}e_p(bz^2).
+\]
+Bars on residues denote inverses. Orthogonality after differencing gives $|G(b)|^2=p$. Fourier inversion for the correlation, omitting the zero frequency, gives
+\[
+ J(d)=\frac{k^2}{pW^2}
+ \sum_{l,r\in\Z}\widehat w(lk/p)\overline{\widehat w(rk/p)}
+ \sum_{b\ne0}e_p(-bd-\overline{4b}(l^2-r^2)).
+\]
+For $d\ne0$ the inner sum is $\sqrt p\,\mathrm{Kl}_2(d(l^2-r^2)/4;p)$ with
+\[
+             \mathrm{Kl}_2(t;p)=p^{-1/2}\sum_{x\ne0} e_p(x+t\bar x).
+\]
+The classical Weil bound gives absolute value at most two for the normalized sum, including $t=0$ by inspection. Rapid decay gives $\sum_l|\widehat w(lk/p)|\ll p/k$, proving the other bound in (7).
+\newpage
+\sect{4\,a}{Bounding the number of exceptional differences}
+Truncate both dual indices at $P=\lfloor p^{0.25065}\rfloor$. The error in $J$ is $O(p^{-10})$ by rapid decay, since $p/k\ll_{c_0}p^{0.2503}$. The terms with $l^2=r^2$ cost $O(P/p)$ for $d\ne0$. Put $I=[-\lfloor p^{0.5007}\rfloor,\lfloor p^{0.5007}\rfloor]$ in $\mathbb F_p$. For large $p$ it contains all the differences used here. Grouping the nonzero ones gives
+\[
+      J(d)=\frac{k^2}{\sqrt p\,W^2}\sum_{v\in I}
+              \beta_v\,\mathrm{Kl}_2(dv/4;p)+O(p^{-0.7}).
+\]
+Here $\beta_0=0$ and $\|\beta\|_\infty\ll p^{0.00005}$ by factoring $l^2-r^2=v$. There is no wraparound.
+
+\hd{Input from Xi [2, Theorem 1.2]}
+For a set $D\subset\mathbb F_p^\times$ of size $D_0=\lceil p^{0.498}\rceil$, $N=|I|\asymp p^{0.5007}$, and $|\alpha_d|\le1$, the theorem with rank two, doubling constant $\lambda=2$ and $r=18$ gives
+\begin{align*}
+ \left|\sum_{d\in D,v\in I}\alpha_d\beta_v\,\mathrm{Kl}_2(dv/4;p)\right|
+ &\ll \|\beta\|_2 D_0 N^{1/2}
+  \left[D_0^{-1/2}+
+     \left(\frac{p^{3+9\lambda/(4r)}}{D_0^4N^3}\right)^{1/(8r)}
+           (\log p)^{1/(2r)}\right].
+\end{align*}
+Indeed $|I+I|\le2|I|$, and the three factors called $\gamma_i$ there are bounded since $N^{3/2}<p$ and $r\ge3$. The scalar $1/4$ is nonzero. One can alternatively split $I$ into two intervals excluding zero. The exponent of the fraction after the root is
+\[
+    \frac{3.25-4(0.498)-3(0.5007)}{144}
+                  =-0.2441/144<-0.00169 .
+\]
+The bracket is $O(p^{-0.00165})$ including the logarithm. With $\|\beta\|_2\ll N^{1/2}p^{0.00005}$ and $\alpha_d$ chosen to align the terms of $J(d)$, this yields
+\[
+  D_0^{-1}\sum_{d\in D}|J(d)|\ll
+         p^{-1/2+0.5007+0.00005-0.00165}+p^{-0.7}
+          \ll p^{-0.0009}.
+\]
+Thus $D$ cannot consist solely of differences with $|J(d)|>p^{-0.0008}$ once $p$ is large. This proves (8).
+
+The estimate is needed only for a deterministic family of exceptional sets computed from $k$ and $w$. The vacancy set has not yet been used.
+\newpage
+\sect{5}{From exceptional differences to prime tables}
+Write $E_k$ for the set in (8), separately for each weight. We need the following elementary consequence of the fixed-load comparison in [3, 4]. For any deterministic set $S$ of size $b>0$,
+\[
+  \Pp\{|G\cap S|>Mb/p+z\}\le\exp(-z^2/(4b))\qquad(z>0).         \tag{9}
+\]
+Here is a proof. Let $X_j$ count occupied slots in $S$ after $j$ inputs, $c=b/p$, and $D_j=\Pp(X_j\le r)$ for fixed $r$. Skip input $i$ and replay the others. The original occupied set contains the reduced one with one extra slot, as any later differing placement moves the discrepancy. Thus $X_j^{(-i)}\le X_j\le X_j^{(-i)}+1$ and $X_j^{(-i)}$ has the law of $X_{j-1}$.
+
+Let $d_i$ be the Doob increments of $X_j$ in arrival order. The coupling gives $|d_i|\le1$. Given the prefix before $i$, the increment has mean zero and is independent of the skipped event. Since $\E X_j=cj$ by translation invariance, we obtain
+\[
+ (cj-r)D_j\le \sum_{i=1}^j\E\!\left[d_i
+    (\one_{X_j^{(-i)}\le r}-\one_{X_j\le r})\right]\le j(D_{j-1}-D_j).
+\]
+With $s=p-M$, $r=cs-z\ge0$, iterate for $r/c<j\le s$ and use $\log(1+y)\ge y/2$ on $[0,1]$. The resulting negative log is at least $(2p)^{-1}\int_{r/c}^s(ct-r)\,dt=z^2/(4b)$. A negative threshold is impossible. This proves (9).
+
+\hd{Uniform control of the rows}
+Apply (9) to all translates of all $E_k$, using a union bound over at most $2p^2$ tests. Except with probability at most $p^{-B}$, for every $x,k$ and both weights,
+\[
+  |G\cap(x+E_k)|\ll_B 1+p^{0.249}\sqrt{\log p}.
+\]
+Thus for any subset $Y\subseteq G$ of size $s\ge p^{0.24995}$, (7) with $\xi=0.00001$ gives
+\[
+     \frac1s\sum_{y\in Y,\ y\ne x}|J(y-x)|
+             \ll_B p^{-0.0008}+p^{0.24901-0.24995}\sqrt{\log p}
+             \ll_B p^{-0.0008}.                               \tag{10}
+\]
+For (2) take $s=j$ and the majorant. If $j<p^{0.24995}$ use (7) directly, giving $O_{c_0}(p^{-0.0001})$ per difference. In both cases the average tends to zero. Multiplying by $W^2/p$ gives (2) with $C_0$ depending only on the majorant.
+\newpage
+\sect{5\,a}{Verification of the variance estimate}
+In the setting of (1), use the weight supported inside the prefix. The diagonal contributes at most $s\mu$ to the variance since $0\le g\le1$. For $x\ne y$ the covariance over the fresh home is exactly $\mu^2J(y-x)$. Consequently the variance divided by the squared mean is at most
+\[
+                  \frac1{s\mu}
+       +\max_{x\in Y}\frac1s\sum_{y\in Y,\ y\ne x}|J(y-x)|.
+\]
+The first term is $O(m/(sL))$. For $m<p^{0.24995}$ use (7) and $p/k=m/L$, obtaining $O(p^{-0.0001}/L^2)$ for the second term. Otherwise $s\ge m\ge p^{0.24995}$, so by (10) and (7) the second term is
+\[
+ \ll_B \min\{p^{-0.0008},p^{0.0006}/L^2\}
+ \le p^{-0.0008(0.475)+0.0006(0.525)}L^{-1.05}.
+\]
+The exponent is $-0.000065$. This proves (1) and completes Lemma 1 for primes. Constants depending on $B$ in terms with strictly negative powers can be absorbed by taking $p$ sufficiently large.
+
+\hd{Why an average suffices}
+The pointwise estimate in (7) becomes too large near $m=p^{0.2503}$ and $k=p/m$. The only differences that matter in each row are the differences from the given slot to other holes actually present. The number of those inside $E_k$ is bounded simultaneously at the earlier stage $G$. The same bound continues to hold for all subsequent subsets, even if their distribution is strongly biased.
+
+\hd{A shorter version below the fourth root}
+If only the result for every fixed $a<1/4$ is sought, choose $M=\lfloor p^{a'}\rfloor$ with $a<a'<1/4$ and $a'>0$. The second bound of (7) is then $o(1)$ at the prefix in (2) and $O(L^{-2})$ in (1). Neither the bilinear theorem nor the concentration estimate is needed. In this range the argument even allows any prescribed configuration at the earlier stage with $M$ holes, followed by independent random insertions.
+
+The same simplification applies for the triangular model via the first estimate of (11) below. This separates the probabilistic mechanism from the refinement used to cross the exponent $1/4$.
+\newpage
+\sect{6}{Pairs of triangular probes}
+Let $n$ be a power of two. For $d\ne0$ and $k\le n/4$ we will show
+\[
+ N_k(d)\le \frac{k^2}n+
+ \begin{cases}
+ O(\sqrt n\log^2(2n))&\text{always},\\
+ O(n^{0.498})&\text{if } k\le n^{0.751}.
+ \end{cases}                                                   \tag{11}
+\]
+Write $P(i)=i(i+1)/2$. First count pairs $0\le i<j<k$ with $P(j)-P(i)=d\bmod n$. Put $x=j-i$ and $y=j+i+1$. These have opposite parity, $0<x<y$ and $x+y\le2k-1$. Conversely every such pair gives a unique $i,j$.
+
+Write $1\le d<n$, $d=2^v d'$ with $d'$ odd, $q=n/2^v$ and $D=2^{v+1}=2n/q$. The congruence is $xy=2d\bmod 2n$. One factor is odd, say $z$, and the other is $Db$ with $b$ odd. Sorting the factors restores $x<y$. Thus we need precisely
+\[
+    b>0\text{ odd},\quad Db<2k,\quad 1\le z<2k-Db,\quad
+                    z=d'\bar b\bmod q .
+\]
+In particular $z$ is automatically odd. The zero Fourier mode for the last congruence contributes at most
+\[
+     \frac1q\sum_{b>0,\ b\ {\rm odd}}(2k-Db)_+
+       \le\frac1{2q}\int_0^\infty(2k-Ds)_+\,ds=\frac{k^2}{2n}.
+\]
+This uses convexity on the positive half-line and the midpoint inequality on consecutive intervals of length two.
+
+For each nonzero $a\bmod q$, summing $e_q(az)$ from $1$ to $2k-Db-1$ gives $(e_q(a)-e_q(a(2k-Db)))/(1-e_q(a))$. Let $I$ be the integer interval $1\le b<2k/D$, of size at most $kq/n$. With $|a|_q=\min(a,q-a)$ for the positive representative, the total error is bounded by an absolute constant times
+\[
+  \sum_{a=1}^{q-1}\frac1{|a|_q}
+       \max_{B\in\{0,-aD\}}\left|
+          \sum_{b\in I,\ b\ {\rm odd}}e_q(-ad'\bar b+B b)\right| .    \tag{12}
+\]
+We need cancellation beyond the usual bound for these incomplete sums when $k\le n^{0.751}$. Once (12) is bounded, add the same count with $-d$ in place of $d$ for the opposite order. This supplies the exact leading upper coefficient in (11).
+\newpage
+\sect{7}{Complete sums at a power of two}
+Use $K_q(A,B)=\sum_{b\bmod q,\ b\ {\rm odd}}e_q(A\bar b+B b)$. If $A\ne0\bmod q$ and $g=\gcd(A,q)$, then
+\[
+                      |K_q(A,B)|\ll\sqrt{qg}.                  \tag{13}
+\]
+Indeed divide both coefficients and $q$ by their common divisor $g_0=\gcd(A,B,q)$, multiplying the smaller sum by $g_0$. Write $Q=q/g_0=2^s$, and let the two reduced coefficients be $a,b$. At least one is odd. Put $l=\lfloor s/2\rfloor$. Group the summation variable by its odd residue $z$ modulo $2^{s-l}$. Expanding the inverse at $z+2^{s-l}t$ gives
+\[
+   K_Q(a,b)=2^l\!\!\sum_{\substack{z\bmod 2^{s-l},\ z\ {\rm odd}\\
+                                  b z^2\equiv a\bmod 2^l}}
+                           e_Q(a\bar z+bz).                      \tag{14}
+\]
+The phases do not depend on the chosen lifts. If $l\ge1$, both coefficients must be odd for a nonzero sum. The equation has at most four roots modulo $2^l$, since the quotient of two roots squares to one. For $l\ge3$, one of the two factors of $x^2-1$ has valuation one for odd $x$, hence $x=\pm1\bmod 2^{l-1}$ for any root. Smaller cases are immediate. Each root has at most two lifts in (14). This proves (13), including $s=1$ by inspection. In particular if $q/g\ge4$, nonvanishing requires $g\mid B$ and $B/g$ odd.
+
+\hd{A useful expression for the phase}
+Suppose $s$ is large and $a,b$ odd. The sum vanishes unless $ab=1\bmod8$. In that case choose a square root $z_0$ of $a/b$ in the 2-adic integers. To see existence, start with an odd square root modulo eight. A root modulo $2^j$, $j\ge3$, can be changed by $2^{j-1}$ to toggle the next digit of its square. The resulting sequence converges to a root. All calculations below can equivalently be made at finite precision with extra digits.
+
+The roots used in (14) are exactly
+\[
+ z=\sigma z_0+2^{l-1}t,\quad \sigma=\pm1,\quad
+                     0\le t<2^{s-2l+1}.
+\]
+The phase is $2\sigma b z_0+b\,(\sigma z_0)^{-1}2^{2l-2}t^2\bmod Q$, because the linear term cancels and $3(l-1)\ge s$. Thus $K_Q(a,b)/\sqrt Q$ is a sum of two terms
+\[
+         c_\sigma e_Q(2\sigma b z_0),\qquad |c_\sigma|\le4 ,    \tag{15}
+\]
+where $c_\sigma$ depends only on $s$, the sign, and the residues of $b,z_0$ modulo eight. This last dependence follows from $s-(2l-2)\le3$.
+\newpage
+\sect{7\,a}{Cancellation as the second coefficient varies}
+For $n^{0.984}\le Q=2^s\le n$, $a$ odd, real $\theta$, and an interval $J$ of $H$ consecutive integers with $n^{0.239}\le H\le 2n$, we claim
+\[
+ \left|\sum_{b\in J,\ b\ {\rm odd}}
+    \frac{K_Q(a,b)}{\sqrt Q}\exp(2\pi i\theta b)\right|
+                      \ll H n^{-0.004}.                         \tag{16}
+\]
+All exponents here refer to the original table size $n$. It suffices to prove this for sufficiently large $n$.
+
+Put $t=\lceil s/6\rceil+4$. Split $b=b_0+2^t h$ according to its odd residue $b_0$ modulo $2^t$. Omit classes with $ab_0\ne1\bmod8$. Choose $w_0^2=ab_0$ in the 2-adic integers and set
+\[
+ w(h)=w_0\sum_{j\ge0}\binom{1/2}{j}(2^t h/b_0)^j .
+\]
+This series converges and squares to $ab$. Indeed the valuation of each term with $j\ge1$ is at least $j(t-2)$ by the factorial bound $v_2(j!)\le j$. The formal binomial identity therefore applies. We can use $z_0=w(h)/b$ in (15), whose residue modulo eight stays fixed. Terms with $j\ge6$ vanish modulo $2^s$ even before multiplication by two. Consequently each phase in (15), including the linear twist, is an ordinary real polynomial phase of degree five in $h$ modulo one.
+
+Its leading coefficient has exact denominator
+\[
+          R=2^{s-5t+7},\qquad n^{0.16}\le R\le n^{0.167} ,
+\]
+since $2\binom{1/2}{5}=7/128$ and $w_0,b_0$ are odd. Each progression has length $U\asymp H/2^t\ge n^{0.072}$ for sufficiently large $n$. The classical degree-five Weyl inequality for a reduced leading coefficient of denominator $R$ bounds the normalized sum by
+\[
+       O_\xi\left(U^\xi(U^{-1}+R^{-1}+R U^{-5})^{1/16}\right)
+                         \ll n^{-0.004}
+\]
+with, for example, $\xi=0.0001$. Summing over the progressions proves (16).
+
+\hd{The differencing estimate used here}
+For completeness, four applications of differencing and Cauchy--Schwarz to a length-$U$ sum $S$ give
+\[
+ |S/U|^{16}\ll U^{-1}+U^{-5}\sum_{j\le U^4}\tau_4(j)
+              \min(U,\|120\alpha j\|^{-1}),
+\]
+where $\alpha$ is the leading coefficient, $\|\cdot\|$ denotes distance to an integer and $\tau_4$ counts ordered positive four-factor products. The next page gives the details.
+\newpage
+\sect{7\,b}{Completion over a short interval}
+At differencing step $i$, the bound for $|S|^{2^i}$ is $O(U^{2^i-i-1})$ times the sum over $i$ shifts of magnitude below $U$ of the absolute sum of the $i$-fold difference on the intersected interval. The first step follows by expanding the square. To advance, square, apply Cauchy--Schwarz to the $O(U^i)$ shift choices, and expand each inner square. At step four a zero shift costs $O(U^{-1})$ after normalization. Otherwise the linear coefficient is $120\alpha$ times the product of shifts. The geometric sum and grouping by absolute product give the displayed bound on the previous page.
+
+The denominator of $120\alpha$ is comparable to $R$. In each complete or partial block of that length the sum of the minima is $O(U+R\log(2R))$ by spacing. Use $\tau_4(j)\ll_\xi j^\xi$ from prime factorization, group into $O(1+U^4/R)$ blocks, and absorb logs into arbitrarily small powers of $U$ since $R\le U^3$ here. This gives the stated Weyl estimate in the required range.
+
+\hd{Returning to (12)}
+For $A=-ad'$ put $g=\gcd(a,q)=\gcd(A,q)$. Completing the incomplete sum gives
+\[
+    \sum_{h\bmod q} c_h K_q(A,B+h),\qquad
+    c_h=q^{-1}\sum_{b\in I} e_q(-hb).
+\]
+Since $|c_h|\le\min(k/n,C/|h|_q)$ with the second entry infinite at zero, the sum of their absolute values is $O(\log(2q))$. By (13) the total in (12) is at most
+\[
+ C\sqrt q\log(2q)\sum_{a=1}^{q-1}\frac{\sqrt{\gcd(a,q)}}{|a|_q}
+                           \ll\sqrt q\log^2(2q).                \tag{17}
+\]
+Indeed the group with $\gcd(a,q)=2^i$ costs $O(2^{-i/2}\log(2q))$ in the inner sum. This proves the first part of (11).
+
+Now take $k\le n^{0.751}$. When $q<n^{0.99}$, (17) is $O(n^{0.498})$. For the remaining $q$, the terms with $g>n^{0.006}$ cost $O(\sqrt q\,n^{-0.003}\log^2(2q))$ by the same geometric sum. Hence restrict to
+\[
+          q\ge n^{0.99},\quad g\le n^{0.006},\quad
+                         Q=q/g\ge n^{0.984}.
+\]
+For each such $a$, the part with $|h|_q\le n^{0.246}$ costs $O(\sqrt{qg}\,n^{-0.003})$ before the $1/|a|_q$ factor in (12), by (13) and $k/n\le n^{-0.249}$. For the other frequencies use (16).
+\newpage
+\sect{8}{Finishing the triangular estimate}
+Use signed frequency representatives and split the remaining frequencies by sign and dyadic shells $H\le |h|<2H$ with $H\ge n^{0.246}/2$. For $h\ne0$ and $I=[b_1,b_2]$ nonempty,
+\[
+ c_h=\frac{e_q(-b_1h)-e_q(-(b_2+1)h)}{q(1-e_q(-h))}.
+\]
+The reciprocal denominator has supremum and total variation $O(1/H)$ on either half-shell within $|h|\le q/2$. This follows directly by differentiation.
+
+By (14), only $g\mid B+h$ with $b=(B+h)/g$ odd can contribute, and then
+\[
+            K_q(A,B+h)=g K_Q(A/g,b).
+\]
+For a partial interval in the shell, the $b$ range before the parity restriction has length at most $H/g+2$. Each numerator phase is a linear twist in $b$. Thus the partial sum of the Kloosterman sums times either numerator phase is at most
+\[
+       O\left(\sqrt{qg}\,\frac H g n^{-0.003}\right).           \tag{18}
+\]
+To check the bound even for very short partial intervals, extend the left endpoint by starting at a point $\lceil n^{0.239}\rceil$ integers farther to the left in the $b$ variable. Express the desired sum as the difference of two sums starting there. Both lengths are at least $n^{0.239}$ and $O(H/g)$ since $H/g\gg n^{0.240}$. They are at most $2n$ for large $n$. Now (16) applies to both with a spare power of $n$.
+
+Partial summation against the reciprocal denominator gives $O(\sqrt{qg}\,n^{-0.003})$ per shell. Sum over shells and then over $a$ as in (17). Together with the earlier cases this costs $O(n^{0.497}\log^2(2n))=O(n^{0.498})$ for $q\ge n^{0.99}$. This completes (11).
+
+\hd{Lemma 1 for powers of two}
+For $k\le n^{0.751}$ and $k\ge c_0 n/(2M)$ the relative upper error in (11) is at most $C n^{1.498}/k^2$. For $k>n^{0.751}$ it is at most $C n^{1.5}\log^2(2n)/k^2$. Both are $o(1)$, proving (2). For (1) put $g=\one_{S_k}$. In the first range the relative upper error is $O(n^{-0.0014}L^{-2})$ since $m\le n^{0.2503}$. In the second range multiply the relative error by $L^{1.05}$ and use $k>n^{0.751}$ to bound it by
+\[
+       C n^{1.5-0.95(0.751)-1.05(0.7497)}\log^2(2n)=o(1).
+\]
+The normalized diagonal contribution is at most $1/(s\mu)=m/(sL)$. Summing the pair bounds proves (1) for every $G$ and finishes Theorem 1.
+\newpage
+\sect{9}{Consequences and the remaining question}
+\hd{A moment above one}
+For fixed $0<a<0.2503$ put $\kappa=(0.2503-a)/2$ and choose
+\[
+                  0<\delta<\min(0.05,\kappa\gamma/4).
+\]
+Then $\E T_m^{1+\delta}\ll_a (n/m)^{1+\delta}$ for $m\le n^a$ with any one such choice of $\delta$ fixed in terms of $a$. Indeed use the high probability tail in Section 3 with $B=4$, weighting the tail sum by $O(k^\delta)$ for $k\ge1$. After division by $u^{1+\delta}$ the exponential and $L^{-1.05}$ terms sum to $O_\delta(1)$. The last term contributes $O_\delta(R^{-\gamma/4}m^\delta)=O_\delta(1)$ by $R\ge n^\kappa$. The same estimates apply through the possible scan by monotonicity, with $L$ varying by only a constant factor after $n/4$. The exceptional contribution is at most $(2n)^{1+\delta} n^{-4}$. The cases $m<m_0$ again follow from $T_m\le2n$.
+
+\hd{What remains}
+The original target is a single constant for $\E T_m\le C n/m$ at every load. A separate earlier argument [5] treats $n\ge u^{3+\delta}$ for every fixed $\delta>0$, and [4] gives $O(u\log^{5/2}(2u))$ everywhere. All three are research drafts. In particular $m$ of order $\sqrt n$ still requires a new estimate.
+
+Lemma 1 isolates one sufficient route. Its first requirement prevents a specified collection of slots from persisting too easily. The second restricts how many earlier holes can have poor coverage of the homes left by a small selected subset. For the general argument, any fixed positive power gain in place of $0.05$ in (1) suffices. The next two sections explain why a direct extension to much larger $M$ fails and give a weaker sufficient condition. A mere bound on the mean cost at the earlier load gives neither requirement for its later subsets.
+
+\newpage
+\sect{10}{An obstruction to extending Lemma 1 unchanged}
+There is a limitation even if the arithmetic estimates can be greatly improved. The two requirements of Lemma 1 are incompatible for $M/\sqrt n\to\infty$ when imposed on \emph{every} subset of $G$. This fact concerns probe lists in general and does not disprove the conjecture for the actual insertion process.
+
+\hd{Proposition 2}
+For a table with holes $Y$, let $q_Y(x)$ be the probability that a fresh key fills $x\in Y$, and $q_Y^{>t}(x)$ the probability that it does so after more than $t$ probes. Write $p_t(Y)=\Pp_h(T_Y>t)$. Fix a configuration $G$ with $M$ holes and integers $s,t\ge1$ with $s+t+1\le j\le M$. There is a $j$-subset $Y$ of $G$ with an $x\in Y$ for which
+\[
+ q_Y(x)\le \frac1M+\frac1{s+1}
+       \E_{V\subseteq G,\,|V|=s+1}p_t(V).                     \tag{19}
+\]
+The expectation uses a uniform subset.
+
+\textbf{Proof.} Choose $x$ uniformly in $G$ and $B$ uniformly among the $s$-subsets of $G\setminus\{x\}$. Then $V=B\cup\{x\}$ is uniform of size $s+1$ and $x$ is uniform in $V$ given $V$. Thus
+\[
+       \E q_G(x)=1/M,\qquad
+       \E q_V^{>t}(x)=\E p_t(V)/(s+1).
+\]
+Take a pair with the sum no greater than its mean. There are at most $t$ homes probing $x$ within the first $t$ positions. For each of these homes that reaches a different hole of $G$ before $x$, add that earlier hole to $V$. At most $t$ additions are required. Extend arbitrarily within $G$ to size $j$. A home filling $x$ within $t$ probes now must already have filled $x$ in $G$. A home filling $x$ later would also have filled it later in $V$, since adding competitors cannot create a win for $x$. This proves (19).\hfill$\square$
+
+\hd{Consequence}
+If $M/\sqrt n\to\infty$, choose $\sqrt n\ll j\ll M$ with $j/\sqrt n\to\infty$ and $j/M\to0$, for instance $j=\lfloor\sqrt{M\sqrt n}\rfloor$. Take $s=t=\lfloor j/3\rfloor$. With $m=s+1$, $k=t$, we have $L\to\infty$. Applying (1) to $V$ gives $p_t(V)=o(1)$ since a miss forces zero weighted hits. The same conclusion holds if the exponent $1.05$ is replaced by any positive constant. Formula (19) gives $j q_Y(x)=o(1)$, contradicting (i). The construction deliberately selects blockers for one slot. Such a subset need not be typical of the actual process.
+\newpage
+\sect{11}{A weaker condition that avoids the obstruction}
+The counting argument can be used without a lower probability for every hole of every hypothetical subset. Here is a precise reduction for a target $m$ and an earlier $M$ with $R=M/m$ large.
+
+\hd{Condition on the actual sequence}
+Keep (1) for the target $m$ on a good initial set $G$. Suppose there are constants $c>0$ and $0<\beta\le1$ such that, outside an event of probability $\rho$, the actual sequence satisfies
+\[
+ \sum_{j=m+1}^M \min_{\substack{U\subseteq F_j\\|U|=m}}
+                     \sum_{x\in U}q_{F_j}(x)
+                              \ \ge\ c m\log R.                \tag{20}
+\]
+Here $G$ failing the required variance bounds may be included in $\rho$. We may replace $1.05$ in (1) by $1+\beta$. For example, (20) holds with a smaller $c$ if at each visited state all but $m/2$ holes have filling probability at least $c'/j$. Occasional failures are allowed by the sum in (20).
+
+\hd{Why the reduction is valid}
+Condition on a good $G$ and fix an $m$-subset $U\subseteq G$. Put $a_j$ equal to the minimum in (20) at the $j$-hole state. While $U$ survives, it is hit with probability at least $a_j$. Starting with value one, the process which is zero after the first such hit and otherwise equals
+\[
+              \exp\left(\sum_{\text{completed steps }j}a_j\right)
+\]
+is a supermartingale, since $(1-a_j)e^{a_j}\le1$. Therefore the probability of $F_m=U$ \emph{and} (20), given $G$, is at most $R^{-cm}$. No conditioning on future good behavior is used.
+
+Enumerate descriptions as in Sections 2--3 with $\gamma$ replaced by $\min(c,1)$ and with exponent $1+\beta$. For all $m$ above the fixed small threshold and $R$ sufficiently large, the expected cost obeys
+\[
+ \E T_m\ll_{c,\beta,C} u\left(1+R^{-\min(c,1)/4}\log(2m)\right)
+        +2n\left(\rho+R^{-\min(c,1)m/2}\right).
+\]
+To see the last term, apply the counting bound separately to each miss probability and sum through $2n$. Thus if $R$ grows as a fixed positive power of $m$ and $\rho=O(1/m)$, these hypotheses suffice for sharp order. Establishing them in the middle range remains open here.
+
+\newpage
+\sect{12}{Verification and references}
+\hd{Guide for review}
+The proof of the range below $1/4$ can be read independently of the two refinements. Use the simpler bounds described in Section 5a together with (17) for triangular pairs and the argument of Sections 1--3. For the further improvement, the most sensitive steps are the two changes of scale in the dual prime sum and the completion of a short interval in the power-of-two case.
+
+In the prime argument, (8) controls only the number of exceptional differences. It does not give a uniform bound for every arrangement of holes. Estimate (9) is used at the earlier random stage to convert that count to the uniform-in-subsets estimate (10).
+
+In the triangular argument, the zero mode is bounded on the positive half-line before taking the two orientations together. In (16) the denominator $R$ is the reduced denominator of the leading coefficient after restricting the second argument of the Kloosterman sum to a progression. Lower coefficients can include the endpoint twist in (18).
+
+\hd{Finite diagnostics}
+The companion program checks the ordered triangular pair parametrization and midpoint inequality through $n=256$, and compares the full dyadic exponential sums with (14) and the expansion underlying (15). It also tests the polynomial square-root expansion at larger moduli, checks the prime Kloosterman substitution, and verifies exponent inequalities with rational arithmetic.
+
+For selected small tables it enumerates every initial configuration with at most five holes. It computes the exact subsequent state probabilities, checks the survival product with the actual finite minimum of $j q_Y(x)$, and checks the conflict count and the lower variance estimate used in the greedy argument. It also checks the finite inequality (19). These checks do not establish any limiting exponent. All asymptotic statements rest on the arguments in the text.
+
+\hd{References}
+{\small
+[1] Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou. Quadratic probing insertions are $\e^{-(1+o(1))}$ time. \arx{2608.28512}, v2, 2026. See Theorem 1.1 and the completion convention.
+
+[2] P. Xi. Bilinear forms with trace functions over arbitrary sets, and applications to Sato--Tate. \arx{2211.14702}, v3, Theorem 1.2. The complete prime Kloosterman bound used in (7) is the classical Weil estimate.
+
+[3] Y. Guo, S. Pettie and C. Wan. A sharp analysis of fixed offset hash tables. \arx{2610.31363}, 2026. Sections 3--5 give the original full-set comparison.
+
+[4] \emph{Quadratic probing at every load}. Companion draft, 17 December 2026.
+
+[5] \emph{Expected insertion time for fixed quadratic probing}. Companion draft, 17 December 2026. Neither companion is needed to prove Theorem 1 here.
+}
+\end{document}

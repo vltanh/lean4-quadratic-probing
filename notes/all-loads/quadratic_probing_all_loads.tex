@@ -1,0 +1,482 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,headheight=15pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{teal}{HTML}{006E6B}
+\definecolor{soft}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Quadratic probing at every load}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}ALGORITHMS \enspace / \enspace HASH TABLES}
+\fancyhead[R]{\small\sffamily\color{ink}Proof draft \enspace $\cdot$ \enspace 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Quadratic probing at every load}
+\fancyfoot[R]{\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\linespread{1.06}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[2]{\noindent{\Large\bfseries\sffamily\color{ink}\textcolor{teal}{#1}\quad #2}\par\vspace{4pt}}
+\newcommand{\hd}[1]{\par\smallskip{\bfseries\sffamily\color{teal}#1}\par\nopagebreak}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
+\newcommand{\e}{\varepsilon}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ex}{\mathrm e}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ms}{\mathcal M}
+\newcommand{\vs}{\mathcal V}
+\newcommand{\ws}{\mathcal W}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ph}{\varphi}
+\newcommand{\CZ}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\begin{document}
+\raggedbottom
+{\fontsize{26}{30}\selectfont\bfseries\sffamily\color{ink}Quadratic probing at every load\par}
+\vspace{6pt}
+{\large\sffamily\color{teal}A uniform bound and a sharp result for nearly full prime tables\par}
+\medskip
+
+Start with $n$ empty slots indexed by $\Z/n\Z$. Insert $n-m$ distinct keys in order. Each key starts at an independent uniform home $h$, probes $h+p_i$ for $i=0,1,\ldots$, and stops at the first free slot. There are no relocations or deletions. Let $T$ count probes for the next independent insertion, including the successful probe. Throughout,
+\[
+         1\le m\le n,\qquad \e=m/n,\qquad u=1/\e,\qquad \ell(x)=\log(2x).
+\]
+We consider two fixed orders. For prime $n$ use $p_i=i^2$, followed after $n$ probes by a linear scan from home if necessary [1]. For $n$ a power of two use $p_i=i(i+1)/2$. This order is already a permutation in the first $n$ probes.
+
+\boxtext{\textbf{Theorem 1.} In either model, with absolute constants and no load restriction,
+\[
+ c u\le \E T\le C u\sqrt{\ell(u)}\,\ell(\min\{m,u\})^2
+                   \le C u\ell(u)^{5/2}.
+\]
+In particular $\E T=u^{1+o(1)}$ uniformly as $u\to\infty$. Section 10 sharpens the upper bound to $O(u\,\ell(\min\{m,u\})^{5/2})$ and gives a simultaneous high probability result.}
+
+\medskip
+\boxtext{\textbf{Theorem 2.} For prime squares, even with any prescribed set of $m$ free slots and randomness only in the next home,
+\[
+      \E_h T\ll u+n^{7/8}.
+\]
+Thus $\E_h T=\Theta(u)$ when $m\le n^{1/8}$.}
+
+\hd{What is settled by these arguments}
+Hu et al.\ [1, Theorem 1.1] give $u^{1+o(1)}$ for prime squares under $\e>1/\sqrt{\log n}$. Theorem 1 gives an explicit polylogarithmic loss throughout the load range. It uses the occupancy comparison of [2] and a fourth moment of incomplete quadratic sums. Theorem 2 uses up to four simultaneous square roots and Bombieri's estimate [3].
+
+Our earlier draft [4] gives an argument for a sharp bound under $n\ge u^{3+\delta}$ for each fixed $\delta>0$. This note is independent of that argument. The two sharp ranges still leave a gap. For instance, Theorem 1 permits logarithmic losses when $m$ is near $\sqrt n$. Section 8 explains a further obstacle for the triangular order.
+
+\smallskip
+{\small\itshape Research draft. The proofs have not been independently reviewed. The numerical checks accompanying the note are separate from the arguments.}
+\newpage
+\sect{1}{A fixed set of slots at a fixed load}
+We first give a probabilistic argument valid for any translated list with a guaranteed completion. Write $F_x$ for the indicator that $x$ is free after $n-m$ insertions. Translation invariance gives $\E F_x=\e$.
+
+\hd{Lemma 1}
+For every deterministic set $S$ of $b>0$ slots,
+\[
+  \Pp\left(\left|\sum_{x\in S}(F_x-\e)\right|\ge z\right)
+       \le 2\exp(1-z^2/(4b)),\qquad z>0.                         \tag{1}
+\]
+\textbf{Proof.} Put $p=b/n$. Let $X_j$ be the number occupied in $S$ after $j$ keys. Its mean is $pj$. With a threshold $r$ fixed across loads, write $D_j=\Pp(X_j\le r)$ and $U_j=\Pp(X_j\ge r)$. We use the following extension of the full-set recurrence in [2],
+\[
+ (pj-r)D_j\le j(D_{j-1}-D_j),\quad
+ (r-pj)U_j\le j(U_j-U_{j-1}).                                  \tag{2}
+\]
+To see this, skip input $i$ and replay the other inputs. The original occupied set contains the reduced one and has exactly one extra slot. Each subsequent key either makes the same placement in both runs or fills that extra slot in the reduced run and creates a new discrepancy in the original. Thus $X_j^{(-i)}\le X_j\le X_j^{(-i)}+1$ and $X_j^{(-i)}$ has the law of $X_{j-1}$.
+
+Let $d_i$ be the Doob increments for $X_j$ as the $j$ inputs are exposed in order. Changing only input $i$ changes $X_j$ by at most one by the skipped run, so $|d_i|\le1$. Given the prefix before $i$, $d_i$ has mean zero and is independent of the skipped event $B^{(-i)}$. Hence
+\[
+ \E[(X_j-pj)\one_B]=\sum_{i=1}^j\E[d_i(\one_B-\one_{B^{(-i)}})].
+\]
+Take $B=\{X_j\ge r\}$, or negate the identity for $B=\{X_j\le r\}$. The sign of the indicator difference is fixed. Bounding the increments by one proves (2).
+
+Put $s=n-m$. For $r=ps-z\ge0$, iterating the first recurrence up to $s$ gives
+\[
+ -\log D_s\ge\frac1{2n}\sum_{r/p< j\le s}(pj-r)
+    \ge\frac1{2n}\int_{r/p}^{s}(pv-r)\,dv=\frac{z^2}{4b}.
+\]
+Here $\log(1+y)\ge y/2$ for $0\le y\le1$. For $r=ps+z\le b$ iterate the other recurrence backwards from $\lfloor r/p\rfloor$ to get
+\[
+ U_s\le\exp\left(-\frac1n\sum_{s< j\le r/p}(r-pj)\right)
+       \le\exp\left(1-\frac{z^2}{2b}\right).
+\]
+The sum loses at most $z\le n$ against its integral. Thresholds outside $[0,b]$ in these two bounds give impossible events. This proves (1).\hfill$\square$
+\newpage
+\sect{2}{Condition on one vacancy}
+Define the signed bias
+\[
+        b(d)=\Pp(F_d=1\mid F_0=1)-\e,\qquad d\in\Z/n\Z .
+\]
+Unlike in the model with a Poisson number of keys, the total is exactly zero. We will use cancellation of the constant part of the overlap of two probe lists.
+
+\hd{Lemma 2}
+For every subset $D$ of at most $N$ slots, $N\ge1$,
+\[
+ \sum_d b(d)=0,\qquad
+ \sum_{d\in D}|b(d)|^2\ll\ell(u)\ell(\min\{N,m\}).              \tag{3}
+\]
+\textbf{Proof.} The sum identity follows from $\sum F_x=m$. For any deterministic nonempty $S$ of size $a$, divide (1) by $\Pp(F_0=1)=1/u$ and integrate the resulting conditional tail, capped at one. This gives
+\[
+  \left|\sum_{d\in S} b(d)\right|\ll \sqrt{a\ell(u)}.
+\]
+Indeed the integral up to $\sqrt{8a\log(2eu)}$ suffices up to an absolute factor by the Gaussian tail estimate. Write $b_j^*$ for the $j$-th largest absolute entry. Among the first $j$ entries at least half have the same sign. Use these as $S$ to get $b_j^*\ll \sqrt{\ell(u)/j}$. Also $\sum |b(d)|\le2m$, so $b_j^*\le2m/j$. Sum the first squared bound through $\min(N,m^2)$ and the second afterwards. This proves (3).\hfill$\square$
+
+\hd{The variance identity}
+Let $a(z)$ be a probability mass function supported on the first $k$ offsets. For a uniform independent home $h$, define
+\[
+      Z=\sum_z a(z) F_{h+z},\qquad R(d)=\sum_z a(z)a(z+d).
+\]
+Then $\E Z=\e$. Missing the first $k$ probes forces $Z=0$. By translation invariance and the definition of $b$,
+\[
+ \Pp(T>k)\le\frac{\Var Z}{\e^2}
+     = u\sum_d R(d)b(d)
+     = u\sum_d (R(d)-1/n)b(d).                                \tag{4}
+\]
+Both versions will matter. For short probe lists $R$ is supported on at most $k^2$ differences. For long lists the uniform term $1/n$ can dominate the squared norm of $R$, so we use the centered expression.
+
+Write $e_q(t)=\exp(2\pi i t/q)$ and $W(a')=\sum_z a(z)e_n(a'z)$. Parseval gives
+\[
+       \sum_d |R(d)-1/n|^2=\frac1n\sum_{a'\ne0}|W(a')|^4.      \tag{5}
+\]
+The next two sections estimate this fourth moment.
+\newpage
+\sect{3}{Counting equal differences of squares}
+Fix a nonnegative smooth function $w$ supported in $(0,1)$ and positive on an interval. For all sufficiently large $k$ put
+\[
+   A_k=\sum_i w(i/k)\asymp k,\qquad
+   a(z)=\frac1{A_k}\sum_{i:\,p_i\equiv z\bmod n}w(i/k).
+\]
+All sums in $i$ range over the integers. The small excluded $k$ cost an absolute constant in the mean. We prove
+\begin{align}
+ \sum_d R(d)^2&\ll\ell(k)/k^2 && (k\le\sqrt n),                  \tag{6}\\
+ \sum_d |R(d)-1/n|^2&\ll\ell(n/k)/k^2 && (\sqrt n\le k\le n).   \tag{7}
+\end{align}
+
+\hd{An elementary count}
+For $B\ge1$ put $r_B(d)=\#\{(x,y)\in\Z^2:|x|,|y|\le B,\ x^2-y^2=d\}$. We claim
+\[
+ \sum_d r_B(d)^2\ll B^2\ell(B),\qquad
+ \sum_{v\bmod Q}\bigg(\sum_{d\equiv v\bmod Q}r_B(d)\bigg)^2
+                    \ll (1+B^2/Q)B^2\ell(B).                  \tag{8}
+\]
+The zero difference contributes $O(B^2)$ to the first sum. For the others, factor both differences as $(x-y)(x+y)$. Up to a bounded choice of signs it suffices to count $ab=cd$ with all four positive and at most $2B$. Write $a=gr$, $c=gs$ with $(r,s)=1$. Then $b=hs$, $d=hr$. For $\max(r,s)=l$ there are at most $2l$ ordered pairs and at most $(2B/l)^2$ choices for $g,h$. Summing proves the first claim. At most $1+2B^2/Q$ differences lie in each residue class. Cauchy--Schwarz proves the second.
+
+For the square order (6) follows by applying (8) with $B=k$, $Q=n$ and bounding each weight by $O(1/k)$. For triangles use
+\[
+             (2i+1)^2-(2j+1)^2=8(p_i-p_j).
+\]
+Congruence of the triangular differences modulo $n$ implies congruence of the square differences modulo $8n$. Apply (8) with $B=2k$, $Q=8n$. This proves (6).
+
+\hd{A Fourier consequence}
+Write $\|g\|_{4,Q}=(Q^{-1}\sum_{v\bmod Q}|g(v)|^4)^{1/4}$. For complex coefficients of absolute value at most $D$ supported on $|j|\le B$, expanding and applying (8) gives
+\[
+ \left\|\sum_j c_j e_Q(vj^2)\right\|_{4,Q}
+     \ll D B^{1/2}\ell(B)^{1/4}(1+B^2/Q)^{1/4}.                \tag{9}
+\]
+This will be used with a dual summation length of order $n/k$ or less.
+\newpage
+\sect{4}{Long probes via quadratic Gauss sums}
+Here $\sqrt n\le k\le n$. Write $\widehat w(y)=\int w(t)\exp(-2\pi i ty)\,dt$. It decays faster than any power by integration by parts. For a periodic phase $g$ of period $P$, Poisson summation on each residue class gives
+\[
+ \frac1{A_k}\sum_i w(i/k)g(i)
+    =\frac{k}{A_k}\sum_{j\in\Z}\widehat w(jk/P)
+                    \frac1P\sum_{r\bmod P}g(r)e_P(jr).          \tag{10}
+\]
+
+\hd{A common estimate for the dual sums}
+Take $q\le n$, $P=q$ or $2q$, $Q=q$ or $8q$ and $L=q/k\le\sqrt q$. In the sum
+\[
+       H(v)=\sum_{j\in I}\widehat w(jk/P)e_P(cj)e_Q(vj^2)
+\]
+we can use any fixed subset $I\subseteq\Z$ and real $c$. By (9),
+\[
+  \|H\|_{4,Q}\ll
+   \begin{cases}
+       L^{1/2}\ell(L)^{1/4},&L\ge1,\\
+       L^3,&L<1,\quad 0\notin I .
+   \end{cases}                                                  \tag{11}
+\]
+Indeed for $L\ge1$ first take $|j|\le L$, then shells $2^{a-1}L<|j|\le 2^a L$ for $a\ge1$. On those shells the coefficient bound is $O(2^{-4a})$ and the remaining factors of (9) grow at most as $O(2^a(1+a)^{1/4})$ relative to the first bound. For $L<1$ use shells $2^a\le |j|<2^{a+1}$ with coefficient bound $O(L^3 2^{-3a})$.
+
+\hd{Prime squares}
+We may take $n$ odd. For $a'\ne0$ apply (10) with $P=n$ and $g(r)=e_n(a'r^2)$. Completing the square gives
+\[
+ W(a')=\frac{k}{A_k}\frac{G(a',n)}n
+       \sum_j\widehat w(jk/n)e_n(-\overline{4a'}j^2),\qquad
+ G(a',n)=\sum_{r\bmod n}e_n(a'r^2).
+\]
+Bars denote modular inverses. Squaring the magnitude and grouping by the difference of the two indices leaves only difference zero by character orthogonality. Thus $|G|=\sqrt n$. The map $a'\mapsto-\overline{4a'}$ permutes the nonzero frequencies. Equations (5) and (11) yield
+\[
+       \frac1n\sum_{a'\ne0}|W(a')|^4
+               \ll n^{-2}(n/k)^2\ell(n/k).
+\]
+This is (7) for prime squares.
+\newpage
+\sect{4\,a}{Triangular probes at powers of two}
+Every nonzero $a'/n$ has a unique reduced denominator $q\mid n$, $q\ge2$, with odd numerator $b$ modulo $q$. Use (10) with period $P=2q$ and $g(r)=e_{2q}(b(r^2+r))$. Its complete sum at frequency $j$ is
+\[
+     S_j=\sum_{r\bmod 2q}e_{2q}\big(br^2+(b+j)r\big).
+\]
+Pairing $r$ with $r+q$ shows $S_j=0$ for even $j$, since $q$ is even and $b$ is odd. In particular the zero frequency disappears even for small $q$.
+
+For odd $j$ let $\bar b$ be an inverse modulo $8q$. Completing the square by shifting $r$ by $\bar b(b+j)/2$ gives
+\[
+ S_j=G(b,2q)e_{8q}\big(-\bar b(b+j)^2\big)
+    =G(b,2q)e_{8q}(-b)e_{8q}(-2j)e_{8q}(-\bar b j^2).
+\]
+In $|G(b,2q)|^2$ the only surviving differences are $0$ and $q$. Both give phase one, so $|G(b,2q)|=2\sqrt q$.
+
+To average over $b$ there is a choice of lift to handle carefully. The original phase depends only on $b$ modulo $q$, since $r(r+1)$ is even. Therefore we may average over all eight lifts to $8q$ of every odd $b$ modulo $q$. The map $b\mapsto-\bar b$ permutes the odd residues modulo $8q$. Apply (11) to the odd $j$ with $Q=8q$ and with the fixed factor $e_{8q}(-2j)$ (equivalently $c=-1/2$ in $e_{2q}(cj)$). Bounding the odd-frequency sum by the sum over all frequencies gives
+\[
+ \sum_{\substack{a'\bmod n\\ \mathrm{den}(a'/n)=q}}|W(a')|^4
+   \ll\frac1q\begin{cases}
+        (q/k)^2\ell(q/k),&q\ge k,\\
+        (q/k)^{12},&q<k .
+     \end{cases}                                               \tag{12}
+\]
+Indeed (10) contributes $O(q^{-2})$ in the fourth power, and passing from the mean fourth power over $8q$ to a sum costs $O(q)$.
+
+The denominators are powers of two. The first line of (12) sums to $O(n\ell(n/k)/k^2)$ and the second to $O(1/k)$. Divide by $n$ and use (5). This proves (7) for the triangular order.
+
+\hd{Why the order terminates}
+For $0\le i<j<n$ a repeated triangular offset requires $2n\mid(j-i)(j+i+1)$. One factor is odd and the other is positive and smaller than $2n$. This is impossible since $2n$ is a power of two. The case $n=1$ is immediate.
+\newpage
+\sect{5}{Summing the miss probabilities}
+We now prove Theorem 1. Bounded $n$ is immediate. For large $n$ and $k$ up to $n$, Cauchy--Schwarz in (4) gives
+\[
+ \Pp(T>k)\ll\frac uk
+ \begin{cases}
+    \sqrt{\ell(u)\ell(\min\{k^2,m\})\ell(k)},& k\le\sqrt n,\\
+    \sqrt{\ell(u)\ell(m)\ell(n/k)},& k\ge\sqrt n.
+ \end{cases}                                                   \tag{13}
+\]
+Use (6) and (3) on the support of $R$ in the first line, and (7) and (3) on the entire group in the second. Increasing the absolute constant covers all small $k$.
+
+There are at least $k/2$ distinct slots in each prefix of length $k\le n$. Indeed for an odd prime an equation $i^2=z$ has at most two roots, and Section 4a proved the permutation property for triangles. Apply (1) to these slots with $z$ equal to the expected number free. This gives another estimate
+\[
+                  \Pp(T>k)\le 2\exp(1-k/(8u^2)).               \tag{14}
+\]
+For $n<k<2n$ use either bound at $n$ by monotonicity. Thus bounds with a $1/k$ factor lose at most two, and (14) holds with $16$ in place of $8$.
+
+Put $H=\lceil 64u^2\ell(u)\rceil$ and $v=\min(m,u)$. The sum for $k>H$ is $O(1)$ by (14), since $u^2\exp(-H/(16u^2))$ is bounded. The sum for $0\le k<u$ costs $O(u)$. For $u\le k\le\min(H,2n-1)$, set $j=\min(k,n)$.
+\begin{itemize}
+ \item If $m\le u$, then $j\ge u\ge\sqrt n$ and $n/j\le m$. Both logarithms after $\ell(u)$ in the second line of (13) are at most $\ell(v)$.
+ \item If $m>u$, then $\ell(j)\ll\ell(u)$. In the short case use $\ell(j^2)\le2\ell(j)$. In the long case $n\le j^2$, so $\ell(m)$ and $\ell(n/j)$ are also $O(\ell(u))$.
+\end{itemize}
+Consequently each term in the middle range costs $O((u/k)\sqrt{\ell(u)}\,\ell(v))$. The harmonic sum is $O(\ell(v))$ since its upper endpoint divided by $u$ is at most $\min(H/u,2m)$. This proves the asserted upper bound.
+
+For the lower bound, condition on any layout. Each prescribed probe is uniform over slots when the new home is uniform. Thus $\Pp(T\le k)\le k/u$. Summing the complementary bound through $\lfloor u/2\rfloor$ proves $\E T\gg u$.\hfill$\square$
+
+\hd{Where the logarithms enter}
+The fourth moment costs one logarithm before taking a square root. The conditional bias estimate costs two more before the square root. The final harmonic sum comes from the $1/k$ miss estimate. Sharpness needs better control of misses than (13) alone provides.
+\newpage
+\sect{6}{Prime tables with very few free slots}
+Fix an arbitrary set $A\subseteq\mathbb F_p$ with $|A|=m$, for an odd prime $p=n$. The only randomness in this section is the next home $h$. For $1\le k\le(p+1)/2$ put $s=\lfloor(k+1)/2\rfloor$ and define, using convolution on $\mathbb F_p$,
+\[
+    w_j=\frac1s\#\{0\le a,b<s:a+b=j\},\qquad
+    Y_x(h)=\sum_{j\bmod p} w_j\one_{h+j^2=x}.
+\]
+The weights are in $[0,1]$, have sum $s$, and are supported on $\{0,\ldots,k-1\}$. Squares are distinct there, so $0\le Y_x\le1$ and
+\[
+   Y_x^a=\sum_j w_j^a\one_{h+j^2=x}\quad(a\ge1),\qquad
+   \E_h Y_x=s/p.
+\]
+With Fourier convention $\widehat f(l)=p^{-1}\sum_j f(j)e_p(-lj)$, we have $\sum_l|\widehat w(l)|=1$ by Parseval for the interval of length $s$. Pointwise multiplication corresponds to convolution of coefficients, so $\sum_l|\widehat{w^a}(l)|\le1$ for every positive integer $a$.
+
+\hd{Lemma 3}
+For $1\le r\le4$, distinct $x_1,\ldots,x_r$ and positive integers $a_i$,
+\[
+ \E_h\prod_{i=1}^r Y_{x_i}^{a_i}
+        =\prod_{i=1}^r\E_h Y_{x_i}^{a_i}+O(p^{-1/2}).             \tag{15}
+\]
+The implied constant is absolute. No separation in ordinary distance is required.
+
+\textbf{Proof.} The left side is $1/p$ times a weighted sum over the affine curve
+\[
+                 z_i^2=x_i-h\quad(1\le i\le r).
+\]
+Eliminate $h$ and complete projectively using $z_i^2-z_1^2=(x_i-x_1)Z^2$ for $2\le i\le r$. The $r=1$ case is immediate. For the other cases we verify the hypotheses for character sums.
+
+Over the algebraic closure the square classes of $x_i-h$ in the rational function field are independent, by valuation at each $x_i$. The resulting extension has degree $2^r$. The affine coordinate ring is free over the polynomial ring in $h$ with basis the squarefree monomials in the roots, so it injects into this field. The affine curve is geometrically integral. Its Jacobian has full rank since at most one $z_i$ can be zero and the $h$ column handles that row.
+
+At infinity the points are $[1:\pm1:\cdots:\pm1:0]$. In the chart $z_1=1$ the defining equations have an invertible Jacobian in the other $z_i$, with $Z$ a uniformizer. These are smooth points and there is no additional component. The genus is bounded absolutely, for example by Riemann--Hurwitz for the degree $2^r$ tame map to $h$ branched only over $x_1,\ldots,x_r$ and infinity.
+\newpage
+\sect{7}{The fourth moment and the sharp range}
+For a nonzero vector $l$ modulo $p$, the rational function $\sum_i l_i z_i/Z$ has a simple pole at some point at infinity. Indeed at least one of the signed sums $l_1\pm l_2\pm\cdots\pm l_r$ is nonzero, since $p$ is odd. A simple pole rules out the form $g^p-g+$ constant over the algebraic closure. All poles have order at most one.
+
+By the additive character bound for curves [3], the sum of $e_p(\sum l_i z_i)$ over the affine points is $O(\sqrt p)$ for $l\ne0$. Omitting any regular points at infinity costs $O(1)$. For $l=0$ the point count is $p+O(\sqrt p)$ by Hasse--Weil. Expand each $w^{a_i}$ in Fourier series. The zero frequency after division by $p$ gives $\prod_i\widehat{w^{a_i}}(0)$ up to $O(p^{-1/2})$. All other errors together are $O(p^{-1/2})$ by the product of the coefficient norms. This proves (15).\hfill$\square$
+
+\hd{From joint moments to waiting time}
+Let $Y=\sum_{x\in A}Y_x$ and $\lambda=ms/p\asymp k/u$. Compare with independent variables of the same marginals. Their centered fourth moment of the sum is $O(\lambda+\lambda^2)$ since singleton terms vanish and the second and fourth moments of each centered summand are at most its uncentered mean. Expand the actual centered fourth moment, grouping repeated indices before applying (15). Each ordered tuple costs $O(p^{-1/2})$ in error. The second moment works in the same way. Hence
+\begin{align*}
+ \E_h(Y-\lambda)^4&\ll \lambda+\lambda^2+m^4/\sqrt p,\\
+ \E_h(Y-\lambda)^2&\ll \lambda+m^2/\sqrt p.
+\end{align*}
+Missing $k$ probes forces $Y=0$. For $k\ge u$, Markov's inequality therefore gives
+\[
+ \Pp_h(T>k)\ll
+ \min\left\{\frac{u^2}{k^2}+\frac{p^{7/2}}{k^4},\
+             \frac uk+\frac{p^{3/2}}{k^2}\right\}.                \tag{16}
+\]
+For $k>(p+1)/2$ through $2p$, use monotonicity at $(p+1)/2$, changing constants by a bounded factor. If $u>(p+1)/2$ the trivial bound $T\le2p$ suffices.
+
+Summing the first bound from $\max(u,p^{7/8})$ and using one below that cutoff proves Theorem 2. A stronger interpolation follows by starting the second bound at $\max(u,p^{3/4})$ and switching to the first at $K=\max(u,(p^{7/2}/u)^{1/3})$ when reached. This gives
+\[
+ \E_h T\ll p^{3/4}+u\left(1+\log_+\frac m{p^{1/8}}\right).       \tag{17}
+\]
+Here $\log_+x=\max(0,\log x)$. The second-moment error sums to $O(p^{3/4})$. Both fourth-moment terms together cost $O(u^2/K+p^{7/2}/K^3)=O(u)$. The harmonic part costs $O(u(1+\log(K/u)))$ and $K/u=\max(1,(m/p^{1/8})^{4/3})$.
+\newpage
+\sect{8}{An obstruction for triangular probing}
+Here is why a proof uniform over all prescribed layouts cannot give the sharp result for triangles. For arbitrarily large powers of two $m$ there are powers of two $n$ as large as desired and sets of $m$ free slots for which
+\[
+                          \E_h T\gg (n/m)\log m .               \tag{18}
+\]
+In particular this can occur with $m\le n^{1/8}$. These layouts have positive probability under random insertion, since the occupied slots could be filled directly at their homes. This gives no useful lower bound on their probability.
+
+\hd{A reduction to a random odd stride}
+Take $r=2^{4a}$ and $m=2^{3a}$ with $a$ large. Choose $n$ any power of two at least $r^2$, put $H=n/r$, and use
+\[
+                A=\{0,H,2H,\ldots,(m-1)H\}.
+\]
+Write $P(i)=i(i+1)/2$. Choose $j$ uniformly modulo $2H$ and $b$ independently uniformly modulo $r$. Then $h=Hb-P(j)\pmod n$ is uniform, because $P$ hits every residue modulo $H$ twice in $[0,2H)$ by Section 4a and $P(-1-j)=P(j)$.
+
+Take $0\le j<2H$. All indices that could reach $A$ satisfy $i\equiv j$ or $-1-j\bmod 2H$. Since $r\mid H$,
+\[
+         P(j+2Hl)\equiv P(j)+Hl(2j+1)\pmod n .
+\]
+For $0\le i<2Ht$, the two classes give $i=j+2Hl$ for $0\le l<t$ or $i=-1-j-2Hl$ for $-t\le l<0$. By symmetry the possible high parts are $b+ld\bmod r$ for $-t\le l<t$, where $d=2j+1\bmod r$ is uniform over odd residues and independent of $b$.
+
+\hd{Slow coverage near rational strides}
+Put $Q=\lfloor r/(8m)\rfloor$ and take integers $Q\le t\le m/128$. Suppose a reduced fraction $c/q$ with $1\le c<q\le Q$ satisfies
+\[
+                         |d/r-c/q|\le 1/(32qt).
+\]
+Then every $ld/r$ with $|l|\le t$ lies within $1/(32q)$ on the circle of a multiple of $1/q$. To hit a hole, $b/r$ must fall in $q$ intervals of length at most $m/r+1/(16q)$. Including grid rounding, their total probability is at most $qm/r+1/16+q/r<1/2$.
+
+There are $\gg Q^2$ such reduced fractions. Indeed at most $Q^2\sum_{j\ge2}j^{-2}<3Q^2/4$ pairs in $[1,Q]^2$ have a common factor, and symmetry gives the claim. Their neighborhoods are disjoint by spacing $1/(qq')$ and $t\ge Q$. Each contains $\gg r/(qt)$ odd grid points since $r/(qt)\ge1024$. Thus the stride event has probability $\gg Q/t$. We obtain $\Pp_h(T>2Ht)\gg Q/t$. Summing in blocks of $2H$ probes gives (18) since $HQ\asymp n/m$ and $\log(m/(128Q))\asymp\log m$.
+\newpage
+\sect{9}{A matching bound for sparse triangular layouts}
+For every arrangement of $m$ free slots at $n=2^w$ and triangular offsets,
+\[
+                  \E_h T\ll u\ell(m)+n^{3/4}\ell(n).             \tag{19}
+\]
+Thus in the range $m\le n^{1/4}/\ell(n)$ the order of the worst-case upper bound matches (18) along the displayed family. We prove (19) using only elementary exponential sums modulo powers of two.
+
+\hd{A pair count with an upper error}
+Let $1\le k\le n/4$. For $d\ne0\bmod n$ we claim
+\[
+ N_k(d)=\#\{0\le i,j<k:P(j)-P(i)\equiv d\bmod n\}
+                \le k^2/n+C\sqrt n\,\ell(n)^2.                 \tag{20}
+\]
+Reflect both indices into the doubled interval $[-k,k-1]$ using $P(-1-i)=P(i)$. This quadruples the count. Set $x=j-i$ and $y=j+i+1$. The image is exactly the integer points with opposite parity and $|x|+|y|\le2k-1$. We need $xy\equiv2d\bmod 2n$.
+
+Write $d=2^v d'$ with $1\le d<n$, $d'$ odd, $q=n/2^v\ge2$ and $D=2^{v+1}=2n/q$. Consider the half with $x$ odd. Then $y=Db$ for odd $b$ and $x\equiv d'\bar b\bmod q$. For $|b|<2k/D$ count $x$ in $[-L_b+1,L_b-1]$ with $L_b=2k-D|b|$. The zero Fourier frequency contributes at most
+\[
+ \frac1q\sum_{b\ {\rm odd}}(4k-2D|b|)_+
+       \le \frac1{2q}\int_{\R}(4k-2D|s|)_+\,ds
+       =\frac{2k^2}n .                                        \tag{21}
+\]
+The midpoint inequality holds on each interval of length two between consecutive even integers, since the function is convex on each half-line. This upper bound on the main term is important for small $q$.
+
+\hd{Nonzero frequencies}
+For $1\le a<q$, summing the geometric progression in $x$ gives
+\[
+    \sum_{x=-L_b+1}^{L_b-1}e_q(ax)
+          =\frac{e_q(a(-L_b+1))-e_q(aL_b)}{1-e_q(a)}.
+\]
+Separate the positive and negative $b$. The endpoints are affine on either part. Thus after multiplying by $e_q(-ad'\bar b)$ the sums over $b$ reduce to incomplete sums of $e_q(A\bar b+B b)$ over odd integers in an interval of length at most $q$, with $A=-ad'$ and $B$ integral. We bound these sums on the next page.
+\newpage
+\sect{9\,a}{Completion at a power of two}
+For $q=2^s$ and $A\ne0\bmod q$ the complete sum satisfies
+\[
+ \left|\sum_{b\bmod q,\ b\ {\rm odd}} e_q(A\bar b+B b)\right|
+                          \ll\sqrt{q\gcd(A,q)} .                \tag{22}
+\]
+To see this, divide out $g=\gcd(A,B,q)$, which multiplies the sum modulo $q/g$ by $g$. Put $q/g=2^j$, $a=A/g$, $c=B/g$. At least one of $a,c$ is odd. For $j=1$ use the trivial bound. For $j\ge2$, write $l=\lceil j/2\rceil$ and group by the odd residues $z$ modulo $2^l$. For $b=z+2^l t$,
+\[
+        a\bar b+c b\equiv a\bar z+c z+2^l t(c-a\bar z^2)
+                                   \pmod{2^j}.
+\]
+The inner sum vanishes unless $c z^2\equiv a\bmod 2^{j-l}$. This forces both coefficients odd. There are at most four solutions modulo $2^{j-l}$, since dividing by a fixed solution reduces to $w^2=1$ and one of $w-1,w+1$ has valuation one for odd $w$ when the modulus is at least eight. Smaller moduli are immediate. Each solution has $2^{2l-j}$ lifts to $2^l$. The sum is therefore at most $4\cdot2^l\ll\sqrt{q/g}$ before restoring $g$, proving (22).
+
+For an interval of length at most $q$ its indicator modulo $q$ has normalized Fourier coefficients of total absolute value $O(\ell(q))$ by the geometric progression formula. Completion shifts only $B$ in (22). Accounting for the factor $1/q$ from the congruence in Section 9, the resulting error is at most
+\[
+ C\sqrt q\,\ell(q)
+    \sum_{a=1}^{q-1}\frac{\sqrt{\gcd(a,q)}}{\min(a,q-a)}
+      \ll \sqrt q\,\ell(q)^2 .
+\]
+For the last bound group by the valuation $v_2(a)=i$ on the lower half, giving $O(2^{-i/2}\ell(q))$ per group, and reflect. Use (21), double by symmetry of $x,y$, and divide by four. This proves (20).
+
+\hd{Finishing the argument}
+The number of hits among the first $k$ probes has mean $mk/n$. Its second moment is at most $mk/n+m(m-1)(k^2/n+C\sqrt n\,\ell(n)^2)/n$ by (20). Subtract the squared mean and use Chebyshev to obtain
+\[
+        \Pp_h(T>k)\ll u/k+n^{3/2}\ell(n)^2/k^2 .
+\]
+Above $n/4$ monotonicity extends this through $n$ with an absolute change of constant, treating bounded $n$ separately. Cap each term at one and sum. The first costs $O(u\ell(m))$, the second $O(n^{3/4}\ell(n))$. This proves (19).\hfill$\square$
+\newpage
+\sect{10}{Further consequences at every load}
+\hd{Symmetric dependence on the two parameters}
+Let $v=\min(m,u)$. The results above imply in both models
+\[
+                      \E T\ll u\,\ell(v)^{5/2}.                 \tag{23}
+\]
+Indeed if $m\ge n^{1/8}$, then $\ell(u)\le8\ell(m)$ and Theorem 1 applies. For $m<n^{1/8}$ use Theorem 2 or (19), since $n^{3/4}\ell(n)\ll n^{7/8}\le u$ there. For triangles the stronger $O(u\ell(m))$ holds throughout this last range.
+
+\hd{One random table, simultaneously at all loads}
+Fix $A>0$. Generate a single sequence of $n$ independent uniform homes. With probability at least $1-n^{-A}$, at every stage with $m\ge1$ free slots the conditional expected next insertion time, over a fresh uniform home, satisfies
+\[
+                           \E_h T\ll_A u\,\ell(n)^{5/2}.         \tag{24}
+\]
+This addresses the variation between tables. The logarithm here depends on $n$.
+
+For a given $k\le n$ sort the deterministic coefficients $f(d)=R(d)-1/n$ by decreasing absolute value, separately for each sign. Use (1) on all prefixes of these two lists translated by every slot $x$, for every $k$ and at every load. There are at most $2n^4$ sets with their stages counted. With the required probability all centered vacancy counts on those sets are at most $C_A\sqrt{|S|\ell(n)}$ in absolute value. If the absolute weights on one list are $a_1\ge\cdots\ge a_l$ with $a_{l+1}=0$, partial summation gives
+\[
+  \sum_{i=1}^l(a_i-a_{i+1})\sqrt i
+  \le\sum_{i=1}^l a_i/\sqrt i
+  \ll\sqrt{\ell(n)}\left(\sum_i a_i^2\right)^{1/2}.
+\]
+Consequently for every $x$,
+\[
+ \left|\sum_d f(d)(F_{x+d}-\e)\right|
+       \ll_A\ell(n)\|f\|_2\ll_A\ell(n)^{3/2}/k
+\]
+by (6)--(7), with counting measure in the norm. For the realized table, the variance in the uniform home divided by $\e^2$ is exactly
+\[
+        \frac1{n\e^2}\sum_x F_x\sum_d f(d)(F_{x+d}-\e).
+\]
+This bounds the miss probability by $O_A(u\ell(n)^{3/2}/k)$. Sum through $n$, using the last value for the possible scan. Bounded small prefixes cost $O(1)$, proving (24).
+
+\hd{Building a full table}
+In particular the expected total probe count through capacity is $O(n\ell(n)^{7/2})$ by summing Theorem 1. The same order holds with probability at least $1-n^{-A}$ with a constant depending on $A$, as shown next.
+\newpage
+\sect{11}{Total cost, limitations and references}
+For the high probability total bound, at a stage with $m$ holes set $X_m$ equal to the realized next probe count if the conditional mean is at most $B_m=C_A(n/m)\ell(n)^{5/2}$, and zero otherwise. The test uses only the current state. Use (24) with failure probability at most $n^{-(A+1)}$. Since $0\le X_m\le2n$, convexity gives
+\[
+   \E[\exp(X_m/(2n))\mid\text{past}]
+      \le\exp\big((e-1)B_m/(2n)\big).
+\]
+Iterating and using Markov's inequality shows that except with probability $n^{-(A+1)}$,
+\[
+    \sum_m X_m\le(e-1)\sum_m B_m+2n(A+1)\log n.
+\]
+Outside either exceptional event all actual costs are included. This proves the stated bound for $n\ge2$. The case $n=1$ is trivial. A successful search for a stored key replays its insertion cost, since slots remain occupied. Thus the average over all keys in the full table is $O_A(\ell(n)^{7/2})$ on the same event.
+
+\hd{Scope of the conjecture}
+The model of [1] allows a completion scan. Without completion, squares on an odd prime table can miss forever. All $(n+1)/2$ offsets from one home can already be occupied with positive probability once there have been that many insertions.
+
+For unrestricted composite sizes even a scan does not generally give a uniform $O(u)$ bound for squares. If $n$ is the product of $s$ distinct odd primes, the fraction of square residues by the Chinese remainder theorem is $d=\prod_{p\mid n}(p+1)/(2p)\le(2/3)^s$. Leave $m=\lfloor1/(2d)\rfloor$ holes. For any layout a uniform home reaches a hole during the square part with probability at most $md\le1/2$. Thus $\E T/u\ge m/2\to\infty$.
+
+For the two families of Theorem 1, the open step in this approach is to prove a uniform $O(u)$ mean for the random table between the sharp ranges. Even independent uniform sampling would give a variance-to-squared-mean ratio of order $u/k$ at high load. Bounding a zero-hit probability only by that ratio can lose a logarithm even in that example.
+
+\hd{References}
+{\small
+[1] Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou. Quadratic probing insertions are $\e^{-(1+o(1))}$ time. \arx{2608.28512}, v2, September 2026. Theorem 1.1 and the completion rule.
+
+[2] Y. Guo, S. Pettie and C. Wan. A sharp analysis of fixed offset hash tables. \arx{2610.31363}, October 2026. Sections 3--5.
+
+[3] E. Bombieri. On exponential sums in finite fields. \emph{American Journal of Mathematics} 88 (1966), 71--105, Theorem 5. See also \href{https://doi.org/10.4230/LIPIcs.ICALP.2026.68}{ICALP 2026, article 68}, Section 2.2, Theorem 5, for a statement.
+
+[4] \emph{Expected insertion time for fixed quadratic probing}. Companion proof draft, 17 December 2026. Included for comparison. No result from it is needed here.
+}
+\end{document}

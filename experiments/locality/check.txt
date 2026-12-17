@@ -1,0 +1,22 @@
+n=1 b=1 all 1 fixed orders: 4 checks
+n=2 b=1 all 1 fixed orders: 20 checks
+n=3 b=1 all 2 fixed orders: 144 checks
+n=4 b=1 all 6 fixed orders: 1344 checks
+n=5 b=1 all 24 fixed orders: 15360 checks
+n=6 b=1 all 120 fixed orders: 207360 checks
+n=7 b=1 all 720 fixed orders: 3225600 checks
+n=4 b=1 random mix: 224 checks
+n=5 b=1 random mix: 640 checks
+n=6 b=1 random mix: 1728 checks
+n=7 b=1 random mix: 4480 checks
+n=8 b=1 random mix: 11264 checks
+n=4 b=2 random mix: 768 checks
+n=4 b=3 random mix: 1632 checks
+n=4 b=8 random mix: 10752 checks
+n=5 b=3 random mix: 4800 checks
+n=6 b=2 random mix: 6144 checks
+n=4 b=4 triangular: 2816 checks
+n=8 b=2 triangular: 40960 checks
+Total exact threshold checks: 3536040
+Stripe windows and column pairs: 28 14311
+Triangular permutations checked through 2^18. All checks passed.

@@ -1,0 +1,8 @@
+Ordered triangular pair counts and midpoint bounds: 21717
+Dyadic stationary-phase reductions: 372
+Dyadic polynomial expansions: 800
+Prime Kloosterman substitutions: 3196
+Survival, conflict, and coverage bounds: 73665
+Blocking subset inequalities: 16630
+Exponent checks: 8
+All checks passed. Finite checks do not prove the asymptotic theorem.

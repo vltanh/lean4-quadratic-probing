@@ -1,0 +1,6 @@
+k=2: all 64 reduced seed pairs checked per difference
+k=4: all 1024 reduced seed pairs checked per difference
+k=8: all 16384 reduced seed pairs checked per difference
+k=16: all 262144 reduced seed pairs checked per difference
+Total unordered probe pairs covered: 155
+Jitter support and modular coverage checks passed.

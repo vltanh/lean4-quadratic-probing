@@ -1,0 +1,4 @@
+Fixed-load recurrence and union-bound checks: 226820
+Complete Gauss factor checks: 7806
+Difference and wraparound checks: 195026
+Passed. These tests do not verify the asymptotic argument.

@@ -1,0 +1,425 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,headheight=15pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{teal}{HTML}{006E6B}
+\definecolor{soft}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Expected insertion time for fixed quadratic probing}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}ALGORITHMS \enspace / \enspace HASH TABLES}
+\fancyhead[R]{\small\sffamily\color{ink}Proof draft \enspace $\cdot$ \enspace 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Expected insertion time for fixed quadratic probing}
+\fancyfoot[R]{\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\linespread{1.06}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[2]{\noindent{\Large\bfseries\sffamily\color{ink}\textcolor{teal}{#1}\quad #2}\par\vspace{4pt}}
+\newcommand{\hd}[1]{\par\smallskip{\bfseries\sffamily\color{teal}#1}\par\nopagebreak}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
+\newcommand{\e}{\varepsilon}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ex}{\mathrm e}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ms}{\mathcal M}
+\newcommand{\vs}{\mathcal V}
+\newcommand{\ws}{\mathcal W}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ph}{\varphi}
+\newcommand{\CZ}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\begin{document}
+\raggedbottom
+{\fontsize{25}{29}\selectfont\bfseries\sffamily\color{ink}Expected insertion time for\\fixed quadratic probing\par}
+\vspace{5pt}
+{\large\sffamily\color{teal}A proposed sharp bound in the large-table regime\par}
+\medskip
+The probe offsets are $0,1,4,9,16,\ldots$ modulo $n$. Every key follows this same list from an independent uniform home. The question is whether finding a free slot takes expected time proportional to the reciprocal free fraction. We give an argument for the large-table regime with an explicit size condition.
+
+\boxtext{\textbf{Theorem 1.} Start empty, insert $t<n$ distinct keys without deletions or relocations, and let $T$ be the probe count for the next independent key. Set $\e=1-t/n$ and $u=1/\e$. For each fixed $\delta>0$, uniformly for $n\ge u^{3+\delta}$,
+\[
+                      c u\le \E T\le C_\delta u .
+\]
+The result holds both for $i^2$ and for $i(i+1)/2$, starting at $i=0$. After $n$ probes, complete by a linear scan from home if necessary. The constants are independent of $n$ and $t$.}
+
+\hd{Scope}
+The scan follows the convention of Hu et al.\ [3]. For odd prime $n$ the squares alone visit only $(n+1)/2$ positions. For powers of two, the triangular order already visits every slot. No randomness is added to the offsets. The proof allows every integer table size subject to the displayed condition.
+
+Theorem 1 gives the conjectured scaling throughout the range $\e>1/\sqrt{\log n}$ of [3, Theorem 1.1], where the prior upper bound was $u^{1+o(1)}$. One may simply take $\delta=1$ there for large $n$. In particular, the iterated large-table bound $\limsup_{n\to\infty}\E T=O(1/\e)$ holds with an absolute implied constant at loads tending to $1-\e$ for fixed $\e>0$. The proof does not cover all joint limits for prime tables. A bound uniform over all sizes and loads would be false for composite sizes, as Section 10 shows.
+
+\hd{Main step}
+For $u\le k\le\sqrt{n/2}$ we prove $\Pp(T>k)\ll (u/k)^{5/4}$. The gain comes from controlling an average of square-difference multiplicities against the actual vacancy covariances. The maximum of those multiplicities need not be bounded.
+
+\medskip
+{\small\itshape Status. This is an unreviewed proof draft. The mathematical argument is independent of the accompanying computations. Section 11 lists the main points to check.}
+\newpage
+\sect{1}{Reduction to a weighted covariance sum}
+Use the additive group $\Z/n\Z$. Write $p_i=i^2$ or $p_i=i(i+1)/2$. By translation invariance we can set the new home to zero when computing a miss probability. For the analysis of the table state, insert $M\sim\operatorname{Pois}(t)$ keys, stopping at capacity. Let $F_x$ be the indicator that slot $x$ is free, $f=\E F_x$, and
+\[
+ C(d)=\Cov(F_0,F_d).
+\]
+The following facts are proved in Sections 2 and 3. All implicit constants are uniform unless marked.
+\begin{align}
+ f&\ge\e,\qquad C(d)\ge0,\qquad \sum_{d\bmod n} C(d)\le1.\tag{1}\\
+ \Pp\left(\sum_{x\in S}F_x>\e |S|+z\right)&\le A\exp(-c z^2/|S|)\qquad(z>0).\tag{2}
+\end{align}
+Here $S$ is any fixed nonempty subset and $A,c$ are absolute positive constants. For deterministic weights $0\le w_x\le1$ of sum $W>0$, the probability in the original fixed-count table satisfies
+\[
+ \Pp(\text{all slots with }w_x>0\text{ occupied})
+ \le 2e^{-\e W/8}+\frac{8}{\e^2 W^2}
+                  \sum_{x\ne y}w_x w_y C(y-x).                 \tag{3}
+\]
+The sum is over ordered pairs. Omitting the diagonal is essential for summing the resulting tail.
+
+\hd{The short prefix}
+Fix a real smooth function $0\le w\le1$, compactly supported in $(1/8,1/4)$ and positive on some subinterval. If $2k^2\le n$, the first $k$ offsets are distinct integers in $[0,k^2)$. For squares set $w_{p_i}=w(i/k)$. For triangles set $w_{p_i}=w((2i+1)/(2k))$. Use zero elsewhere. In either case $W\gg k$ for all sufficiently large $k$. These weights are used only for analysis.
+
+Set $L=\e k$. The key estimate of Section 8 is
+\[
+                \sum_{x\ne y}w_xw_y C(y-x)\ll L^{3/4},\qquad L\ge1.       \tag{4}
+\]
+By (3), missing all $k$ probes then has probability $O(L^{-5/4})$. A bounded number of small $k$ can be included by increasing the constant. Section 9 handles larger $k$ and sums the bounds.
+
+\hd{How the proof fits together}
+Sections 4--6 use (2) to transfer small operator norms to quadratic forms in the random free set. Section 7 resolves the square-difference kernel into pieces of small operator norm with controlled entry moments. For each piece we use either this transfer or the covariance budget (1).
+\newpage
+\sect{2}{Occupancy at a fixed load}
+For a fixed set $S$ of $m$ slots write $X_s$ for its occupied count after $s$ keys and $p=m/n$. Thus $\E X_s=ps$. The argument here extends the full-set recurrence of Guo, Pettie and Wan [4]. For any real $r$ held fixed across loads, write $D_s=\Pp(X_s\le r)$ and $U_s=\Pp(X_s\ge r)$. For $1\le s\le n$ we have
+\begin{align}
+ (ps-r)D_s&\le s(D_{s-1}-D_s),&
+ (r-ps)U_s&\le s(U_s-U_{s-1}).                           \tag{5}
+\end{align}
+\textbf{Proof.} Skip input $i$ and replay the other keys in order. The original occupied set contains the reduced one, with exactly one extra slot. Indeed, if the next placements differ, the reduced run fills this extra slot and the original run creates a new discrepancy. Hence
+\[
+ X_s^{(-i)}\le X_s\le X_s^{(-i)}+1,\qquad X_s^{(-i)}\stackrel d=X_{s-1}.
+\]
+Let $d_i$ be the martingale increments for the final $X_s$ as inputs are revealed in order. For a fixed prefix and suffix, the range under changes to input $i$ has length at most one, by the skipped run. Thus $|d_i|\le1$. Given the prefix, $d_i$ has mean zero and is independent of any event $B^{-i}$ evaluated on the skipped run. Therefore
+\[
+ \E[(X_s-ps)\one_B]=\sum_i\E[d_i(\one_B-\one_{B^{-i}})].
+\]
+Take $B=\{X_s\ge r\}$ and bound $d_i$ by one. Negate the identity for $B=\{X_s\le r\}$ and use the reversed indicator differences. This proves (5).\hfill$\square$
+
+\hd{Two consequences}
+For $r=ps-z\ge0$, $z>0$, iterate the first inequality forward. Since $\log(1+y)\ge y/2$ for $0\le y\le1$,
+\[
+ -\log D_s\ge \sum_{j=\lfloor r/p\rfloor+1}^s \log(1+p-r/j)
+ \ge\frac{1}{2s}\int_{r/p}^s(pv-r)\,dv=\frac{z^2}{4ps}.
+\]
+If $r<0$ the event is impossible. For $r=m$ iterate the second inequality backward from $n$, using $1-y\le e^{-y}$ and $j\le n$. With $a=1-s/n$ this gives
+\[
+ U_s\le\exp\left(-\sum_{j=s+1}^n\frac{m-pj}{n}\right)
+      =\exp\left(-\frac{ma^2}2+\frac{ma}{2n}\right)\le e^{1-ma^2/2}.   \tag{6}
+\]
+For (2), either $M<t-zn/(2m)$ or the conditional mean free count is at most $\e m+z/2$. The former probability is at most $\exp(-z^2/(8m))$ by the Poisson lower tail ($t\le n$, $m\le n$), with impossible cases omitted. In the latter case apply the first bound at $s=\min(M,n)$, giving at most $\exp(-z^2/(16m))$. The case $s=0$ is deterministic.
+\newpage
+\sect{3}{Positive association and removal of the diagonal}
+This section adapts the argument in [3, Sections 3--5] to weights. The Poissonized free indicators are positively associated. That is, any two increasing functions of them have nonnegative covariance.
+
+\hd{Why association holds}
+Divide time into $b$ layers. Generate independent Poisson counts of mean $t/(bn)$ for each layer and home. Insert in layer order, breaking ties by home. Increasing a count can only enlarge the occupied set by the skipped-input coupling. Thus all free indicators are decreasing functions of independent variables, so Harris's inequality gives association. The expected number of same-layer pairs is $t^2/(2b)$. Letting $b$ tend to infinity gives the model of Section 1, because absent ties the home order is independent and uniform conditional on the arrival times. Association passes to the limit on this finite state space.
+
+The final model is translation invariant. The total number free is $(n-M)_+$, so $f\ge1-t/n=\e$. If $M'$ is an independent copy, then $|(n-M)_+-(n-M')_+|\le |M-M'|$. Consequently
+\[
+ 0\le C(d),\qquad \sum_d C(d)=n^{-1}\Var((n-M)_+)\le n^{-1}\Var M\le1 .
+\]
+This proves (1).
+
+\hd{A weighted comparison}
+Independently thin each $F_x$ with probability of retention $w_x$ to obtain $Y_x$. These indicators are associated because they are increasing functions of two independent associated families. Their off-diagonal covariances equal $w_xw_y C(y-x)$. Write $Z=\sum_x Y_x$, $a=\E Z/2\ge\e W/2$ and $g(z)=(1-z/a)_+^2$.
+
+Replace the indicators one at a time by mutually independent copies independent of the originals. At a single replacement, with $V$ the sum of all other current terms, the old expectation of $g$ minus the new one equals
+\[
+                \Cov(Y_x,g(V+1)-g(V)).
+\]
+The difference function of $V$ is increasing and $2/a^2$-Lipschitz on the nonnegative axis. Subtracting it from $2V/a^2$ gives another increasing function, so the covariance is at most $2\Cov(Y_x,V)/a^2$. Each unordered original pair contributes once. For the independent sum, $g$ is bounded by the indicator of being below half the mean, giving at most $e^{-\e W/8}$ by Chernoff. Fullness of the support forces $Z=0$.
+
+Finally $\Pp(M\ge t)\ge1/2$ for integer $t$. For $t>0$, pair masses at $t+j$ and $t-1-j$ for $0\le j<t$. The former is at least the latter since $\prod_{i=-j}^{j}(t+i)\le t^{2j+1}$. Fullness is increasing in the number inserted. Multiplying the Poissonized bound by two proves (3).
+\newpage
+\sect{4}{Transferring a kernel estimate to a random set}
+We give the general lemma in detail. Its approximation step uses the minimax and sampling idea familiar from dense model theorems [5]. The issue here is that the measure being approximated also participates in the tests.
+
+Let $\mu$ be uniform probability on a finite set $X$. Let $\nu$ be a nonnegative random measure on $X$ satisfying, for every deterministic nonempty $S\subseteq X$ and every $z>0$,
+\[
+       \Pp\{\nu(S)>\mu(S)+z\}\le A\exp(-c z^2/\mu(S)).               \tag{7}
+\]
+No independence between its atoms is required. For a real symmetric kernel $K$ write
+\[
+ Ka(x)=\sum_{y\in X}K(x,y)a(\{y\}),\qquad
+ B_K(a,b)=\int Kb\,\dd a .
+\]
+The operator norm $\|K\|_{\op}$ is the $L^2(\mu)$ norm of $f\mapsto K(f\mu)$.
+
+\boxtext{\textbf{Lemma 2.} For $|K|\le1$ and $\rho=\|K\|_{\op}$,
+\[
+                    \E |B_K(\nu,\nu)|\le C_{A,c}\,\rho^{1/40}.
+\]
+The constant is independent of the number of points and of the kernel.}
+
+\hd{A family of simultaneous approximations}
+Put $\lambda=\nu/(1+\nu(X))$ and $\vs=\{v:0\le v\le\lambda\}$. For $h>0$ let
+\begin{align*}
+ \ms_h &=\{f\mu:0\le f\le e^h,\ \textstyle\int f\,\dd\mu\le1\},\\
+ \ws_h &=\operatorname{conv}(\vs\cup(-\vs)\cup\ms_h\cup(-\ms_h)),
+ \qquad \tau_h=e^{-h/20}.
+\end{align*}
+All these measures have total variation at most one. Say $P_h$ holds if for every $v\in\vs$ there is $v'\in\ms_h$ with
+\[
+                |B_K(v-v',w)|\le\tau_h\qquad(w\in\ws_h).             \tag{8}
+\]
+When $e^h\ge |X|$, $P_h$ holds identically by choosing $v'=v$.
+
+We show that for $h$ sufficiently large depending only on (7),
+\[
+             \Pp(P_{4h}\text{ holds and }P_h\text{ fails})
+                          \le \exp(-e^{h/2}).                      \tag{9}
+\]
+The larger density cap $e^{4h}$ permits more concentrated approximants in the preceding step. They keep the cost of describing a bad test independent of $|X|$. The next page proves (9).
+\newpage
+\sect{5}{Proof of the approximation step}
+Write $\tau=\tau_h$ and suppose $P_{4h}$ holds but $P_h$ fails. For some $v\in\vs$,
+\[
+        \min_{v'\in\ms_h}\max_{w\in\ws_h} B_K(v-v',w)>\tau.
+\]
+The absolute value in (8) is accounted for by symmetry of $\ws_h$. Finite-dimensional minimax applies to these compact convex polytopes. There is a single $w\in\ws_h$ such that, with $g=Kw$ and $a=\max_{m\in\ms_h}\int g\,\dd m\ge0$,
+\[
+                          \int g\,\dd v>a+\tau .
+\]
+In a convex representation of $w$, replace every signed member of $\vs$ by the signed approximant from $P_{4h}$ and retain the signed members of $\ms_h$. The resulting $w'$ has total variation at most one and absolute density at most $e^{4h}$. By symmetry of $K$, for $g'=Kw'$,
+\[
+ \left|\int(g-g')\,\dd m\right|\le\tau^4\qquad(m\in\vs\cup\ms_h).
+\]
+It follows that
+\[
+ \mu\{g'>a+\tau/4\}\le e^{-h},\qquad
+ \lambda\{g'>a+\tau/2\}>\tau/4.                                    \tag{10}
+\]
+Indeed, if the first set were larger, uniform probability on it would belong to $\ms_h$ and violate the definition of $a$ since $\tau^4<\tau/4$. For the second, use $|g'|\le1$, $v\le\lambda$, $v(X)\le1$ and $\int g'\,\dd v>a+\tau-\tau^4$.
+
+\hd{Encoding the separating set}
+With probability $|w'(\{y\})|$, choose the function $\operatorname{sgn}(w'(\{y\}))K(\cdot,y)$, and choose the zero function with any remaining probability. Its mean is $g'$. For
+$s=\lceil512 h/\tau^2\rceil$ independent draws let $G$ be their average. For each point the chance of error greater than $\tau/8$ is at most $2e^{-4h}$ by Hoeffding. Thus with probability at least $1/2$ the error set has both $\mu$- and $\lambda$-mass at most $e^{-h}$, by averaging and Markov. By (10), $\{G>a+3\tau/8\}$ then has $\mu$-mass at most $2e^{-h}$ and $\lambda$-mass above $\tau/8$.
+
+For any tuple of draws let $D$ be the largest upper level set of $G$ of $\mu$-mass at most $2e^{-h}$, allowing the empty set. These sets are nested, so $D$ depends only on the tuple and $K$. Take as reference law equal probabilities of zero, positive and negative, using uniform $y$ for either sign. The conditional tuple law for any chosen witness has density at most $(3e^{4h})^s$ relative to this law. Therefore on every bad realization the reference probability of $\nu(D)>\tau/8$ is at least $\tfrac12(3e^{4h})^{-s}$. For each fixed reference tuple (7) bounds that event by $A\exp(-c' e^h\tau^2)$. Taking expectations in the two orders yields
+\[
+ \Pp(P_{4h}\cap P_h^c)\le 2(3e^{4h})^s A\exp(-c'e^h\tau^2).
+\]
+This gives (9) since $s(4h+\log3)=O(h^2 e^{h/10})$ while $e^h\tau^2=e^{9h/10}$.
+\newpage
+\sect{6}{Consequences for kernels with large entries}
+Starting at any large $h$, sum (9) along $h,4h,16h,\ldots$ until the automatic case. This gives $\Pp(P_h^c)\le 2\exp(-e^{h/2})$. On $P_h$, approximate $\lambda$ by $m=f\mu\in\ms_h$. Using (8) with tests $\lambda$ and $m$ and then the operator norm gives
+\[
+  |B_K(\lambda,\lambda)|\le 2\tau_h+|B_K(m,m)|
+  \le 2e^{-h/20}+\rho\|f\|_2^2\le2e^{-h/20}+\rho e^h.
+\]
+On the exceptional event this quadratic form has magnitude at most one. The fourth moment of $1+\nu(X)$ is uniformly bounded by (7). Undo the normalization using Cauchy--Schwarz on the exceptional event and choose $h=\tfrac12\log(1/\rho)$. This proves Lemma 2 for small positive $\rho$. The other cases follow from the total mass bound or $K=0$.\hfill$\square$
+
+\hd{Truncation estimates}
+Use $p_*=16080$ and suppose a symmetric real kernel $J$ satisfies, for $Q\ge1$,
+\[
+        \|J\|_{\op}\le C/Q,\qquad
+        \int |J|^{p_*}\,\dd(\mu\otimes\mu)\le C Q.                 \tag{11}
+\]
+The large fixed exponent makes the bookkeeping explicit. Constants below may depend on that in (11). Write $J_{>B}=J\one_{|J|>B}$. For $B\ge1$ we have
+\begin{align}
+ \E B_{|J_{>B}|}(\nu,\nu)&\ll Q^{1/80} B^{-200},                 \tag{12}\\
+ \E |B_J(\nu,\nu)|&\ll Q^{-1/50}.                               \tag{13}
+\end{align}
+For (12) split at dyadic heights $D=2^j B$, $j\ge0$. The indicator of $D<|J|\le 2D$ has operator norm at most its Hilbert--Schmidt norm, at most $(CQ D^{-p_*})^{1/2}$. Apply Lemma 2 to the indicator and multiply by $2D$. The geometric series gives (12).
+
+For (13) put $B=Q^{1/200}$. The removed part has operator norm at most
+$(CQ B^{2-p_*})^{1/2}\ll Q^{-1}$. Apply Lemma 2 to $(J-J_{>B})/B$ and multiply by $B$. This costs at most
+\[
+                  O\big(B^{1-1/40}Q^{-1/40}\big)=O(Q^{-1/50}).
+\]
+Add (12). For later use, if $\bar\nu=\E\nu$ has density bounded by an absolute constant $C'$ relative to $\mu$, the same conclusions hold with $\bar\nu$ on the left. Apply (12)--(13) to the deterministic measure $\bar\nu/\max(1,C')$, which satisfies (7), and rescale.
+\newpage
+\sect{7}{Resolving square differences by denominator}
+Use the smooth $w$ from Section 1 and write $e(z)=\exp(2\pi i z)$. For integer $m\ge2$ set
+\[
+ R_m(d)=\sum_{i^2-j^2=d} w(i/m)w(j/m),\qquad
+ W_m(\theta)=m^{-1}\sum_i w(i/m)e(i^2\theta).
+\]
+Thus $|W_m|^2$ has Fourier coefficients $R_m(d)/m^2$. We show that $R_m$ off the diagonal is a sum of even real kernels $J_Q(d)$, one per dyadic $Q\le\sqrt m$, with
+\begin{align}
+ J_Q(0)&=0,\qquad
+ \sup_\theta\left|\sum_d J_Q(d)e(d\theta)\right|\ll m^2/Q,       \tag{14}\\
+ \sum_{|d|\le 10m^2}|J_Q(d)|^{p_*}&\ll m^2 Q.                   \tag{15}
+\end{align}
+All sums over $i,j$ here are over integers. The constants do not depend on $m$. We treat the bounded small $m$ cases by increasing them.
+
+\hd{Approximating the multiplier}
+By Dirichlet approximation choose $\theta=a/q+\beta$ with $(a,q)=1$, $1\le q\le m$, $|\beta|\le1/(qm)$. Put $I(v)=\int w(x)e(vx^2)\,\dd x$. Poisson summation separately in each residue class modulo $q$ gives
+\[
+ W_m(\theta)=\frac1q\sum_{\ell\in\Z} G(a,\ell;q)
+ \int w(x)e\big(m^2\beta x^2-\ell mx/q\big)\,\dd x,\qquad
+ G(a,\ell;q)=\sum_{r\bmod q}e((ar^2+\ell r)/q).
+\]
+Squaring the magnitude of $G$ and using the difference $h$ of the two residues leaves $q\sum_{q\mid 2h}e((ah^2+\ell h)/q)$, with $h$ taken modulo $q$. Thus $|G|\le\sqrt{2q}$ and $|G(a,0;q)|^2=q\,c(q)$, where $c(q)$ is $1$ for odd $q$, $0$ for $q\equiv2\pmod4$, and $2$ for $4\mid q$.
+
+For $\ell\ne0$ the phase derivative has magnitude at least $|\ell|m/(2q)$ on the support of $w$. Repeated integration by parts bounds the integral by $O_N((q/(m|\ell|))^N)$ since $|m^2\beta|\le m/q$. Thus the nonzero modes total $O(m^{-1/2})$. With $\Phi=|I|^2$ this gives
+\[
+           |W_m(\theta)|^2=\frac{c(q)}q\Phi(m^2\beta)+O(m^{-1/2}).
+\]
+The function $\Phi$ decays faster than any power since the support avoids zero. Its Fourier transform $\psi$ is smooth, even and supported in $[-1,1]$, by changing variables $y=x^2$ in $I$ and taking the autocorrelation.
+\newpage
+\sect{7\,a}{The kernels and their entry moments}
+Let $D$ be the largest power of two at most $\sqrt m$. For dyadic $1\le Q<D$ form the periodic functions
+\[
+ A_Q(\theta)=\sum_{Q\le q<2Q}\frac{c(q)}q
+  \sum_{a\bmod q}^{*}\sum_{l\in\Z}\Phi\big(m^2(\theta-a/q-l)\big),
+\]
+where the star means reduced residues. The rational centers of denominator below $D$, with integer translates, are separated by at least $1/D^2\ge1/m$. Hence $\|A_Q\|_\infty\ll 1/Q$.
+
+Any reduced center $a/q$, $q<D$, within $1/(3Dm)$ of $\theta$ must coincide with the chosen Dirichlet approximant. Otherwise, writing that approximant as $b/r$, we get
+\[
+ |\theta-a/q|\ge 1/(qr)-1/(rm)\ge(1/D-1/m)/m>1/(3Dm)
+\]
+for large $m$. At most one center lies this close. All other centers contribute $O(m^{-2})$ in total by rapid decay, even after summing over $O(D^2)$ fractions per unit interval. If the approximant has denominator $\ge D$, its main term is $O(1/D)$. If its denominator is smaller but it lies outside the narrower radius, its main term is negligible. Thus
+\[
+          \left\||W_m|^2-\sum_{Q<D}A_Q\right\|_\infty\ll 1/D .
+\]
+The coefficients of $m^2 A_Q$ are
+\[
+             \psi(d/m^2)\sum_{Q\le q<2Q}\frac{c(q)}q c_q(d),
+       \qquad c_q(d)=\sum_{a\bmod q}^{*}e(-ad/q).
+\]
+Use these coefficients for $J_Q$ at $d\ne0$ and put the remainder in $J_D$. Removing $d=0$ changes a band's multiplier by $O(Q)$ and the remainder by $O(m+D)$, since $R_m(0)=O(m)$. This proves (14).
+
+By inclusion-exclusion, $|c_q(d)|\le\sum_{l\mid(q,d)} l$. Summing $l/q$ on the band over $q$ divisible by $l$ costs $O(1)$, so $|J_Q(d)|\ll\tau_{2Q}(|d|)$, where $\tau_B$ counts divisors at most $B$. For $p=p_*$ the average of $\tau_{2Q}(d)^p$ over $1\le d\le10m^2$ is bounded by
+\[
+  \sum_{l_1,\ldots,l_p\le2Q}\frac1{\operatorname{lcm}(l_1,\ldots,l_p)}
+  \le\sum_{s\le(2Q)^p}\frac{\tau(s)^p}s\ll_p Q.
+\]
+Here $\tau(s)\ll_\alpha s^\alpha$ for every $\alpha>0$ by prime factorization. The remainder at $d\ne0$ is $O(\tau(|d|)\log(2m))$ by factoring $i^2-j^2=d$ and summing bands. Its $p$th power is $O_p(D)$. This proves (15).
+\newpage
+\sect{8}{Estimating the covariance sum}
+Suppose $2k^2\le n$, $L=\e k\ge1$. Let $m=k$, $a=1$ for squares, and $m=2k$, $a=8$ for triangles. In the latter case $(2i+1)^2-(2j+1)^2=8(p_i-p_j)$. Thus, using positivity and grouping by ordinary signed differences, the left side of (4) is at most
+\[
+           \sum_{0<|d|<k^2} C(d)R_m(ad).
+\]
+Take $X=\{0,\ldots,B-1\}$ with $B=2k^2$ and uniform $\mu$. Each such difference occurs at least $B/2$ times in $X^2$. Since $C$ and $R_m$ are nonnegative and the diagonal is omitted, the last display is at most $2\sum_Q Z_Q$, where
+\[
+       J(x,y)=J_Q(a(y-x)),\qquad
+       Z_Q=\frac1B\sum_{x,y\in X} C(y-x) J(x,y).
+\]
+Individual $Z_Q$ can have either sign. The kernel $J$ satisfies (11). For the norm, embed $x\mapsto ax$ into the integers, extend by zero, apply convolution with $J_Q$ and restrict back. Parseval and (14) give norm at most $O(m^2/Q)$ before dividing by $B$. For the moment, each difference has at most $B$ pairs and $aB\le 10m^2$, so (15) suffices.
+
+\hd{Two bounds for the same quantity}
+Define $\nu(\{x\})=F_x/(\e B)$. By (2) this measure satisfies (7) since $\e^2 B\ge1$. Its mean has density $f/\e\le1+1/(\e\sqrt n)\le2$, by $\E|M-t|\le\sqrt n$. We have the identity
+\[
+  Z_Q=\e^2 B\left(\E B_J(\nu,\nu)-B_J(\bar\nu,\bar\nu)\right).
+\]
+Thus (13) gives $|Z_Q|\ll L^2 Q^{-1/50}$. For any $H\ge1$ the part with $|J|\le H$ contributes at most $H$ in absolute value by (1), since $B\le n$. On the rest use (12), obtaining
+\[
+          |Z_Q|\le H+O\big(L^2 Q^{1/80}H^{-200}\big).
+\]
+For $Q\le L^{200}$ take $H=L^{1/2}$. The error per band is $O(L^{2+200/80-100})=O(1)$. For larger $Q$ use the first bound and sum the geometric series. Altogether
+\[
+         \sum_Q|Z_Q|\ll L^{1/2}\log(2L)+L^2 L^{-4}\ll L^{3/4}.
+\]
+This proves (4). The use of the mean measure above is only to center the covariance. The Fourier estimates apply to the integer differences within a block, so they require no factorization assumptions on $n$.
+\newpage
+\sect{9}{The rest of the tail and the mean}
+Fix $\delta>0$, $n\ge u^{3+\delta}$. To treat composite sizes explicitly, set
+\[
+          H=\lceil 40u^2\log(2u)\rceil,\qquad k_0=\lfloor\sqrt{n/2}\rfloor .
+\]
+It suffices to consider $n$ sufficiently large depending on $\delta$. Otherwise $T\le2n$ suffices. For such $n$, $H\le n^{3/4}$ and $k_0\ge u$.
+
+\hd{Distinct positions and multiplicities}
+Let $S_k$ be the set of positions among the first $k$ terms, $1\le k\le J=\lfloor n^{3/4}\rfloor$. For any residue $d$, count ordered pairs $i\ne j<k$ with $p_i-p_j\equiv d\pmod n$. The ordinary difference is nonzero, of magnitude at most $k^2$, giving $O(1+k^2/n)$ integer possibilities. Each yields $O_\gamma(k^\gamma)$ ordered pairs for every fixed $\gamma>0$, by factoring either $i^2-j^2$ or $2(p_i-p_j)=(i-j)(i+j+1)$ and using the divisor bound. Hence the count is at most
+\[
+                         C_\gamma k^\gamma(1+k^2/n).              \tag{16}
+\]
+For $k\le k_0$ the positions are distinct. For $k_0<k\le J$, taking $d=0$ and $0<\gamma<1/4$ gives $o(k)$ repeated pairs uniformly since $k\le n^{3/4}$. Thus $|S_k|\ge k/2$. Equation (16) also bounds the multiplicity of each nonzero difference among the distinct positions, by choosing one representative index per position.
+
+\hd{Summation}
+Through $k_0$, the bound in Section 1 and the trivial bound through $u$ sum to $O(u)$. For $k_0<k\le H$, (3) with unit weights, (1) and (16) give
+\[
+         \Pp(T>k)\ll_\gamma e^{-k/(16u)}+ u^2 k^\gamma/n.
+\]
+The sum in this range is at most $O_\gamma(u+u^2 H^{1+\gamma}/n)=O_\delta(u)$ by taking $\gamma<\min(1/4,\delta/4)$. If the interval is empty there is nothing to add.
+
+For $H<k\le J$, use (6) and $|S_k|\ge k/2$. The sum is at most
+\[
+        \sum_{k>H} e^{1-k/(4u^2)}\ll u^2 e^{-H/(4u^2)}=O(1).
+\]
+Overlap with the short-prefix estimate when $H<k_0$ is harmless. Above $J$ monotonicity and $T\le2n$ bound the remaining sum by $2n e^{1-J/(4u^2)}=O(1)$, since $J/u^2\gg n^{1/12}$.
+
+Finally, conditional on any table, each prespecified probe has marginal hit probability $1/u$ over the fresh home. Thus $\Pp(T\le k)\le k/u$. Summing through $\lfloor u/2\rfloor$ gives the lower bound. This completes Theorem 1.\hfill$\square$
+\newpage
+\sect{10}{Strengthenings and a boundary case}
+\hd{Moments strictly below two}
+The same proof gives, for every fixed $0<\eta<1$,
+\[
+           \Pp(T>k)\ll_\eta (\e k)^{-2+\eta}
+                  \quad\text{if } u\le k\le\sqrt{n/2}.             \tag{17}
+\]
+Indeed, in (15) and (11) we can use any larger fixed integer $p_*$, since the divisor argument costs only a constant depending on that integer. In (12) the exponent on $B$ becomes $1-p_*/80$. In Section 8 take $H=L^{\eta/2}$ for $Q\le L^{200}$ and choose $p_*$ so $(p_*/80-1)\eta/2\ge5$. Then the low bands contribute $O_\eta(L^{\eta/2}\log(2L))=O_\eta(L^\eta)$. The high bands retain (13) and cost $O(L^{-2})$. Apply (3).
+
+Let $R$ be the greatest cyclic distance of any probe from home. For each fixed $0<r<2$, we obtain
+\[
+   \E R^{r/2}=O_r(u^r)\quad\text{for every } n,\qquad
+   \E T^r=O_{r,\delta}(u^r)\quad\text{if } n\ge u^{2+r+\delta}.
+\]
+For the first claim use $R\le\min(T^2,n)$, so $R^{r/2}\le C\min(T,k_0)^r$ for $n\ge2$. Sum (17) with weights $O_r(k^{r-1})$ and $\eta<2-r$, using the trivial bound below $u$. For the second claim repeat Section 9 with $H=\lceil 40u^2\log(2u)\rceil$ and $J=\lfloor n^a\rfloor$ for a fixed $2/(2+r+\delta)<a<1$. Use $0<\gamma<\min(1/a-1,\delta/4,1/4)$ in (16). Repeated pairs are still $o(k)$ above $k_0$. The new intermediate error is $O_{r,\gamma}(u^2 H^{r+\gamma}/n)=O_{r,\delta}(u^r)$. The exponential tails remain summable with the weights, and $(2n)^r e^{1-J/(4u^2)}$ is bounded. Taking $r=1$ recovers Theorem 1.
+
+\hd{Why all integer sizes and all loads cannot be combined}
+For the square order take $n$ a product of $s$ distinct odd primes. By the Chinese remainder theorem the fraction of residues that are squares is
+\[
+            d_n=\prod_{p\mid n}\frac{p+1}{2p}\le(2/3)^s .
+\]
+Leave $m=\lfloor(2d_n)^{-1}\rfloor$ holes. For any layout, at most $m d_n\le1/2$ of homes can reach a hole during the first $n$ probes, by the union bound over holes. Hence $\E T\ge n/2$ and $\E T/u\ge m/2\to\infty$. This counterexample concerns the stated scan convention at composite sizes. It leaves the all-load prime-size question open.
+\newpage
+\sect{10\,a}{Consequences for hash tables}
+\hd{Successful and unsuccessful lookups}
+A fresh unsuccessful lookup follows the same probes as the next insertion, up to and including the first empty slot. Each stored key, when looked up, replays its insertion path through the match because earlier occupied slots remain occupied. For an independently chosen uniform stored key with $t\ge1$ the mean cost is therefore
+\[
+      \Theta_\delta\!\left(\frac nt\sum_{j=n-t+1}^n\frac1j\right)
+                       =\Theta_\delta(1+\log u)
+       \qquad(n\ge u^{3+\delta}).
+\]
+Indeed, the size condition holds for each earlier insertion. For $t\le n/2$ all summands after scaling by $n$ are between one and two. For $t>n/2$ compare the harmonic sum with the integral of $1/x$. This also gives the amortized expected insertion cost.
+
+\hd{Groups of fixed capacity}
+Suppose each of the $n$ addresses is a group with $b$ slots. A probe examines the whole group and the first group with a vacancy receives the key. Define $\e=1-t/(bn)$ and count group probes. For any fixed $b$, Theorem 1 continues to hold under the same condition on the number of groups.
+
+To check the extension, apply (5) with $X_s$ counting occupied slots in $m$ specified groups, $p=m/n$, and $bn$ in place of total capacity $n$. The skipped run has a coordinatewise smaller group load vector differing by one unit, so the same proof applies. The full-set bound (6) becomes $\exp(1-bma^2/2)$ for $a=1-s/(bn)$. Use the free fraction per group as $F_x$, with total $(bn-M)_+/b$. This gives (2) with exponent $-c b z^2/m$ and $\sum_d C(d)\le1/b$. For (3), conditionally generate independent Bernoulli variables with means $w_x F_x$ using independent uniforms. Their association follows by a monotone representation, and the off-diagonal covariances are unchanged from the weighted formula. Fullness of the support still forces $Z=0$.
+
+The mean density condition in Section 8 follows from $f\le\e+1/\sqrt{bn}$. The upper estimates therefore apply without worsening constants. A prescribed group is nonfull with probability at most $b/u$ over the new home. This gives the lower bound $\Omega(u/b)$ by the union bound, as required for fixed $b$.
+
+\hd{What if a scan is forbidden?}
+For pure squares on an odd prime table, all $(n+1)/2$ reachable positions for a given home can be filled by distinct earlier keys whose homes are precisely those positions. At any load with at least that many keys, this event has positive probability. A fresh key with the specified home then never succeeds by repeated squares alone. Thus a completion rule or a different failure-cost convention is necessary even for primes. For triangular offsets at a power of two, a collision with $0\le i<j<n$ would require $2n\mid(j-i)(j+i+1)$, impossible since one factor is odd and the other is less than $2n$.
+\newpage
+\sect{11}{Scope, verification and references}
+\hd{Points for independent review}
+\textbf{Selection of tests.} In Lemma 2 one cannot directly apply a fixed-set tail bound to a set chosen by inspecting the vacancies. The reference sampling law in Section 5 is independent of the realized measure. Its density comparison pays for this adaptive choice before (7) is used. The tests include both the full random submeasure class and the bounded densities, which is needed to replace either argument of the form.
+
+\textbf{Arithmetic diagonal.} $R_m(0)$ is of order $m$. It is removed separately in (14) and is never included in the divisor-moment estimate. In Section 8 one first bounds the nonnegative sum by its average over a block. Only then does one split into signed frequency bands.
+
+\textbf{Scale dependence.} The large fixed moment in (11) affects the constants. It is independent of $n,t$ and $k$. The exponent $\gamma$ in Section 9 is chosen after $\delta$ is fixed. The theorem makes no claim of a small numerical constant or a leading constant of one.
+
+\hd{Computational diagnostics}
+The companion program uses exact integers. For both offset sequences through $n=10$ it tracks every reachable occupied set by the number of home sequences reaching it. It checks (5) at every integer threshold from zero to the set size, using rotation to cover all nonempty subsets, and the hitting-time union bound. Further checks cover the complete Gauss factors through denominator 160 and the square/triangle difference comparison and modular collisions through $k=100$. The 429,652 checks exercise finite identities. The minimax argument, moment estimates and infinite tail bounds stand on their proofs.
+
+\hd{References}
+{\small
+[1] W. D. Maurer. \href{https://doi.org/10.1145/362851.362880}{An improved hash code for scatter storage}. \emph{Communications of the ACM} 11(1), 1968.
+
+[2] W. Kuszmaul and Z. Xi. \href{https://doi.org/10.4230/LIPIcs.ICALP.2024.103}{Towards an analysis of quadratic probing}. ICALP 2024, article 103.
+
+[3] Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou. Quadratic probing insertions are $\e^{-(1+o(1))}$ time. \arx{2608.28512}, v2, September 2026. See Theorem 1.1, the scan convention and the covariance method in Sections 3--5.
+
+[4] Y. Guo, S. Pettie and C. Wan. A sharp analysis of fixed offset hash tables. \arx{2610.31363}, October 2026, Sections 4--5.
+
+[5] O. Reingold, L. Trevisan, M. Tulsiani and S. Vadhan. \href{https://people.seas.harvard.edu/~salil/research/pseudodense-abs.html}{Dense subsets of pseudorandom sets}. FOCS 2008. Background on minimax and approximation. Lemma 2 is proved directly here.
+
+[6] O. Zamir. Locality in open addressing hash tables. \arx{2607.16390}, July 2026. See Section 5 for the fixed-set variance bound and the definition of locality.
+}
+\end{document}

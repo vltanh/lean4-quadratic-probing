@@ -1,0 +1,227 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,headheight=15pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{teal}{HTML}{006E6B}
+\definecolor{soft}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Concentration and locality in open addressing}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}ALGORITHMS \enspace / \enspace HASH TABLES}
+\fancyhead[R]{\small\sffamily\color{ink}Research note \enspace $\cdot$ \enspace 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Concentration and locality in open addressing}
+\fancyfoot[R]{\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[2]{\noindent{\Large\bfseries\sffamily\color{ink}\textcolor{teal}{#1}\quad #2}\par\vspace{4pt}}
+\newcommand{\hd}[1]{\par\smallskip{\bfseries\sffamily\color{teal}#1}\par\nopagebreak}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
+\newcommand{\e}{\varepsilon}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{document}
+\raggedbottom
+{\fontsize{26}{30}\selectfont\bfseries\sffamily\color{ink}Concentration and locality\\in open addressing\par}
+\vspace{5pt}
+{\large\sffamily\color{teal}An occupancy bound and a small perturbation of quadratic probing\par}
+\medskip
+A hash table has a fraction $\e$ of its slots free. How many probes does a new key need, and how far does it reach from its home address? A fast search can still travel a long way. A bound on the mean number of probes alone does not control this distance.
+
+\boxtext{\textbf{Main result.} For any fixed set of whole groups containing $K$ slots in a symmetric greedy table, its occupied count $X$ satisfies
+\[
+ \Pp\{|X-\E X|\ge x\}\le (1+e)\exp(-x^2/(4K)),\qquad x>0.
+\]
+This gives Zamir's expanding-window scheme both $\E T=O(1/\e)$ probes and $\E R=O(1/\e^2)$ maximum cyclic distance at every load. No target load is supplied to the algorithm.}
+
+\hd{What changes for quadratic probing}
+Maurer's 1968 algorithm uses square offsets [1]. The exact $O(1/\e)$ mean for this fixed sequence remains a conjecture [2]. We obtain two results.
+\begin{itemize}\setlength{\itemsep}{3pt}\setlength{\topsep}{2pt}
+\item \textbf{A modified sequence.} Keep the first 16 triangular probes. Thereafter choose one position in each gap between consecutive triangular numbers. Six random coefficients and a home address suffice. This gives the two bounds above for every load. The same argument works with squares.
+\item \textbf{Unmodified offsets.} Put $u=1/\e$. For prime-size square probing with a completion scan, and for triangular probing on a power of two, we obtain $\E T=O_\eta(u^{1+\eta})$ for every fixed $\eta>0$ when $n\ge u^3$. At every load $\E R=O_\eta(u^{2+\eta})$. Here $n$ counts groups and groups may contain multiple slots.
+\end{itemize}
+\hd{Relation to earlier results}
+Zamir [3, \S7] asks for simultaneous mean bounds and for concentration beyond variance. Guo, Pettie and Wan [4, \S4] give a deletion argument for the event that a fixed set is full. The key step here is to keep the threshold fixed as the load varies and run the argument in both directions. The quadratic estimate combines the full-set bound with the vacancy covariance method of Hu et al.\ [2].
+ 
+{\small\itshape Research draft. The proofs are self-contained apart from standard probability inequalities. Numerical checks are supplementary. The results have not been peer reviewed.}
+\newpage
+\sect{1}{A recurrence for every occupancy threshold}
+There are $n$ groups on $\Z/n\Z$, each with $b\ge1$ slots. Write $N=nb$. Each key has an independent uniform home group and an independent copy of the same random offset list. The list can be deterministic, can contain repetitions and must eventually visit all groups almost surely. It is fixed before probing. The first group with room receives the key. Keys never move. There are no deletions or resizes. A single slot per group gives the usual model.
+
+Fix a nonempty set $I$ of groups. Write $K=b|I|$, $p=K/N$, and let $X_s$ be the number of keys in $I$ after $s$ insertions. Translation symmetry gives $\E X_s=ps$. For real $r$, define
+\[
+ U_s=\Pp(X_s\ge r),\qquad D_s=\Pp(X_s\le r).
+\]
+\boxtext{\textbf{Threshold lemma.} For $1\le s\le N$,
+\begin{align*}
+ (r-ps)U_s&\le s(U_s-U_{s-1}),\\
+ (ps-r)D_s&\le s(D_{s-1}-D_s).
+\end{align*}
+The group set and threshold stay the same in consecutive experiments.}
+
+\hd{Proof}
+Skip input $i$ and replay all other lists in order. Immediately after the skipped input, the original load vector dominates the new vector coordinatewise and has one extra unit. This persists. If the two copies choose different groups, the smaller table accepts in a group that is full in the larger one, so it first absorbs the discrepancy. The larger table then gains a unit elsewhere. Thus the reduced count $X_s^{(-i)}$ satisfies
+\[
+ X_s^{(-i)}\le X_s\le X_s^{(-i)}+1,\qquad X_s^{(-i)}\stackrel{d}{=}X_{s-1}.
+\]
+Reveal the $s$ independent key records in order. Let $d_i$ be the increments of the Doob martingale of $X_s$. Given the prefix, varying record $i$ changes the final count by at most one for each fixed suffix, by comparison with the same skipped run. Averaging over the suffix gives $|d_i|\le1$.
+
+For any event $A$ determined by $X_s$, use the same event rule on the skipped run to define $A^{-i}$. Conditional on the prefix, $d_i$ depends only on record $i$, has mean zero and is independent of $A^{-i}$. Consequently
+\[
+ \E[(X_s-ps)\one_A]=\sum_{i=1}^s \E[d_i(\one_A-\one_{A^{-i}})].
+\]
+For $A=\{X_s\ge r\}$ the indicator differences are nonnegative. Bound $d_i$ by one. For $A=\{X_s\le r\}$ negate the identity and reverse the differences. Bounding the left sides on the two events proves both claims.\hfill$\square$
+\newpage
+\sect{2}{Concentration and the locality question}
+\hd{Upper tail}
+Let $r=pt+x\le K$, $x>0$. Multiply the first recurrence backwards from $\lfloor r/p\rfloor$ to $t$, using $1-y\le e^{-y}$. Since $s\le r/p$ in the sum, comparison with a decreasing linear function gives
+\begin{align*}
+ -\log U_t&\ge\sum_{s=t+1}^{\lfloor r/p\rfloor}\frac{r-ps}{s}
+ \ge \frac{p}{r}\int_{t+1}^{\infty}(r-pv)_+\,dv
+ =\frac{(x-p)_+^2}{2r}.
+\end{align*}
+Here a zero probability gives an infinite left side. In particular $U_t\le e\exp(-x^2/(2K))$ since $x\le K$ and $p\le1$. Larger thresholds are impossible.
+
+\hd{Lower tail}
+Take $r=pt-x\ge0$. Multiply the second recurrence forwards. Use $\log(1+y)\ge y/2$ for $0\le y\le1$ and sum the increasing function by right endpoints.
+\[
+ -\log D_t\ge \sum_{s=\lfloor r/p\rfloor+1}^t \log(1+p-r/s)
+ \ge\frac{1}{2t}\int_{r/p}^t(pv-r)\,dv=\frac{x^2}{4pt}.
+\]
+This proves the stated concentration estimate. In particular, at load $t/N\le1-\e$, the probability that fewer than $\e K/2$ slots are free in $I$ is at most $e\exp(-\e^2K/8)$. The bound also applies to an independently chosen region, by conditioning on it.
+
+\hd{Zamir's expanding windows [3, Algorithm 1]}
+At scale $k=2,4,8,\ldots$, the key tries $\lceil ak\rceil$ fresh uniform samples from a window of $W=\lceil Ak^2\rceil$ groups starting at its home, for fixed $a,A>0$. Once $W\ge n$, sample the entire table until successful. An initial home probe is harmless. For a local phase, the probability all its samples miss is at most
+\[
+ e\exp(-b\e^2W/8)+\exp(-a\e k/2).
+\]
+Indeed, outside the exceptional density event at least $\e/2$ of the groups have room. Count failures of a phase sampled in advance, \emph{without} conditioning on reaching it.
+
+Let $M$ be the last scale reached. For $k>2$, reaching $k$ requires missing scale $k/2$. Thus $\Pp(M\ge k)\le C\exp(-c\e k)$ for dyadic $k$, adjusting constants for $\e k<1$. The local phases cost $O(M)$ probes. A final global phase is dominated by a geometric variable of parameter $\e$. Hence $\E T^q=O_q(\e^{-q})$ for every fixed $q>0$. Since $R=O(M^2)$ even at the global phase, $\E R=O(\e^{-2})$. A fresh miss follows the same path. A fixed present key replays its insertion up to the match, so the bounds also hold at any later load below one.
+\newpage
+\sect{3}{One probe per triangular gap}
+Let $n=2^w$. Put $q_i=i(i+1)/2$. Probe offsets $q_i$ for $0\le i<\min(16,n)$. For larger tables partition the remaining indices $i<n$ into phases $k\le i<2k$, $k=16,32,64,\ldots,n/2$. In a phase use
+\[
+ r_i=q_i+\left\lfloor\frac{(i+1)U_i}{2k}\right\rfloor,\qquad
+ U_i=\left\lfloor\frac{(A(i-k)+B)\bmod(2k^2)}{k}\right\rfloor.
+\]
+If all $n$ probes miss, scan once from home. The offsets are added to the home modulo $n$. Generate three independent uniform pairs $(A,B)$ per key, each coefficient having $2w$ random bits. Cycle through these pairs in successive phases. The home uses $w$ separate bits. Lists for different keys are independent. Only seven machine words are needed when a word holds $2w$ bits.
+
+\hd{Pairwise independence inside one phase}
+Each $U_i$ is uniform on $\{0,\ldots,2k-1\}$. Given the entire residue for $i$, the slope $A$ is still uniform. For $i\ne j$, the residue at $j$ is therefore uniform on a coset modulo $g=\gcd(|j-i|,2k^2)$. Since $g$ divides $k$, each block of $k$ residues contains the same number of points in this coset. This proves pairwise independence of the outputs. Each integer in the gap $[q_i,q_{i+1})$ has probability at least $1/(2k)$.
+
+\hd{A miss in three consecutive phases}
+Fix the table and home. The phase gaps partition an interval of length $L=(3k^2+k)/2$. If $L<n$, the interval contains at least $\e L/2$ nonfull groups except on an event of probability at most $e\exp(-b\e^2 L/8)$ over the table and home. If $L\ge n$, each group occurs at least $\lfloor L/n\rfloor\ge L/(2n)$ times, so the same density holds deterministically counting repetitions.
+
+On a good interval the number $Z$ of would-be hits has conditional mean at least $\e L/(4k)$ and variance at most its mean, by pairwise independence. Thus a phase misses with probability at most $\min(1,4k/(\e L))$. Three consecutive phases use independent pairs conditional on the table and home. For $k\ge128$, apply the product bound to phases $k/8,k/4,k/2$, adding the three exceptional probabilities. This gives
+\[
+ \Pp(T>k)\le C\min\{1,(\e k)^{-3}\}
+ \quad\text{for dyadic } k\le n,
+\]
+enlarging $C$ for smaller $k$. The bound includes entry into the final scan at $k=n$. Since $T\le2n$, dyadic summation gives
+\[
+ \E T^2\le 1+4\sum_{k=1,2,4,\ldots,n} k^2\Pp(T>k)=O(\e^{-2}),
+\]
+by splitting at $k=1/\e$. Hence $\E T=O(\e^{-1})$ and $\E R=O(\e^{-2})$ because $R\le T^2$.
+
+\textbf{Square version.} Keep the same phases. Use $q_i=i^2$, choose $U_i$ using modulus $4k^2$ instead of $2k^2$, and add $\lfloor(2i+1)U_i/(4k)\rfloor$ in each gap. Use the final scan even for small tables. The proof uses $L=3k^2$ and $R\le T^2$.
+\newpage
+\sect{4}{A bound for a fixed probe prefix}
+For unperturbed probing we need a second ingredient. We give the details of the covariance argument of Hu et al.\ [2, \S\S3--5] for groups. Assume previous keys use a common fixed offset order that covers the table. For any set $S$ of $k$ distinct groups, define
+\[
+ D(S)=\max_{d\ne0}|\{(x,y)\in S^2:y-x=d\pmod n\}|.
+\]
+At load $t/N=1-\e$, the probability every group in $S$ is full satisfies
+\[
+ \boxed{\quad \Pp(S\text{ full})\le 2e^{-\e k/8}+\frac{8D(S)}{b\e^2 k^2}. \quad} \tag{1}
+\]
+\hd{Poissonization}
+Insert $M\sim\operatorname{Pois}(t)$ keys and stop if full. For integer $t>0$, the Poisson mass at $t+j$ dominates that at $t-1-j$ for $0\le j<t$, by pairing factors $t-i,t+i$ in the factorials. Thus $\Pp(M\ge t)\ge1/2$. Monotonicity gives a factor of at most two to return to fixed load. The case $t=0$ is immediate.
+
+Let $F_x$ be the free fraction in group $x$. These variables are positively associated, meaning that increasing functions of the vector have nonnegative covariance. To see this, split time into $m$ layers, use independent Poisson counts of mean $t/(mn)$ per layer and home, and insert in layer order, breaking ties by home. Each $F_x$ decreases in every count by the skipped-input argument. Harris's inequality gives association. The chance of any tied layer is at most $t^2/(2m)$ by counting pairs. Taking $m\to\infty$ gives the desired model.
+
+Translation symmetry gives $\E F_x\ge\e$. Write $C(d)=\Cov(F_0,F_d)\ge0$. Since $\sum_x F_x=(N-M)_+/b$, comparison with an independent copy yields
+\[
+ \sum_{d\in\Z/n\Z} C(d)=\frac1n\Var\Big(\sum_x F_x\Big)\le\frac{t}{nb^2}\le\frac1b.
+\]
+\hd{Suppressing the diagonal variance}
+Conditionally on $F$, take independent Bernoulli variables $Y_x$ with means $F_x$. They are associated, by using independent uniforms and a coordinatewise increasing representation. Their off-diagonal covariances are $C(y-x)$. Let $Z=\sum_{x\in S}Y_x$, $a=\E Z/2$, and $f(z)=(1-z/a)_+^2$. Replace the variables one at a time by independent copies. Each change in expectation, old minus new, is $\Cov(Y_x,f(V+1)-f(V))$ where $V$ sums the remaining terms. The difference function is increasing and $2/a^2$-Lipschitz. Subtract it from $2V/a^2$ and apply association to bound this covariance by $2\Cov(Y_x,V)/a^2$. Each original pair contributes once. Their covariance sum is at most $D(S)/(2b)$. Since $f(z)\le\one_{z<a}$ for nonnegative $z$, the independent expectation is bounded by $e^{-\E Z/8}$ by Chernoff. Fullness forces $Z=0$, proving (1) after the factor two.
+\newpage
+\sect{5}{A larger high-load range for fixed offsets}
+Let $u=1/\e\ge1$. Consider either of these two orders, used by every key.
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\topsep}{1pt}
+\item On $n=2^w$ groups use $q_i=i(i+1)/2$ for $0\le i<n$. These are distinct. Equality for $i<j$ would require $2n\mid(j-i)(i+j+1)$. One factor is odd and the other lies strictly between zero and $2n$.
+\item On a prime number $n$ of groups use $i^2$ for $0\le i<n$, then scan from home. The first $\lfloor n/2\rfloor$ terms are distinct by factoring $j^2-i^2$.
+\end{itemize}
+\boxtext{\textbf{Fixed-offset theorem.} Uniformly in group capacity $b\ge1$, for each fixed $\eta>0$,
+\[
+ \E T=O_\eta(u^{1+\eta})\quad(n\ge u^3),\qquad
+ \E T^2=O_\eta(u^{2+\eta})\quad(n\ge u^4).
+\]
+At all loads $\E R=O_\eta(u^{2+\eta})$. For fixed $b$, $\E T=\Omega_b(u)$ by a union bound, since any single probe hits a nonfull group with probability at most $b/u$.}
+
+\hd{Proof}
+We may assume $n\ge2$. Truncate $T$ at $m=\lfloor n/2\rfloor$. This changes each displayed moment by at most a constant factor because $T\le2n\le6m$. For a prefix $S_k$ with $k\le m$, each ordinary positive difference $d$ is at most $k^2$. It determines a factorization
+\[
+ (j-i)(j+i)=d\quad\text{or}\quad(j-i)(j+i+1)=2d.
+\]
+For each sign and nonzero residue there are at most $1+k^2/n$ choices of $d$. The divisor bound $\tau(v)=O_\delta(v^\delta)$ follows by bounding $a+1\le p^{\delta a}$ for large primes and absorbing the finite suprema for smaller primes. Thus for every $\gamma>0$, $D(S_k)=O_\gamma(k^\gamma(1+k^2/n))$.
+
+For $1\le k<m$, apply (1) and the upper tail in Section 2 at $r=bk$. They yield
+\[
+ \Pp(T>k)\le\min\left\{e^{1-k/(2u^2)},\
+ 2e^{-k/(8u)}+O_\gamma\left(u^2 k^\gamma(k^{-2}+n^{-1})\right)\right\}.
+\]
+For moment $q=1,2$, sum with weights $O_q(k^{q-1})$, using the trivial bound through $u$. Beyond $H=32u^2\log(2u)$ the first bound contributes $O(1)$ by geometric summation. The second bound's exponential contributes $O(u^q)$. On $u<k\le H$, the remaining terms contribute at most
+\[
+ O_\gamma\!\left(H^\gamma\left[u^q\log(2H)+u^2 H^q/n\right]\right).
+\]
+For $n\ge u^{q+2}$ choose $\gamma$ sufficiently small compared with $\eta$. This proves the moment bounds.
+
+For the radius, $R\le\min(T^2,n)$. For $n\ge 9$ repeat the second-moment sum only up to $H'=\min(H,\lceil\sqrt n\rceil)$, using the exponential tail beyond $H$ if needed. Now $(H')^2/n\le4$ in the error term for every $n$. For smaller tables the radius is bounded.\hfill$\square$
+\newpage
+\sect{6}{Checks and practical scope}
+\hd{What the experiment measures}
+For each row below, build 32 tables of 32,768 groups using pseudorandom home addresses and coefficients. After reaching the indicated load, probe for 4,096 fresh absent keys per table, leaving the table unchanged. The mean counts group inspections, including the last one. The radius is the largest cyclic distance in groups, averaged over searches. The jittered version is Section 3. All methods use matching random inputs within a trial. The experiment simulates group loads, with no key comparisons.
+
+\begin{center}
+\small
+\begin{tabular}{@{}r r l r r r@{}}
+\toprule
+Slots/group & Load & Probe order & Mean probes & 99th percentile & Mean radius\\
+\midrule
+1 & $7/8$ & Linear &31.6628&243&30.66\\
+  & & Triangular &9.6233&42&83.77\\
+  & & Jittered &9.5620&41&84.31\\
+\addlinespace
+8 & $7/8$ & Linear &4.7302&33&3.73\\
+  & & Triangular &2.9339&12&6.11\\
+  & & Jittered &2.9335&12&6.12\\
+\addlinespace
+8 & $31/32$ & Linear &62.1707&493&61.17\\
+  & & Triangular &11.2414&48&115.48\\
+  & & Jittered &11.1543&48&115.89\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two quadratic variants have similar probe counts in these tests. Additional arithmetic and hash generation have a cost. These results give no evidence of a CPU speedup. Go's runtime uses triangular offsets between groups [5]. Its resizing, deletions, hash implementation and machine-level performance are outside this model.
+
+\hd{Independent arithmetic checks}
+An exact dynamic program checked 3,536,040 threshold inequalities, including all fixed orders starting at zero through seven single-slot groups, selected mixtures and several grouped examples. The generator checks enumerate seed residues for small phases. No computation is needed for the proofs.
+
+\hd{Sources and status}
+{\small
+[1] W. D. Maurer. \href{https://doi.org/10.1145/362851.362880}{An improved hash code for scatter storage}. \emph{Communications of the ACM} 11(1), 1968.
+
+[2] Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou. Quadratic probing insertions are $\e^{-(1+o(1))}$ time. \arx{2608.28512}, v2, 2026. Theorem 1.1 assumes prime size and $\e>1/\sqrt{\log n}$. Their related \arx{2607.13247} uses a different random sequence and studies reordering policies.
+
+[3] O. Zamir. Locality in open addressing hash tables. \arx{2607.16390}, 2026, Algorithm 1 and the last two displayed questions of Section 7.
+
+[4] Y. Guo, S. Pettie and C. Wan. A sharp analysis of fixed offset hash tables. \arx{2610.31363}, 2026, Sections 4--5. The fixed-set fullness recurrence is theirs.
+
+[5] Go project. \href{https://go.dev/src/internal/runtime/maps/table.go}{Runtime maps, table.go, probeSeq} and \href{https://go.dev/blog/swisstable}{Faster Go maps with Swiss Tables}.
+}
+\end{document}

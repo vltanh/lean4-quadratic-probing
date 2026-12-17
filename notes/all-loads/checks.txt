@@ -1,0 +1,6 @@
+Fixed-count moment and miss identities: 1383
+Dyadic Gauss shift and vanishing checks: 43680
+Reflected pair counts and zero-mode bounds: 43434
+Stride miss identities: 180
+Prime-prefix weights and injectivity: 584
+Passed. These finite diagnostics do not prove the asymptotic bounds.
