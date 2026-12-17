@@ -1,0 +1,9 @@
+Inversion pairs 2035 including 395 with smaller denominator
+Distinct-center bounds 4608
+n = 8 weighted layout bounds 128
+n = 11 weighted layout bounds 1024
+n = 16 weighted layout bounds 32768
+n = 17 weighted layout bounds 6885
+n = 32 weighted layout bounds 4992
+n = 8 ordered survival trees 350
+n = 11 ordered survival trees 2100
