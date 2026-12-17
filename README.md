@@ -1,51 +1,70 @@
-# Quadratic probing
+# Quadratic Probing Outside the Square-Root Window
 
-Does the next insertion take expected time proportional to the reciprocal free fraction, uniformly over the table size and load? This repository collects mathematical drafts and executable checks. The unrestricted sharp bound remains open in these drafts. There is no claim of Lean verification.
+[Read the manuscript (PDF)](paper/quadratic_probing_manuscript.pdf) · [Standalone LaTeX source](paper/quadratic_probing_manuscript.tex)
 
-## Model and results
+How many probes does the next insertion need when only $m$ of $n$ slots remain empty? Independent random probes would cost $n/m$ on average. In quadratic probing, one random home address determines the entire sequence, and the earlier keys used the same offsets.
 
-Start empty with independent uniform key homes, no deletion and no relocation. With `n` slots and `m` free, put `u = n/m`. Count every probe through the first hit on a free slot. The two cases are squares on a prime table (with a linear scan from home after n steps if necessary) and triangular numbers on a power-of-two table.
+## Main contribution
 
-The drafts give the sharp mean for m ≤ √n / log(2n)^(4+δ) or m ≥ √n log(2n)^(1+δ), for every fixed δ > 0. This covers every fixed power m = n^α with 0 ≤ α ≤ 1 and α ≠ 1/2. The remaining band includes m of order √n.
+Theorem 1 gives a single bound for all loads. Write $u=n/m$, $a=m/\sqrt n$ and $\ell=\log(2n)$. For fixed $0<\kappa<1/2$ and $0<\rho<1/4$,
 
-| Draft | Main claim | Scope |
+$$
+\frac{u}{4}\leq \mathbb E T_m \leq C_{\rho,\kappa}\,u\bigl(1+\ell^2\min\{a^\kappa,a^{-2+\rho}\}\bigr).
+$$
+
+In particular, the expected cost is **within a constant factor of $n/m$** for every fixed $\delta>0$ in either range
+
+$$
+m\leq \frac{\sqrt n}{\ell^{4+\delta}}
+\qquad\text{or}\qquad
+m\geq \sqrt n\,\ell^{1+\delta}.
+$$
+
+This covers every fixed power $m\asymp n^\alpha$ with $0\leq\alpha\leq1$ except $\alpha=1/2$. Summing the decaying error on both sides gives **$O(n\log^2(2n))$ expected probes to fill the table** and $O(\log^2(2n))$ expected probes to find a uniformly chosen key at capacity.
+
+The table starts empty. Distinct keys have independent uniform home addresses, with no deletions or relocations. All probes count, including repeats and the final success.
+
+| Table size | Offsets starting at index zero | Completion |
 | --- | --- | --- |
-| [Expected insertion time for fixed quadratic probing](notes/large/quadratic_probing.pdf) | Sharp mean of order u | n ≥ u^(3+δ), for every fixed δ > 0 |
-| [Quadratic probing at every load](notes/all-loads/quadratic_probing_all_loads.pdf) | Upper bound O(u log(2 min(m,u))^(5/2)) | Every load in both families |
-| [Quadratic probing near capacity](notes/near-capacity/quadratic_probing_near_capacity.pdf) | Sharp mean of order u, also a moment above one | m ≤ n^a for any fixed a < 0.2503 |
-| [Quadratic probing below the square-root scale](notes/sparse/quadratic_probing_sparse.pdf) | Sharp mean of order u, also conditional on a typical table | m ≤ √n / log(2n)^C for an absolute C, hence any fixed power below 1/2 |
-| [Quadratic probing across probe lengths](notes/joint/quadratic_probing_joint.pdf) | Improved all-load bound O(u log²(2 min(m,u))) and O(n log³(2n)) total work | Every load in both families |
-| [Independent intervals for quadratic probing](notes/intervals/quadratic_probing_intervals.pdf) | Sharp mean of order u, with a quantitative error term and higher moments | m ≥ √n log(2n)^(1+δ) for every fixed δ > 0 |
-| [Quadratic probing in the critical window](notes/critical/quadratic_probing_critical.pdf) | Theorem 4 sharpens the sparse range. Theorem 5 reduces the central case to a bound on the expected overlap of two continuations | Sharp for m ≤ √n / log(2n)^(4+δ) for every fixed δ > 0. Overlap bound open |
+| Odd prime | $i^2$ | If all $n$ probes fail, scan linearly from the home |
+| Power of two | $i(i+1)/2$ | The first $n$ offsets form a permutation |
 
-The quantitative estimates on the two sides give **O(n log²(2n)) expected total work** to fill the table. The earlier bound O(n log²(2n) log(2 log(2n))) also holds with probability tending to one. Each regime away from the square-root exponent also has a moment of order strictly greater than one.
+Section 1 gives a counterexample to extending the square-offset claim to every composite size with the same completion rule.
 
-## How the proofs fit together
+## Reading the proof
 
-The proofs are unreviewed. The [latest draft](notes/critical/quadratic_probing_critical.tex) uses high moments of rational frequencies to estimate competition between earlier and later probes. A single list of holes accounts for the cost of all sufficiently long misses. These estimates give Theorem 4 independently of the proposed overlap bound.
+Sections 2–3 bound fluctuations in the free slots and combine the variance over probe lengths. Section 4 couples intervals to independent tables when at least $\sqrt n$ slots are free. Section 5 bounds the probability of retaining a prescribed group of slots and counts the possible groups when at most $\sqrt n$ are free. Appendices A–C supply the technical estimates. The main theorem is independent of Appendix D.
 
-For Theorem 5, stop with M = ⌈√n log⁶(2n)⌉ holes and continue twice independently to m holes. Write η for the expected size of the intersection of the two resulting hole sets divided by m. When m is of order √n, the draft gives an upper bound O(u (1 + η log(2n)^(7/2))). Proving η = O(log(2n)^(-7/2)) would suffice in that case. The independence of the future homes alone does not imply this. The earlier history is shared.
+## Open questions
 
-The interval argument uses the short-prefix estimate (17) of the large-table draft, the combined Fourier bound of the joint draft, and the single-length estimates of the sparse draft. It compares each interval with a separate table sharing only its arrivals. The comparison tables are mutually independent. Boundary crossings bound the number of changed slots, and the combined Fourier bound controls their total effect over long probes.
+1. Can one obtain $O(n/m)$ for every load, including $m\asymp\sqrt n$?
+2. Run two independent continuations from the same table with $M=\lceil\sqrt n\,\ell^6\rceil$ free slots until each has $m\asymp\sqrt n$ left. Is their expected intersection at most $O(m/\ell^{7/2})$? Section 6 and Appendix D show why this would suffice at the center. The estimate remains unproved.
+3. Can the total expected cost of filling the table be reduced to the lower bound of order $n\log n$?
 
-The sparse draft bounds the probability of filling a group of holes, addressing the obstruction for single slots in the near-capacity draft. Proposition 4 in the joint draft is conditional on its inequality (10). Neither sharp regime nor the all-load log² bound relies on that unproved hypothesis. The question at m of order √n remains open here.
+## Reproduction and review
 
-Square probing at unrestricted composite sizes is a different problem. The large-table draft gives a counterexample to uniform sharp order for those sizes.
-
-## Reading and reproduction
-
-Each paper is accompanied by LaTeX, a Python diagnostic and expected output. Run the following from the repository root with Python 3.10 or newer and assertions enabled.
+This is an unsigned research draft awaiting independent review. There is no Lean verification. To build it with TeX Live, start in the repository root and run
 
 ```sh
-python3 check.py
+cd paper
+pdflatex -halt-on-error quadratic_probing_manuscript.tex
+pdflatex -halt-on-error quadratic_probing_manuscript.tex
 ```
 
-The checks cover finite state distributions, probe overlaps, character sum identities, inversion across scales, survival bounds, interval couplings localized deficits, deletion clocks, rational denominators and the two-continuation identity on small examples. They do not certify an asymptotic theorem. To reproduce a paper, run `pdflatex -halt-on-error` on its source twice using a standard TeX Live installation.
+Separately, run `python3 check.py` from the repository root with Python 3.10 or newer. It compares all seven finite diagnostic suites with their saved outputs. They test identities and examples used during proof development. The asymptotic results require the mathematical arguments in the manuscript.
 
-[Earlier locality experiments](experiments/locality/) include a separate randomized variant, C++ simulator and more extensive finite checks. Their README gives separate reproduction instructions. Those variants do not enter the fixed-offset claims.
+## Earlier work
 
-## Literature
+The seven notes retain the development of the proofs, including separate moment estimates and conditional results. The manuscript supersedes them for the main expected-cost claims.
 
-- Hu, Kuszmaul, Liang, Walzer, Yu and Zhou, [Quadratic Probing Insertions Are ε^{−(1+o(1))} Time](https://arxiv.org/abs/2608.28512), 2026.
-- Guo, Pettie and Wan, [A Sharp Analysis of Fixed Offset Hash Tables](https://arxiv.org/abs/2610.31363), 2026.
-- Xi, [Bilinear forms with trace functions over arbitrary sets, and applications to Sato–Tate](https://arxiv.org/abs/2211.14702), Theorem 1.2.
+| Note | Focus |
+| --- | --- |
+| [Large tables](notes/large/quadratic_probing.pdf) | Short prefixes and the composite-size obstruction |
+| [Every load](notes/all-loads/quadratic_probing_all_loads.pdf) | Initial all-load upper bound |
+| [Near capacity](notes/near-capacity/quadratic_probing_near_capacity.pdf) | Individual survival probabilities and higher moments |
+| [Below the square root](notes/sparse/quadratic_probing_sparse.pdf) | Groups of surviving holes |
+| [Across probe lengths](notes/joint/quadratic_probing_joint.pdf) | Combined variance estimate |
+| [Independent intervals](notes/intervals/quadratic_probing_intervals.pdf) | Interval coupling and higher moments |
+| [Critical window](notes/critical/quadratic_probing_critical.pdf) | Rational frequencies and the two-continuation criterion |
+
+The [locality experiments](experiments/locality/) concern a separate randomized variant.
