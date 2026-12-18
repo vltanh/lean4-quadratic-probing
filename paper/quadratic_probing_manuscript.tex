@@ -1,23 +1,13 @@
-\documentclass[11pt,letterpaper]{article}
+\documentclass[10pt,reqno]{amsart}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage[margin=1.07in,headheight=14pt,headsep=19pt,footskip=30pt]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype,enumitem}
-\usepackage{xcolor,fancyhdr}
-\definecolor{link}{HTML}{164F70}
-\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
- pdftitle={Quadratic Probing Outside the Square-Root Window},
- pdfsubject={Insertion time in open-addressed hash tables},bookmarksnumbered=true]{hyperref}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\itshape Quadratic probing outside the square-root window}
-\fancyhead[R]{\small\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
-\setlength{\parindent}{1.2em}
-\setlist{leftmargin=1.7em,itemsep=3pt,topsep=4pt}
-\setlength{\emergencystretch}{1.5em}
-\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
-\allowdisplaybreaks[1]\raggedbottom
-\newtheorem{theorem}{Theorem}
+\usepackage{lmodern,amssymb,mathtools,booktabs,microtype,enumitem}
+\usepackage[hidelinks,bookmarksnumbered=true,
+ pdftitle={Quadratic probing outside the square-root window},
+ pdfsubject={Expected insertion time, occupancy and locality in open addressing}]{hyperref}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{1em}
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -36,54 +26,67 @@
 \newcommand{\ms}{\mathcal M}
 \newcommand{\vs}{\mathcal V}
 \newcommand{\ws}{\mathcal W}
-\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{\mbox{arXiv:#1}}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
 \newcommand{\secref}[1]{Section~\ref{#1}}
 \newcommand{\appref}[1]{Appendix~\ref{#1}}
 \newcommand{\lem}[1]{Lemma~\ref{#1}}
 \newcommand{\thm}[1]{Theorem~\ref{#1}}
 \newcommand{\prop}[1]{Proposition~\ref{#1}}
+
+\title[Quadratic probing outside the square-root window]{Quadratic probing outside the\\ square-root window}
+\date{December 17, 2026}
+\subjclass[2020]{Primary 68P05, 68W40. Secondary 68P10, 11L07}
+\keywords{Quadratic probing, open addressing, hash tables, occupancy, exponential sums}
+
 \begin{document}
-\thispagestyle{plain}
-\begin{center}
-{\LARGE\bfseries Quadratic Probing Outside the\par\vspace{3pt}Square-Root Window\par}
-\vspace{9pt}
-{\small\scshape Research manuscript\quad $\cdot$ \quad 17 December 2026}
-\end{center}
 \begin{abstract}
-We study the cost of inserting a key into a hash table built from independent
-uniform home addresses. Let $u=n/m$ when $m$ of the $n$ slots are empty.
-We consider square offsets on prime tables, with a completion scan if needed,
-and triangular offsets on power-of-two tables. We prove that the expected
-number of probes is
-$\Theta_\delta(u)$ whenever
-\[
- m\le \sqrt n/\log^{4+\delta}(2n)
- \quad\text{or}\quad m\ge \sqrt n\log^{1+\delta}(2n)
-\]
-for any fixed $\delta>0$. Our quantitative bounds give $O(n\log^2(2n))$ expected
-probes to fill the table. Above the window we couple disjoint intervals to independent
-runs. Below it we bound the probability that a group of slots survives and count
-the possible sets of survivors with many long searches. Both arguments use a
-single estimate for the variance summed over probe lengths. The sharp bound for
-$m\asymp\sqrt n$ remains open. We give a sufficient condition there in terms of
-the overlap of two independent continuations of one insertion history.
+Does quadratic probing take $O(n/m)$ expected probes to insert a key
+when $m$ of $n$ slots are free? We give a partial affirmative answer for
+independent uniform home addresses. We treat squares modulo an odd
+prime, with a completion scan, and triangular numbers modulo a power
+of two. For every fixed $\delta>0$ the mean is $\Theta_\delta(n/m)$ if
+$m\le\sqrt n/\log^{4+\delta}(2n)$ or $m\ge\sqrt n\log^{1+\delta}(2n)$.
+A quantitative estimate at all loads gives $O(n\log^2(2n))$ expected
+probes to fill the table. The proof combines a variance estimate over
+probe lengths with a coupling on intervals above the square root and a
+count of possible sets of surviving vacancies below it. The case
+$m\asymp\sqrt n$ remains open. We give a sufficient condition there
+in terms of the overlap of two independent continuations from the same
+earlier table. For randomized expanding windows, we answer a
+separate question of Zamir by proving simultaneous bounds of $O(n/m)$
+on expected probes and $O((n/m)^2)$ on expected locality radius.
 \end{abstract}
+\maketitle
 
 \section{Introduction}\label{sec:intro}
-After a collision, a key in Maurer's quadratic probing scheme~\cite{Maurer}
-tries the squares $1,4,9,\ldots$ relative to its home. If probe locations were
-independent uniform samples, finding one of $m$ free slots would take $n/m$
-probes on average. In quadratic probing a single random home determines
-every probe. Moreover, the same offsets have already determined which slots
-are still free. How much do these two dependencies cost?
+Suppose that one slot in a hundred is free. Independent uniform probes
+find a free slot in a hundred trials on average. A key in the square
+probing scheme introduced by Maurer in 1968~\cite{Maurer} makes just one random choice,
+its home $h$. It then tries $h,h+1,h+4,h+9,\ldots$ in order. The same
+offsets determined which slots the earlier keys left free. Does this
+dependence change the order of the cost as the table fills?
 
-We show that for two classical probe orders the cost is within a constant
-factor of this benchmark outside a logarithmic window in the number of free
-slots. In particular, the conclusion holds for every fixed power
-$m\asymp n^\alpha$, $0\le\alpha\le1$, except $\alpha=1/2$. The square root
-has a geometric meaning. A prefix of $u$ probes travels distance of order
-$u^2$ before reduction modulo $n$. This distance is comparable to the
+\subsection{The question and our answer}
+Write $m$ for the number of free slots, $n$ for the table size and
+$T_m$ for the number of probes through the next successful insertion.
+We consider a uniform form of the conjecture discussed by Hu et
+al.~\cite{Hu}. Does the inequality
+\begin{equation}\label{eq:target}
+                   \E T_m\le C n/m
+                  \qquad(1\le m\le n)
+\end{equation}
+hold with an absolute constant $C$? The expectation includes the random
+insertion history. The quantifier over $n$ depends on the probe order.
+
+We prove \eqref{eq:target} outside a logarithmic window about $\sqrt n$
+for both orders specified below. In particular, the answer is affirmative
+for every fixed power $m\asymp n^\alpha$, $0\le\alpha\le1$, except
+$\alpha=1/2$. Even $m=\lfloor\sqrt n\rfloor$ remains undecided.
+Allowing all composite sizes for squares with a completion scan
+makes the uniform statement false. The scale has a geometric explanation. Before reduction modulo
+$n$, the first $\lceil n/m\rceil$ probes span a distance of order
+$(n/m)^2$ when $n/m$ is large. This is comparable to the table
 circumference precisely when $m$ is of order $\sqrt n$.
 
 \subsection{Model and main result}
@@ -108,8 +111,9 @@ insertions. Write $T_m=T(F_m,h)$ for the cost of the next key. Throughout,
 \[
        u=\frac nm,\qquad a=\frac m{\sqrt n},\qquad \ell=\log(2n).
 \]
-The expectation averages over the history and the new home unless indicated
-otherwise. Implicit constants can depend on fixed parameters and weights.
+Logarithms are natural unless a base is specified. We write $f\ll g$
+for $f=O(g)$. Constants may depend on fixed parameters and weights.
+Expectations include the history and the new home unless indicated otherwise.
 
 \begin{theorem}[Insertion time]\label{thm:main}
 Fix $0<\rho<1/4$ and $0<\kappa<1/2$. For either order, uniformly over
@@ -119,22 +123,29 @@ $1\le m\le n$,
  \ll_{\rho,\kappa} u\left(1+\ell^2\min\{a^\kappa,a^{-2+\rho}\}\right).
 \end{equation}
 \end{theorem}
-The error factor is $\ell^2 a^\kappa$ below the square root and
+The additional factor inside the parentheses is $\ell^2 a^\kappa$ below the square root and
 $\ell^2 a^{-2+\rho}$ above it. Both decay geometrically as the number
 of holes moves away from $\sqrt n$ by successive factors of two.
 
 \begin{corollary}\label{cor:main}
-For every fixed $\delta>0$, $\E T_m=\Theta_\delta(u)$ in the two ranges
-of the abstract. Filling the table costs $O(n\ell^2)$ probes in expectation.
-A uniformly chosen stored key in a full table takes $O(\ell^2)$ expected probes
-to retrieve.
+For every fixed $\delta>0$, $\E T_m=\Theta_\delta(u)$ if
+\begin{equation}\label{eq:sharp}
+ m\le\sqrt n/\ell^{4+\delta}
+ \qquad\text{or}\qquad m\ge\sqrt n\,\ell^{1+\delta}.
+\end{equation}
+At every load $\E T_m\ll u\log^2(2\min\{m,u\})$.
+Filling the table costs $O(n\ell^2)$ probes in expectation.
+The expected number of probes to find a uniformly chosen key in the
+full table is $O(\ell^2)$.
 \end{corollary}
 \begin{proof}
 Every probe separately is uniform for a fresh home. Thus
-$\Pp_h(T_m\le k)\le k/u$, proving the lower bound in \eqref{eq:main}
+$\Pp_h(T_m\le k)\le k/u$, giving the lower bound in \eqref{eq:main}
 by summing the complementary probabilities for $0\le k\le u/2$.
 Choose $\kappa>2/(4+\delta)$ and $\rho<2\delta/(1+\delta)$ for the two ranges.
-For total work, each of
+Outside \eqref{eq:sharp} with $\delta=1$, both $\log(2m)$ and
+$\log(2u)$ are comparable to $\ell$, so \eqref{eq:main} gives the
+all-load assertion. For total work, each of
 \[
  \sum_{m\le\sqrt n}\frac{(m/\sqrt n)^\kappa}m,\qquad
  \sum_{m>\sqrt n}\frac{(\sqrt n/m)^{2-\rho}}m
@@ -144,27 +155,25 @@ A successful query retraces the insertion of its key through the matching
 slot, since no earlier occupied slot has become free.
 \end{proof}
 
-\subsection{Relation to previous work}
-Kuszmaul and Xi~\cite{KX} established constant expected insertion time at a
-positive constant load for general fixed offsets. Guo, Pettie and Wan~\cite{GPW1}
-raised the admissible load to $35.74\%$ in general and $37.61\%$ for squares.
-Hu, Kuszmaul, Liang, Walzer, Yu and Zhou~\cite[Theorem~1.1]{Hu} proved
-$u^{1+o(1)}$ for prime square probing when $1/u>1/\sqrt{\log n}$, with
-completion by a scan. Subsequently Guo, Pettie and Wan~\cite{GPW2}
-obtained $O(u^2)$ for every fixed permutation of offsets. For squares the
-permutation of first occurrences determines the placement, while counting
-repetitions can change the cost.
+\subsection{What the bound changes}
+In the prime square model Hu, Kuszmaul, Liang, Walzer, Yu and
+Zhou~\cite[Theorem~1.1]{Hu} obtain $u^{1+o(1)}$ for
+$1/u>1/\sqrt{\log n}$. Equation~\eqref{eq:sharp} removes the
+subpolynomial loss and extends the range on this side down to a free
+fraction of $\ell^{1+\delta}/\sqrt n$. It also covers a disjoint
+range close to capacity. At the center the upper bound here is
+$O(\sqrt n\log^2(2n))$, compared with order $n$ from the general
+fixed-offset bound of Guo, Pettie and Wan~\cite{GPW2} and the
+trivial cap. Throughout, sharpness refers to order up to multiplicative
+constants. We do not determine a leading constant.
 
-Theorem~\ref{thm:main} removes the subpolynomial loss in the range of
-\cite{Hu} and gives the sharp order for free fractions as small as
-$\ell^{1+\delta}/\sqrt n$ on that side of the window. It also treats a
-separate range near capacity. We use the positive association and covariance
-argument of~\cite{Hu} and the skipped-input comparison of~\cite{GPW2}.
-Our additional steps control correlations with sets chosen from a realized
-table, combine lengths before estimating their cost, and use the insertion
-history in two different ways on the two sides of the window.
+\subsection{Why the modulus matters}
+Without completion, squares on a prime table can miss forever.
+For a given home, all $(n+1)/2$ reachable locations can be occupied
+by earlier keys landing directly at their homes. Once this many keys
+have been inserted, the event has positive probability.
 
-\paragraph{Why the modulus matters.}
+
 For squares at arbitrary composite sizes, the uniform claim with this scan
 rule is false. Let $n$ be a product of $s$ distinct odd primes. The fraction
 of square residues is $d=\prod_{p\mid n}(p+1)/(2p)\le(2/3)^s$. Leave
@@ -172,6 +181,43 @@ $m=\lfloor1/(2d)\rfloor$ holes. For any layout, at most $md\le1/2$ of
 homes can reach a hole in the first $n$ probes. Thus $\E T_m/u\ge m/2$
 is unbounded. The restriction to prime sizes for squares cannot simply be
 dropped.
+
+\subsection{Further contributions}
+The proofs distinguish three ways of asking for a stronger result.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{A typical history.} With probability tending to one, the
+mean over a fresh home has sharp order simultaneously at every load
+in \eqref{eq:sharp}. The normalized cost has a bounded moment strictly
+above one at polynomial distance from the window
+(\secref{sec:consequences}).
+\item \emph{A prescribed layout.} When $m\le n^{1/8}$, every layout
+of a prime square table has mean $O(u)$. In this same range some
+triangular layouts have mean of order $u\log m$
+(\appref{app:layouts}). Hence a proof for triangular probes must
+sometimes use how the table was built.
+\item \emph{Other table sizes and probe rules.} With a scan, both
+polynomials give the sharp mean at arbitrary sizes if
+$n\ge u^{3+\delta}$, also for groups of fixed capacity.
+For symmetric greedy probing, \prop{prop:groups} gives a subgaussian bound
+for occupancy in any fixed set. This answers the tail question of
+Zamir~\cite[\S7]{Zamir}. We use it to show that his expanding windows
+achieve expected locality $O(u^2)$ together with $O(u)$ expected
+probes. A second construction uses a fixed number of random words
+per key on power-of-two tables (\appref{app:variants}).
+\end{enumerate}
+For the unresolved range we bound the contribution of very long
+searches, give a product approximation to the law of the remaining holes
+and reduce the central case to one estimate on the expected intersection
+of two continuations (\secref{sec:criteria} and \secref{sec:open}).
+
+\subsection{Questions raised by the results}
+Besides deciding \eqref{eq:target}, one can ask whether the overlap
+estimate holds and whether the total cost has order $n\log n$ even
+without a pointwise bound. Three finer questions concern the expected
+locality of the fixed polynomials, the largest number of holes for
+which all prime square layouts have sharp cost, and the existence of
+a limiting normalized cost at the center. We give the precise forms
+and the bounds already available for each in \secref{sec:open}.
 
 \subsection{Proof strategy}
 For a fixed layout, a miss forces a weighted count of holes to vanish.
@@ -192,16 +238,185 @@ the size of the list of possible surviving holes consistent with that
 description. A probability estimate for an entire group of survivors
 then rules out all such descriptions together.
 \end{itemize}
+Section~\ref{sec:prior} reviews earlier work.
 Sections~\ref{sec:base}--\ref{sec:fourier} develop the common estimates.
 Sections~\ref{sec:dense} and~\ref{sec:sparse} prove the two halves of
-\eqref{eq:main}. Section~\ref{sec:open} gives the remaining questions.
+\eqref{eq:main}. Appendices~\ref{app:transfer}--\ref{app:energy} provide the
+analytic estimates for these sections.
 The independent-continuation criterion in \appref{app:overlap} is separate
 from the proof of \thm{thm:main}.
 
+\section{Prior work}\label{sec:prior}
+
+Table~\ref{tab:prior} puts the expected insertion bounds in the same
+notation. Let $\alpha=1-m/n$ be the occupied fraction. A permutation
+in the table means one fixed permutation translated by the home of
+each key. The text below records the completion and tail conventions.
+
+\begin{table}[ht]
+\caption{Selected insertion bounds, with $u=(1-\alpha)^{-1}$.}
+\label{tab:prior}
+\centering\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Offsets & Range & Bound\\
+\midrule
+Kuszmaul--Xi~\cite{KX} & Permutation & $\alpha\le0.089$ & $O(1)$\\
+Guo et al.~\cite{GPW1} & Permutation & $\alpha\le0.3574$ & $O(1)$\\
+Guo et al.~\cite{GPW1} & Squares & $\alpha\le0.3761$ & $O(1)$\\
+Zamir~\cite{Zamir} & Permutation & All loads & $O(u^2\log n)$\\
+Hu et al.~\cite{Hu} & Prime squares & $u<\sqrt{\log n}$ & $u^{1+o(1)}$\\
+Guo et al.~\cite{GPW2} & Permutation & All loads & $1+2u^2$\\
+\midrule
+Corollary~\ref{cor:main} & Both orders & All loads & $O(u\ell^2)$\\
+Corollary~\ref{cor:main} & Both orders & \eqref{eq:sharp} & $\Theta_\delta(u)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Coverage and search cost}
+The early literature on quadratic probing asked which locations are
+reachable from a home. Maurer~\cite{Maurer} proposed square offsets
+as a way to escape contiguous clusters.
+Radke~\cite{Radke} studied quadratic residues in scatter storage.
+Hopgood and Davenport~\cite{HD} showed how to obtain full coverage at
+powers of two. Ecker~\cite{Ecker} studied periods of quadratic and
+related searches, and Batagelj~\cite{Bat} treated nonprime sizes.
+These results bear on termination. A permutation alone can still give
+a very long search, as linear probing demonstrates. Our composite
+example uses coverage in the opposite direction, converting a small
+image into a lower bound averaged over the home.
+
+The estimate \eqref{eq:target} is the order conjectured in the modern
+literature~\cite{KX,Hu,Smoothed}. We distinguish the uniform question
+from its iterated-limit version. A statement for every fixed free
+fraction as $n\to\infty$ allows the threshold table size to depend on
+that fraction. It need not control insertion with, for example,
+$\lfloor n^{1/3}\rfloor$ holes. The two ranges in \eqref{eq:sharp}
+include such joint limits. They also imply
+$\limsup_{n\to\infty}\E T_m\le C/\e$ when $m/n\to\e>0$, with $C$
+independent of $\e$, along either family of sizes.
+
+\subsection{Benchmarks}
+Drawing independent cells with replacement gives mean $u$. A fresh
+uniform permutation gives mean $(n+1)/(m+1)$, by symmetry of the
+$m+1$ gaps around the marked cells. In double hashing the probe order
+has a random stride as well as a random starting point. Lueker and
+Molodowitch~\cite{LM} used a coupling to compare double hashing to
+uniform hashing. A fixed quadratic sequence has no independent stride.
+Our coupling in \secref{sec:dense} instead compares different runs of
+the same algorithm.
+
+For linear probing, the classical analysis of Knuth~\cite[\S6.4]{Knuth}
+and Konheim and Weiss~\cite{KW} gives limiting unsuccessful search cost
+$(1+\e^{-2})/2$ for a fixed free fraction $\e$. As $\e$ decreases,
+a uniform home disproportionately often falls inside a long occupied
+run. The fixed-fraction formula cannot be applied all the way to the
+last slot. Flajolet, Poblete and Viola~\cite{FPV} analyzed total
+displacement, obtaining order $n^{3/2}$ in expectation for a full
+linear-probing table. In our setting the analogous total is between
+order $n\log n$ and order $n\log^2 n$, including the successful probes.
+
+\subsection{Counting the witnesses to a collision}
+Kuszmaul and Xi~\cite[Theorem~1]{KX} encoded long insertions by a
+transcript from which a rare witness can be recovered. Counting
+transcripts gives geometric domination through load $0.089$ for fixed
+offset permutations. Their Theorem~2 also treats growing chunks,
+allowing reciprocal free fraction up to a constant times
+$\sqrt{B/\log B}$ for chunk size $B$, with an $O(u^2)$ cost bound.
+Our grouped model counts a whole group as one probe and keeps the
+capacity fixed when asserting matching lower and upper bounds.
+
+Guo, Pettie and Wan~\cite[Theorems~1.1 and~4.1]{GPW1} count labelled
+witness forests. For fixed permutations they obtain geometric domination
+below a threshold of about $0.357403$. For squares they exclude trees
+incompatible with the offsets and obtain a constant bound through
+load $0.3761$, with an exceptional probability exponentially small in
+$\sqrt n$. A linear completion cap makes such exceptions negligible
+for the mean. Our counting argument also compares description length
+with probability. It encodes a set of \emph{unfilled} slots, and uses
+the cumulative probability that earlier insertions would have filled
+one of them. This permits the load to approach one.
+
+\subsection{From arbitrary offsets to arithmetic structure}
+Zamir~\cite[Lemma~5.1]{Zamir} proved that the variance of the occupied
+count in a deterministic set $S$ is at most $|S|$ for symmetric probing.
+For distinct fixed shifts this gives a miss bound of order $u^2/k$ at
+length $k$, hence expected cost $O(u^2\log n)$. Guo, Pettie and
+Wan~\cite[Theorem~4.1 and \S5]{GPW2} compare a history with each of
+its one-input deletions. Their recurrence for the probability that $S$
+is full gives mean at most $1+2u^2$ for every fixed permutation.
+The exponent two is best possible in that class. In \secref{sec:base}
+we extend the comparison to both tails at every occupancy threshold.
+
+The permutation hypothesis deserves attention. Keeping the first
+occurrence of each offset in the completed prime square order preserves
+all placements. The two costs agree through the first $(n+1)/2$
+locations. If they differ, the compressed cost already exceeds $n/2$,
+so the original cost is at most four times the compressed cost.
+Consequently the order bound of~\cite{GPW2} applies with our convention
+as well.
+
+The closest result for prime squares is that of Hu et al.~\cite{Hu}.
+They also allow a scan after $n$ probes. They Poissonize the history
+and use positive association
+to bound the contribution of distinct pairs of free slots. Short
+translated square prefixes have few common points by factorization of
+differences. For longer prefixes their proof also uses estimates on
+modular hyperbolas and the distribution of translated squares, drawing
+on Mak and Zaharescu~\cite{MZ}. Their argument allows earlier keys to
+use a more general fixed order. We retain the covariance argument
+for short prefixes. We average arithmetic multiplicities against the
+covariances by splitting the quadratic sums according to denominator.
+For long prefixes we exploit the fact that the older insertions used
+the same quadratic order. The proof needs both kinds of information.
+
+\subsection{Locality and randomized offsets}
+The maximum cyclic distance reached by a search, its \emph{locality
+radius}, can be large even when its expected probe count is small.
+Zamir~\cite{Zamir} rules out locality $o(u^2)$ simultaneously at all
+loads for immutable open addressing. His load-oblivious expanding
+windows give $\E T=O(u)$ and a deterministic bound $R=O(T^2)$.
+Bounding $\E R$ by this route requires control beyond the first
+moment. In \appref{app:variants} we obtain every fixed positive moment
+of $T/u$ for those windows. For the unchanged polynomials our all-load
+locality assertion is weaker, covering moments of $R/u^2$ strictly
+below one.
+
+Hu et al.~\cite{Smoothed} study smoothed quadratic sequences and
+priority rules that can move stored keys. For their smoothed model
+the average successful query has expected order $\log u$ at high
+load under anti-Robin Hood ordering and order $\sqrt u$ under Robin
+Hood ordering. They also analyze a random sequence shared across keys.
+The prescribed polynomial and the absence of rearrangements are both
+essential to the question considered here. At the implementation level,
+Go's map code~\cite{Go} uses a triangular progression on a power-of-two
+array of groups. Group probing motivates our cost model in
+\appref{app:variants}. The analysis makes no prediction about elapsed
+time, resizing, deletion policies or the independence of a production
+hash function.
+
+\subsection{Analytic ingredients}
+The transfer argument in \appref{app:transfer} follows the minimax and
+sampling approach to dense model theorems of Reingold, Trevisan,
+Tulsiani and Vadhan~\cite{RTTV}. Our tests may themselves be drawn
+from the random measure being tested. A sequence of bounds on their
+densities permits a comparison with a deterministic sampling law.
+We give the particular exponential-sum and additive-energy estimates
+we need in Appendices~\ref{app:arcs} and~\ref{app:energy}. The latter
+are related to work on reciprocal intervals by Bourgain and
+Garaev~\cite{BG}. We use the classical Weil bound for prime Kloosterman
+sums in \secref{sec:sparse}. The additional prescribed-layout result
+in \appref{app:layouts} uses Bombieri's bound for curves~\cite{Bombieri}.
+
+
 \section{Discrepancy of the holes}\label{sec:base}
 We identify a set with its indicator in sums. Use counting norms on the
-circle unless a probability measure is specified. The following estimate
-holds for any translated order that always finds a hole.
+circle unless a probability measure is specified. The following estimate holds for any translated order that always
+finds a hole. An input is the complete record of one key. It may
+include independent random choices of offsets, as long as records
+are independent and identically distributed and the order relative
+to the home is independent of that home.
 
 \begin{lemma}[Fixed count]\label{lem:disc}
 For a deterministic nonempty set $S$ of $b$ slots and $z>0$,
@@ -211,7 +426,7 @@ For a deterministic nonempty set $S$ of $b$ slots and $z>0$,
 \end{equation}
 \end{lemma}
 \begin{proof}
-Put $p=b/n$. Let $X_j$ be the number occupied in $S$ after $j$ keys. Its mean is $pj$. With a threshold $r$ fixed across loads, write $D_j=\Pp(X_j\le r)$ and $U_j=\Pp(X_j\ge r)$. The following recurrences extend the comparison for a fully occupied set in~\cite{GPW2}.
+Put $p=b/n$. Let $X_j$ be the number occupied in $S$ after $j$ keys. By translation invariance its mean is $pj$. With a threshold $r$ fixed across loads, write $D_j=\Pp(X_j\le r)$ and $U_j=\Pp(X_j\ge r)$. The following recurrences extend the comparison for a fully occupied set in~\cite{GPW2}.
 \[
  (pj-r)D_j\le j(D_{j-1}-D_j),\quad
  (r-pj)U_j\le j(U_j-U_{j-1}).
@@ -812,6 +1027,283 @@ sufficiently large constant since $R\gg n^{0.005}$. For bounded $m$
 use $T_m\le2n$. This completes the proof of \thm{thm:main}, subject to
 the technical estimates proved below.
 
+\section{Moments and a single insertion history}\label{sec:consequences}
+
+A fresh unsuccessful search in a nonfull table has the distribution of
+the next insertion cost. A uniformly chosen stored key after $s=n-m>0$
+insertions has expected search cost
+\[
+                       \frac1s\sum_{j=m+1}^n\E T_j .
+\]
+In the upper range of \eqref{eq:sharp}, this is
+$\Theta_\delta(1+\log u)$ by harmonic summation. The argument needs the
+bound at \emph{all} preceding stages, so the analogous conclusion does
+not follow just by taking $m$ below the window.
+
+\begin{theorem}[Higher moments]\label{thm:moments}
+For $0<\delta<1/2$ there exists $\sigma>0$ such that
+$\E T_m^{1+\sigma}\ll_\delta u^{1+\sigma}$ whenever
+$m\le n^{1/2-\delta}$ or $m\ge n^{1/2+\delta}$.
+On the latter side every $0<\sigma<4\delta/(1+2\delta)$ works,
+with a constant also depending on $\sigma$.
+At every load the maximum cyclic distance $R_m$ of a probe from home
+satisfies $\E R_m^{r/2}\ll_r u^r$ for $0<r<2$.
+\end{theorem}
+\begin{proof}
+The radius is at most $\min(T_m^2,n)$, including during completion.
+Use \eqref{eq:short} up to $k_0$ with $\rho<2-r$ and
+$\min(T_m,\sqrt n)\ll\min(T_m,k_0)$ for $n\ge2$.
+
+Above the square root, weight the tail proof of \secref{sec:dense}
+by $k^\sigma$ at length $k$, with $0<\sigma<1$ and $\rho<1-\sigma$.
+It gives
+\[
+ \E T_m^{1+\sigma}\ll_{\rho,\sigma}
+     u^{1+\sigma}(1+m^\sigma\ell^2 a^{-2+\rho}).
+\]
+Indeed, up to $k_0$ use \eqref{eq:short}. Between $k_0$ and $16K$
+the normalized cost is
+$O((a^{1+\sigma}+\ell^{7(1+\sigma)/4})a^{-2+\rho})$.
+On failure and discrepancy events use the maximum weight $(2n)^\sigma$.
+The independent deficits cost
+$O(\ell^{3d/2}(K/u)^{1+\sigma-d})=O(1)$ since $d=16$.
+Now $m^\sigma a^{-2+\rho}$ decreases with $m$ and at $n^{1/2+\delta}$
+equals $n^{\sigma(1/2+\delta)-(2-\rho)\delta}$. Choose $\rho$ small.
+
+For $n^{0.24}\le m\le n^{1/2-\delta}$ use
+$M=\lfloor mn^{\delta/20000}\rfloor$ in \appref{app:energy}. Indeed,
+with $d'=\delta/20000$ one has $H\gg n^{2\delta-2d'}$,
+$M/m\le H^{1/10000}$ for large $n$, $H\le n^{0.52}$ and $M\le\sqrt n$.
+These are the scale restrictions there, and $H^{1/10000}$ dominates
+every fixed power of $\ell$. For $m<n^{0.24}$ the choice
+$M=\lfloor n^{0.245}\rfloor$ in \secref{sec:sparse} already gives
+polynomial growth of $M/m$. In both cases the single-length argument
+of \lem{lem:list} applies verbatim at \emph{every} dyadic $t\ge u$
+up to $n/4$, since it uses no upper bound on $L=t/u$. Except with
+probability $O(n^{-5})$, it gives
+\[
+                p_t(F_m)\ll e^{-cL}+\ell^{3/2}(m/M)^\beta/L
+\]
+for a fixed $\beta>0$. Bounded $m$ is covered by the cap. Otherwise
+the normalized moment costs at most a constant times
+$1+\ell^{3/2}(m/M)^\beta m^\sigma+n^{-5}m^{1+\sigma}$,
+bounded for sufficiently small $\sigma>0$.
+\end{proof}
+
+\begin{theorem}[Simultaneous conditional means]\label{thm:history}
+For fixed $\delta>0$, with probability $1-o(1)$ over one sequence of
+$n$ homes, $\E_h T(F_m,h)\ll_\delta n/m$ simultaneously for all $m$
+in \eqref{eq:sharp}. Consequently the realized cost of filling the table
+is $O(n\ell^2\log(2\ell))$ with probability tending to one.
+\end{theorem}
+\begin{proof}
+On the lower side, the proof of \lem{lem:list} bounds the conditional
+mean itself outside its exceptional events. For $X=\sqrt n/m$ the
+failure probabilities in \secref{sec:sparse} are $O(X^{-5}+n^{-5})$
+in the logarithmic range and $O(n^{-5})$ farther down. Start at
+$\lfloor\sqrt n/\ell^{4+\delta}\rfloor$ and successively halve,
+rounding down and ending at one. The sum of the failure probabilities
+is $o(1)$. The strict choices of $r,\beta,\kappa$ ensure that the
+error factors are bounded.
+
+For $a\ge\ell^{1+\delta}$ take $J=\lfloor ua^{1/4}\rfloor<k_0$ for
+large $n$. The conditional mean truncated at $J$ has expectation
+$O_\rho(u)$ by \eqref{eq:short}. Changing one earlier home swaps at
+most two slots by the skipped-input comparison. At most $2J$ new
+homes see these slots before truncation. Each change in the conditional
+mean is thus at most $2J^2/n$. The bounded differences inequality
+gives probability at most $\exp(-c u^2 n/J^4)\le\exp(-c a)$ of
+exceeding a sufficiently large constant times $u$.
+The expected remaining cost divided by $u$ is
+\[
+ \ll_\rho a^{-(1-\rho)/4}+a^{-1+\rho}
+                  +\ell^2 a^{-2+\rho}+a^{-1}.
+\]
+Here the first term sums \eqref{eq:short} beyond $J$. The others
+come from \secref{sec:dense}, using $K/u\ge a$ once and
+$K/u\ge\ell^{7/4}$ another $d-2$ times for the independent deficits.
+Apply Markov at $u$ to the conditional remaining cost. Doubling $m$
+from $\lceil\sqrt n\,\ell^{1+\delta}\rceil$ gives total failure
+probability $o(1)$ for $\rho<2\delta/(1+\delta)$. On both grids,
+monotonicity along the same history fills the gaps at bounded cost.
+
+In the intervening range use Corollary~\ref{cor:layout}. Its harmonic
+sum over $m$ there is $O(\log(2\ell))$ before the factor $n\ell^2$.
+At each step replace the cost divided by $2n$ by zero if the current
+conditional mean violates its bound. For the resulting $0\le Z\le1$,
+$\E(e^Z\mid\mathrm{past})\le\exp((e-1)\E(Z\mid\mathrm{past}))$.
+Iteration and Markov bound the sum by $O(\ell^2\log(2\ell))$ with
+probability tending to one. With that probability no replacement
+was necessary.
+\end{proof}
+
+\section{What suffices inside the window}\label{sec:criteria}
+Write $L=t/u$. Here we isolate two issues in the remaining range.
+First, extremely long searches can be discarded. Second, the influence
+of the last insertions can be approximated by independent indicators
+once their conditional means are specified. Neither step determines
+how evenly those means are distributed.
+
+\subsection{Very long searches}
+\begin{proposition}\label{prop:verylong}
+For fixed $B>0$, with failure probability at most $n^{-B}$,
+simultaneously at all loads and all integral $\sqrt n\le t\le n/4$,
+\[
+ p_t(F_m)\ll_B n/t^2+m\ell^2/L^3 .
+\]
+In particular, for $\sqrt n/\ell^A\le m\le\sqrt n\,\ell^A$ with
+$A>0$ fixed and $K_*=\lceil u\sqrt m\,\ell^2\rceil$,
+\[
+                 \sum_{k\ge K_*}\Pp(T_m>k)\ll_A u/\ell^2.
+\]
+\end{proposition}
+\begin{proof}
+Put $b=n/t$ and $\alpha=C_B(n/t^2+b\ell^2/L^2)$.
+Assume $\alpha<1$ and $p_t(U)>\alpha$ for an $m$-set $U$.
+Run the single-length selection of \lem{lem:list}. Since at least one
+home remains uncovered, each step reduces the remaining count by a
+factor at most $1-W_t/(2n)$ and the process stops after $O(b\ell)$
+steps, fewer than $m/2$ for large $C_B$ because $m=bL$.
+
+For each possible record $J$ let $H=H_t(J)$ with $|H|>\alpha n$.
+Take the list $D$ of \emph{all} slots covering less than a
+$W_t/(2n)$ fraction of $H$. For uniform $x$, the variable
+$\sum_{h\in H}g_t(x-h)$ has mean $W_t|H|/n$ and variance $O(|H|)$ by
+\eqref{eq:single} and Parseval. On $D$ it is below half its mean.
+Thus $|D|\ll b^2/\alpha\le n/4$ for large $C_B$.
+By \eqref{eq:disc}, the probability that $F_m$ has at least $m/2$
+members in this deterministic list is $O(\exp(-c\alpha L^2))$.
+There are at most $\exp(O(b\ell^2))$ records and
+$\alpha L^2\ge C_B b\ell^2$. A union bound also covers the choices
+of $m,t$. At termination $U\setminus J\subseteq D$, as required.
+
+From $K$ through the scan, for $\sqrt n\le K\le n/4$, summing and
+using monotonicity after $\lfloor n/4\rfloor$ gives
+$O(n/K+m\ell^2u^3/K^2+n^{-3})$ with $B=4$. Take $K=K_*$ and use
+$m^{3/2}/n=o(1)$ in the stated range.
+\end{proof}
+
+\subsection{Two ways to control the survivors}
+The following restriction estimate will be proved in
+\appref{app:overlap}. Recall $Z_t(b,h)=\sum_x b_x A_t(x-h)$.
+\begin{lemma}\label{lem:compress}
+Given $G=F_M$ and a deterministic set $\mathcal T$ of dyadic lengths
+$T\le t\le n/4$ with $T\ge\sqrt n$, except with probability $n^{-B}$
+over $G$ one has
+\begin{equation}\label{eq:compress}
+ n\sum_{t\in\mathcal T}t\,\Var_h Z_t(b,h)
+        \ll_B (M/T+\ell^{7/2})\sum_x b_x^2
+\end{equation}
+for every real vector supported on $G$. For one length $t\ge\sqrt n$,
+even nondyadic, the corresponding bound is
+$O_B((M/t+\ell^3)\sum_x b_x^2)$, simultaneously for all such $t\le n/4$.
+\end{lemma}
+
+\begin{proposition}[A sufficient exposure estimate]\label{prop:exposure}
+Let $n^{1/8}\le m\le n^{3/4}$, $M=\lfloor m\ell^5\rfloor$ and
+$R=M/m$. Suppose, for a fixed $C\ge0$, that
+\begin{equation}\label{eq:condition}
+       \Pp(\mathcal E_m<m(\log R-C))\ll_C \ell^{-2}.
+\end{equation}
+Then the tail starting at $\lceil\max(m,u)\rceil$ costs $O_C(u)$
+in expectation. In particular this would give \eqref{eq:target}
+for $m\le\sqrt n$ in this range.
+\end{proposition}
+\begin{proof}
+Fix $G=F_M$ satisfying \lem{lem:compress} for single lengths with $B=5$.
+For $t\ge\max(m,u)$ up to $n/4$ the relative variance for a set $V\subseteq G$
+of positive size is at most $C_1(Mn/t^2+n\ell^3/t)/|V|$.
+Repeat the single-length selection of \lem{lem:list} with the threshold
+\[
+       e^{-cL}+D\big(n/t^2+n\ell^3/(Mt)\big).
+\]
+An endpoint exceeding it has a record of size $i\le m/4$ and a remaining
+list of size $\le\delta M$, by Jensen as in that proof. Here $c$ is
+small and $D$ sufficiently large in terms of $\delta>0$.
+On the event of sufficient exposure each specified endpoint has
+conditional probability at most $(e^C/R)^m$ by the supermartingale
+argument. The number of choices is at most
+\[
+ \sum_{i\le m/4}\binom Mi\binom{\lfloor\delta M\rfloor}{m-i}
+       \le(m+1)(2eR)^m\delta^{3m/4}.
+\]
+Indeed $m^m/(i^i(m-i)^{m-i})\le2^m$. Choose
+$2e^{1+C}\delta^{3/4}<1/4$. Even summing over $t$ costs exponentially
+little. The thresholds sum to $O_C(u+n/\max(m,u)+n\ell^4/M)=O_C(u)$
+including the scan by monotonicity. Use Corollary~\ref{cor:layout} on
+the exceptional histories of \eqref{eq:condition} and the cap on
+the remaining failures.
+\end{proof}
+
+\paragraph{Why a pointwise lower bound can fail.}
+Let $G$ be any $M$-set and $s+t+1\le j\le M$. Some $j$-subset $Y$ has
+a member $x$ with
+\[
+ q_x(Y)\le M^{-1}+(s+1)^{-1}\E_V p_t(V)
+\]
+where $V$ is a uniform $(s+1)$-subset of $G$ and $t\le n/4$.
+Indeed choose $V$ and then a uniform $x$ in it. The mean of $q_x(G)$
+is $1/M$, and the mean chance of winning at $x$ in $V$ after more than
+$t$ probes is $\E_V p_t(V)/(s+1)$. Fix a pair whose sum is at most its
+mean. For each of at most $t$ homes probing $x$ early, add to $V$ one
+earlier blocker from $G$ if available. Extend to size $j$ arbitrarily.
+Every early win in $Y$ was a win in $G$ and every late win was late in
+$V$. For $G$ the whole table and $s=t=\lfloor j/3\rfloor$ with
+$j=o(n)$ and $j/\sqrt n\to\infty$, sampling without replacement
+gives $\E_V p_t(V)\le e^{-t(s+1)/n}=o(1)$. Thus $jq_x(Y)=o(1)$
+is possible. A lower bound on the actual survivors need not hold on
+every hypothetical subset.
+
+\subsection{An approximation by independent indicators}
+For $\sqrt n/\ell^A\le m\le\sqrt n\,\ell^A$ and
+$m\le M\le\lceil n^{0.51}\rceil$, put $G=F_M$. Let
+$p_x=\Pp(x\in F_m\mid G)$, indexed by slots rather than probe indices.
+\begin{theorem}\label{lem:couple}
+There is a coupling of $U=F_m$ with a set $B\subseteq G$ whose indicators
+are independent given $G$ with parameters $p_x$, satisfying
+$\E|U\triangle B|\le mn^{-0.14}$ for sufficiently large $n$.
+The same conclusion holds for the probabilities given by the differential
+equation in \appref{app:overlap}. The expectation includes $G$.
+\end{theorem}
+Here is one application covering both sides of the window.
+Take $M=\lceil n^{0.51}\rceil$, $k_0'=2^{\lceil\log_2 u\rceil}$,
+$K_1=2^{\lceil0.06\log_2 n\rceil} k_0'$ and use either vector of probabilities $v$ from the theorem. Put
+\[
+ S=\E_{G,h}\sum_{k<K_1}\prod_{0\le i<k}(1-v_{h+p_i}),\qquad
+ Y_t=W_t Z_t(v,h),
+\]
+starting the sum at zero. Then, over dyadic $t$,
+\begin{equation}\label{eq:prodtest}
+ S-o(u)\le \E T_m\le S+
+       \sum_{K_1\le t<K_*} t\,\Pp(Y_t<L^{4/5})+o(u).
+\end{equation}
+The weights $Y_t$ depend only on $G,h$. Thus $\sum_{k_0'\le t<K_*}L\,\Pp(Y_t<L^{4/5})=O(1)$ would suffice for
+the sharp bound. This estimate is open.
+
+\begin{proof}[Proof of \eqref{eq:prodtest}]
+With $\Delta=|U\triangle B|$, a union bound over a fresh home costs
+at most $K_1^2\E\Delta/n=O(u n^{-0.02})=o(u)$ for all prefixes shorter than $K_1$
+together. Independence in $B$ gives $S$. A product miss at $t$ has
+conditional probability at most $e^{-Y_t}$, proving the sufficiency
+assertion for this part by dyadic summation.
+
+For $K_1\le t<K_*$, if $Y_t\ge L^{4/5}$, the weighted count in $B$
+is at least $L^{4/5}/2$ except with probability $e^{-c L^{4/5}}$
+by Chernoff. A true miss forces this weight to lie in $B\setminus U$.
+Discard $\Delta>mn^{-0.06}$ and failure of \eqref{eq:compress} with
+$T=K_1$, $B$ there denoting a failure exponent of six. These events
+cost $o(u)$ by Markov and Corollary~\ref{cor:layout}.
+For the remaining layouts the mean weight of $B\setminus U$ over $h$
+is $O(n^{-0.06}L)=o(L^{4/5})$ since $L\le n^{1/4+o(1)}$.
+Chebyshev and \eqref{eq:compress} bound the weighted sum of these
+error probabilities, divided by $u$, by
+\[
+ O\left((K_*/u)^{2/5}(M/K_1+\ell^{7/2})\,\E\Delta/m\right)=o(1).
+\]
+Here $W_t\asymp t$ and $L^{4/5}/t=(m/n)L^{-1/5}$.
+Apply \prop{prop:verylong} beyond $K_*$. This proves the sandwich.
+\end{proof}
+
 \section{The window and the remaining questions}\label{sec:open}
 The two proofs lose precision for different reasons. At $a\asymp1$ the
 expected number of changes in \lem{lem:boundary} can be comparable with
@@ -860,11 +1352,42 @@ illustrates the distinction for a general starting count $M=4$.
 \begin{question}[Total work]
 Is the expected number of probes to fill the table $O(n\log n)$?
 \end{question}
-The universal lower bound is $\Omega(n\log n)$. A positive answer would
+Summing the fresh-home lower bound in \eqref{eq:main} gives
+$\Omega(n\log n)$. A positive answer would
 give $\Theta(\log n)$ expected successful search time at capacity. It would
 suffice to improve the factor $\ell^2$ in \eqref{eq:main} to $O(\ell)$
 while keeping any fixed positive power of decay on both sides. This
 averaged question could therefore be easier than the first.
+
+\begin{question}[Locality of the original orders]
+For the two fixed polynomials does $\E R_m=O(u^2)$ hold at every load?
+\end{question}
+Theorem~\ref{thm:moments} stops just short of this endpoint.
+When $m\le\sqrt n$ the deterministic bound $R_m\le n$ suffices, so
+only the opposite side needs investigation. The result for expanding
+windows in \appref{app:variants} uses randomness absent from the two
+fixed sequences.
+
+\begin{question}[Prescribed layouts]
+For prime squares, how large can $m$ be while every layout has
+$\E_h T=O(n/m)$ with a common constant?
+\end{question}
+Theorem~\ref{thm:layouts} gives this for $m\le n^{1/8}$. Conversely,
+if all holes are consecutive and $m\le n/4$, a positive fraction of
+homes have forward distance at least $n/4$ to the first hole. Those
+homes need $\Omega(\sqrt n)$ probes. Hence one cannot reach
+$m/\sqrt n\to\infty$ by a layout-uniform argument. Determining
+whether a fixed power above $1/8$ is possible would clarify the
+role of higher correlations of translated square prefixes.
+
+\begin{question}[A limiting cost at the center]
+For a fixed $\lambda>0$ and $m=\lfloor\lambda\sqrt n\rfloor$, does
+$\E T_m/u$ converge to a finite limit along either family of table
+sizes? If so, do the limits agree?
+\end{question}
+Even a proof of \eqref{eq:target} would leave this question open.
+The number of distinct locations and the frequency of wrapping
+differ between the two orders.
 
 \appendix
 \section{From deterministic tests to random subsets}\label{app:transfer}
@@ -1046,7 +1569,7 @@ the periodic function
    \sum_{b\in\Z:(b,q)=1}
    (\Phi\psi_D)(t^2(\theta-b/q)),\qquad \psi_D(v)=\psi(v/D).
 \]
-The supports at distinct reduced centers are disjoint since $4D^3<t^2$.
+For sufficiently large $t$, the supports at distinct reduced centers are disjoint since $4D^3<t^2$.
 If a summand is nonzero its center must be the Dirichlet approximant in
 \lem{lem:gauss}. Otherwise, writing $q'$ for the latter denominator gives
 $1\le 2Dqq'/t^2+q/t=o(1)$. If the approximant has $q>D$ or the
@@ -1502,26 +2025,13 @@ The combined failure probability is below $n^{-6}$.
 \end{proof}
 
 \section{Two continuations of one history}\label{app:overlap}
-We prove \thm{thm:overlap}. Fix $M=\lceil\sqrt n\,\ell^6\rceil$,
-$G=F_M$ and $\sqrt n/\ell^A\le m\le C\sqrt n$. Define
-\[
-       p_x=\Pp(x\in F_m\mid G),\qquad \eta=m^{-1}\E\sum_x p_x^2.
-\]
-The subscript $x$ here indexes a slot. The probabilities vanish outside
-$G$ and sum to $m$. Given $G$, two independent continuations have
-expected intersection $\sum_x p_x^2$. The first step is to compare a
-single continuation to independent indicators with these marginals.
+We first prove the coupling and restriction estimates stated in
+\secref{sec:criteria}, then specialize them to the smaller starting
+count used in \thm{thm:overlap}.
 
-\subsection{Approximation by independent indicators}
-\begin{lemma}\label{lem:couple}
-There is a coupling of $U=F_m$ with a set $B\subseteq G$ whose indicators
-are independent given $G$ with parameters $p_x$, such that
-\[
-                    \E|U\triangle B|\le m n^{-1/15}
-\]
-for sufficiently large $n$. The expectation includes the earlier table.
-\end{lemma}
-\begin{proof}
+\subsection{Coupling to a product distribution}
+\begin{proof}[Proof of \thm{lem:couple}]
+Use the general $M,m,G$ of \thm{lem:couple}.
 List the distinct offsets $d_0,\ldots,d_{n-1}$ in order of first occurrence,
 using the scan if necessary. This preserves the winning slot.
 For a vector $v$ in the unit cube, zero outside $G$, let
@@ -1570,30 +2080,59 @@ independent of $r_x(B_0(t))$ given $G$,
 \end{equation}
 
 \paragraph{Fluctuations of the rates.}
-Let $K=\lfloor n^{7/12}\rfloor$. In the part of $r_x$ with $i<K$,
-toggling one other site $y$ changes the value by at most
+Let $K=\lfloor n^{0.67}\rfloor$. For fixed $t,G$ suppress time in
+$v,B_0$ and split the terms $1\le i<K$ into dyadic bands
+$k\le i<\min(2k,K)$. The term $i=0$ is constant. Denote the contribution
+of one band to $r_x(B_0)$ by $f_x$, set $b_x=\E(f_x\mid G)$ and let
+$P_k=\sum v_x b_x$ be the conditional probability of a winner in
+the band. Toggling another slot changes $f_x$ by at most
 \[
-          n^{-1+o(1)}(1+K^2/n)=n^{-5/6+o(1)}.
+                      D_k=n^{-1+o(1)}(1+k^2/n).
 \]
-Indeed $d_i=p_i$ here, and each affected term requires
-$p_i-p_l=x-y\pmod n$ for some $l<i$. There are $O(1+K^2/n)$ nonzero
-integer lifts and $n^{o(1)}$ pairs per lift by factoring the difference.
-At fixed time the indicators on $G$ are independent in $B_0$. Revealing
-them successively gives standard deviation at most
-$\sqrt M\,n^{-5/6+o(1)}$ for this part. Its mean is the corresponding
-part at $v(t)$. The integrated contribution to \eqref{eq:drift} is
-$O(M^{5/2}n^{-5/6+o(1)})=n^{5/12+o(1)}$.
+Indeed $d_i=p_i$ here. An affected term needs
+$p_i-p_l=x-y\pmod n$ with $l<i$, giving $O(1+k^2/n)$ nonzero integer
+lifts and $n^{o(1)}$ representations per lift by factorization.
 
-For $i\ge K$ bound the absolute difference by the sum. The two weighted
-expectations agree and each is the probability of a winner with index at
-least $K$ in $B_0(t)$. This requires a miss in the first $K$ probes.
-With probability at least $1-e^{-m/8}$ at a fixed time $|B_0(t)|\ge m/2$
-by Chernoff. On the event of \eqref{eq:rows} for $G$, any such subset
-has miss probability $O((M/\sqrt n+\ell)\sqrt\ell\, n/(Km))$ by
-Chebyshev. Thus this part also costs at most $n^{5/12+o(1)}$ after
-integration. On failure of \eqref{eq:rows} charge at most $M$ disagreements,
-with probability $n^{-6}$. These estimates include winners reached by the
-completion scan.
+Write $a_i=\prod_{l<i}(1-v_{x-d_i+d_l})$ and let $\partial_y$ denote the
+change from setting indicator $y$ to one instead of zero. By revealing
+the independent indicators and applying Jensen to the martingale
+increments, conditionally on $G$,
+\begin{align*}
+ \Var f_x&\le\sum_y v_y(1-v_y)\E(\partial_y f_x)^2\\
+ &\le \frac{D_k}{n}\sum_{i\text{ in band}}a_i
+               \sum_{l<i}v_{x-d_i+d_l}
+ \le D_k b_x\log(1/b_x).
+\end{align*}
+For the second line use $(\partial_y f_x)^2\le D_k|\partial_y f_x|$.
+Each affected product loses one factor, restored by $1-v_y$.
+The last inequality uses $z\le-\log(1-z)$ and concavity of
+$z\log(1/z)$ after padding to $n$ terms with zeros. Use the continuous
+value zero at zero. Splitting at $b_x=n^{-10}$ gives by Cauchy--Schwarz
+\[
+       \sum_x v_x\E|f_x-b_x|
+       \le \sqrt{M D_k(10\ell P_k+O(M n^{-9}))}.
+\]
+
+For $k\ge\sqrt n$, on the event of \eqref{eq:rows} for $G$,
+the chance of any winner of index at least $k$ is at most
+\[
+        O\left((M/\sqrt n+\ell)\sqrt\ell\,n/(km)\right)+e^{-m/8}
+                  \le n^{0.51+o(1)}/k .
+\]
+Indeed, $|B_0|\ge m/2$ except with conditional probability $e^{-m/8}$
+by Chernoff at this time. Every such subset satisfies the relative
+variance estimate, and a late winner requires a prefix miss.
+For $k<\sqrt n$ use $P_k\le1$. Integrating over time at most $M$,
+all short bands together cost at most $n^{0.265+o(1)}$. The longer
+bands cost at most
+\[
+  n^{o(1)} M\sqrt{M K\,n^{0.51}/n^2}\le n^{0.355+o(1)}.
+\]
+For $i\ge K$ bound the absolute difference by the sum of the two
+nonnegative terms. Their weighted expectations agree and each is
+the probability of a late winner, including any scan. This costs
+$O(M n^{0.51+o(1)}/K)\le n^{0.35+o(1)}$. On failure of \eqref{eq:rows}
+charge at most $M$ disagreements with probability $n^{-6}$.
 
 \paragraph{Returning to the fixed count and the exact marginals.}
 The embedded chain has independent exponential waiting times of mean
@@ -1602,7 +2141,7 @@ Continue it past time $s$ if needed and append dummy transitions at rate
 one after capacity. Take $U$ at exactly $s$ removals. Then
 $\E|U\triangle Y(s)|\le\E|\Poi(s)-s|\le\sqrt M$, where the middle
 expression denotes the mean absolute deviation of a Poisson variable.
-Consequently $\E|U\triangle B_0(s)|\le n^{5/12+o(1)}$.
+Consequently $\E|U\triangle B_0(s)|\le n^{0.355+o(1)}$.
 Given $G$, adjust each indicator of $B_0(s)$ independently by a
 maximal Bernoulli coupling to parameter $p_x$. The resulting product
 set $B$ costs $\sum_x|p_x-v_x(s)|$ in conditional expected changes,
@@ -1610,23 +2149,14 @@ at most $\E[|U\triangle B_0(s)|\mid G]$. Doubling the last error still
 gives the assertion since $m=n^{1/2+o(1)}$.
 \end{proof}
 
-\subsection{A restricted variance bound at the longer lengths}
-For the remaining proof let $\mathcal T$ consist of dyadic lengths
-$u\ell^{10}\le t\le n/4$. Write
-$Z_t(b,h)=\sum_x b_x A_t(x-h)$ for arbitrary real weights.
-\begin{lemma}\label{lem:restricted}
-With probability at least $1-n^{-6}$ over $G$, simultaneously for all
-weights $b$ supported on $G$,
-\begin{equation}\label{eq:restricted}
-   \sum_{t\in\mathcal T}\frac{t}{u}\,
-       \frac{\Var_h Z_t(b,h)}{(m/n)^2}
-              \ll_C \ell^{7/2}\frac{\sum_x b_x^2}m .
-\end{equation}
-\end{lemma}
-\begin{proof}
+\subsection{Restriction to the earlier set of holes}
+\begin{proof}[Proof of \lem{lem:compress}]
 For any deterministic frequency set $\Lambda$ of size $d\ge1$ let
-$Uz(x)=n^{-1/2}\sum_{\xi\in\Lambda}z_\xi e(\xi x/n)$
-and $a_0=\sqrt{d/n}$. We claim with failure probability $n^{-B'}$ that
+\[
+ Uz(x)=n^{-1/2}\sum_{\xi\in\Lambda}z_\xi e(\xi x/n),\qquad
+ a_0=\sqrt{d/n}.
+\]
+We claim with failure probability $n^{-B'}$ that
 \begin{equation}\label{eq:restnet}
  \sup_{\|z\|_2\le1}\left|\sum_x (\one_G(x)-M/n)|Uz(x)|^2\right|
           \ll_{B'} a_0\ell^2.
@@ -1648,34 +2178,51 @@ $\sum_{t\in\mathcal T}t(R_t-1/n)$ has eigenvalues
 $w_0=0$ and $w_\xi=\sum_{t\in\mathcal T}t|\widehat A_t(\xi)|^2$ for
 $\xi\ne0$. By \prop{prop:fourier} and nonnegativity,
 \[
-       \max w_\xi\ll n/(u\ell^{10}),\qquad
+       \max w_\xi\ll n/T,\qquad
        \sum w_\xi^2\ll n\ell^2 .
 \]
 For each nonempty band $2^i\le w_\xi<2^{i+1}$ with $i\ge0$, let $d_i$
 be its size. Apply \eqref{eq:restnet} to these deterministic bands with
-$B'=8$. The norm of the projection onto the band compressed to $G$
+$B'=B+4$. The norm of the projection onto the band compressed to $G$
 is the squared norm of the synthesis map restricted to rows in $G$,
 hence at most $M/n+O(\ell^2\sqrt{d_i/n})$.
 The part with $w_\xi<1$ has norm at most one. Thus the compressed
 convolution operator has norm at most
 \[
- 1+O\left(\frac M{u\ell^{10}}
+ 1+O\left(\frac M{T}
          +\frac{\ell^2}{\sqrt n}\sum_i2^i\sqrt{d_i}\right)
-             \ll_C\ell^{7/2}
+             \ll_B M/T+\ell^{7/2}
 \]
 by Cauchy--Schwarz on $O(\ell)$ bands and
 $\sum_i4^i d_i\le\sum w_\xi^2$. Equation~\eqref{eq:joint} restricted
-to $\mathcal T$ gives \eqref{eq:restricted}.
+to $\mathcal T$ gives \eqref{eq:compress}.
+
+For a single length the eigenvalues are $t|\widehat A_t(\xi)|^2$
+at nonzero frequencies, bounded by $O(n/t)$. The sum of their
+squares is $O(n\ell)$ by \eqref{eq:single}. The same band argument
+therefore gives the error $\ell^2\sqrt{\ell\cdot\ell}=\ell^3$ and
+the mean term $O(M/t)$. A union bound over the lengths is covered
+by the chosen $B'$.
 \end{proof}
 
 \subsection{Proof of the overlap criterion}
 \begin{proof}[Proof of \thm{thm:overlap}]
-Use the coupling of \lem{lem:couple} and a fresh independent uniform
+Now set $M=\lceil\sqrt n\,\ell^6\rceil$ and
+$\sqrt n/\ell^A\le m\le C\sqrt n$. Write $\mathcal T$ for the dyadic
+lengths $u\ell^{10}\le t\le n/4$. By \lem{lem:compress}, except with
+probability $n^{-6}$, simultaneously for all $b$ supported on $G$,
+\begin{equation}\label{eq:restricted}
+   \sum_{t\in\mathcal T}\frac{t}{u}\,
+       \frac{\Var_h Z_t(b,h)}{(m/n)^2}
+              \ll_C \ell^{7/2}\frac{\sum_x b_x^2}m ,
+\end{equation}
+since $M/(u\ell^{10})=O_C(1)$.
+Use the coupling of \thm{lem:couple} and a fresh independent uniform
 home. We sum dyadic costs with weights $L=t/u$ for $t\ge u$ up to $n/4$,
 as in Corollary~\ref{cor:layout}. Write $\Delta=|U\triangle B|$.
 Below $u\ell^{10}$ the difference of miss probabilities is at most
 $t\E\Delta/n$, by a union bound over probed slots. The normalized sum of
-errors is $O(\ell^{20}n^{-1/15})=o(1)$.
+errors is $O(\ell^{20}n^{-0.14})=o(1)$.
 
 \paragraph{Shorter lengths.}
 Let $V$ be an independent continuation given $G$, with the same
@@ -1704,7 +2251,7 @@ since $L\le CY$.
 On $\mathcal T$, discard $\Delta>m/8$ and failure of
 \eqref{eq:restricted}. These events are independent of the fresh home.
 Their contribution to the true cost is $o(u)$ by Markov,
-\lem{lem:couple} and Corollary~\ref{cor:layout}, using the $2n$ cap on
+\thm{lem:couple} and Corollary~\ref{cor:layout}, using the $2n$ cap on
 failure of the latter. For a remaining miss, at least one of the following
 must hold, with $D'=B\setminus U$.
 \begin{enumerate}[label=(\roman*)]
@@ -1723,54 +2270,441 @@ most $m/(8n)$, and $D'\subseteq G$. Apply Chebyshev and
 $O_C(\ell^{7/2}\E\Delta/m)=o(1)$. This proves the theorem.
 \end{proof}
 
+\section{The cost for a prescribed set of holes}\label{app:layouts}
+Here $T=T(U,h)$ for a deterministic $m$-set $U$ and only the home is
+random. We record a distinction between the two orders.
+\begin{theorem}\label{thm:layouts}
+For prime square probing, every layout satisfies
+\[
+ \E_h T\ll n^{3/4}+u\bigl(1+\log_+(m/n^{1/8})\bigr),
+ \qquad \log_+ z=\max\{0,\log z\}.
+\]
+For triangular probing every layout satisfies
+$\E_h T\ll u\log(2m)+n^{3/4}\ell$.
+For infinitely many $m$ and all sufficiently large powers of two $n$
+depending on $m$, there are triangular layouts with
+$\E_h T\gg u\log m$.
+\end{theorem}
+Each of these layouts can occur by placing the earlier keys directly
+at distinct homes. This observation gives no useful lower bound on
+the probability of the layouts. We prove the three assertions in turn.
+
+\subsection{Prime squares}
+Fix an arbitrary set $A\subseteq\mathbb F_p$ with $|A|=m$, for an odd prime $p=n$. The only randomness in this section is the next home $h$. For $1\le k\le(p+1)/2$ put $s=\lfloor(k+1)/2\rfloor$ and define, using convolution on $\mathbb F_p$,
+\begin{equation*}
+    w_j=\frac1s\#\{0\le a,b<s:a+b=j\},\qquad
+    Y_x(h)=\sum_{j\bmod p} w_j\one_{h+j^2=x}.
+\end{equation*}
+The weights are in $[0,1]$, have sum $s$, and are supported on $\{0,\ldots,k-1\}$. Squares are distinct there, so $0\le Y_x\le1$ and
+\begin{equation*}
+   Y_x^a=\sum_j w_j^a\one_{h+j^2=x}\quad(a\ge1),\qquad
+   \E_h Y_x=s/p.
+\end{equation*}
+Here $e_p(y)=e(y/p)$. With the local Fourier convention $\widehat f(l)=p^{-1}\sum_j f(j)e_p(-lj)$, we have $\sum_l|\widehat w(l)|=1$ by Parseval for the interval of length $s$. Pointwise multiplication corresponds to convolution of coefficients, so $\sum_l|\widehat{w^a}(l)|\le1$ for every positive integer $a$.
+
+\paragraph{Joint moments.}
+For $1\le r\le4$, distinct $x_1,\ldots,x_r$ and positive integers $a_i$,
+\begin{equation}
+ \E_h\prod_{i=1}^r Y_{x_i}^{a_i}
+        =\prod_{i=1}^r\E_h Y_{x_i}^{a_i}+O(p^{-1/2}).             \label{eq:presjoint}
+\end{equation}
+The implied constant is absolute. No separation in ordinary distance is required.
+
+To see this, observe that the left side is $1/p$ times a weighted sum over the affine curve
+\begin{equation*}
+                 z_i^2=x_i-h\quad(1\le i\le r).
+\end{equation*}
+Eliminate $h$ and complete projectively using $z_i^2-z_1^2=(x_i-x_1)Z^2$ for $2\le i\le r$. The $r=1$ case is immediate. For the other cases we verify the hypotheses for character sums.
+
+Over the algebraic closure the square classes of $x_i-h$ in the rational function field are independent, by valuation at each $x_i$. The resulting extension has degree $2^r$. The affine coordinate ring is free over the polynomial ring in $h$ with basis the squarefree monomials in the roots, so it injects into this field. The affine curve is geometrically integral. Its Jacobian has full rank since at most one $z_i$ can be zero and the $h$ column handles that row.
+
+At infinity the points are $[1:\pm1:\cdots:\pm1:0]$. In the chart $z_1=1$ the defining equations have an invertible Jacobian in the other $z_i$, with $Z$ a uniformizer. These are smooth points and there is no additional component. The genus is bounded absolutely, for example by Riemann--Hurwitz for the degree $2^r$ tame map to $h$ branched only over $x_1,\ldots,x_r$ and infinity.
+
+For a nonzero vector $l$ modulo $p$, the rational function $\sum_i l_i z_i/Z$ has a simple pole at some point at infinity. Indeed at least one of the signed sums $l_1\pm l_2\pm\cdots\pm l_r$ is nonzero, since $p$ is odd. A simple pole rules out the form $g^p-g+c$ for constant $c$ over the algebraic closure. All poles have order at most one.
+
+By the additive character bound for curves~\cite[Theorem~5]{Bombieri}, the sum of $e_p(\sum l_i z_i)$ over the affine points is $O(\sqrt p)$ for $l\ne0$. Omitting any regular points at infinity costs $O(1)$. For $l=0$ the point count is $p+O(\sqrt p)$ by Hasse--Weil. Expand each $w^{a_i}$ in Fourier series. The zero frequency after division by $p$ gives $\prod_i\widehat{w^{a_i}}(0)$ up to $O(p^{-1/2})$. All other errors together are $O(p^{-1/2})$ by the product of the coefficient norms. This proves \eqref{eq:presjoint}.
+
+\paragraph{From joint moments to waiting time.}
+Let $Y=\sum_{x\in A}Y_x$ and $\lambda=ms/p\asymp k/u$. Compare with independent variables of the same marginals. Their centered fourth moment of the sum is $O(\lambda+\lambda^2)$ since singleton terms vanish and the second and fourth moments of each centered summand are at most its uncentered mean. Expand the actual centered fourth moment, grouping repeated indices before applying \eqref{eq:presjoint}. Each ordered tuple costs $O(p^{-1/2})$ in error. The second moment works in the same way. Hence
+\begin{align*}
+ \E_h(Y-\lambda)^4&\ll \lambda+\lambda^2+m^4/\sqrt p,\\
+ \E_h(Y-\lambda)^2&\ll \lambda+m^2/\sqrt p.
+\end{align*}
+Missing $k$ probes forces $Y=0$. For $k\ge u$, Markov's inequality therefore gives
+\begin{equation*}
+ \Pp_h(T>k)\ll
+ \min\left\{\frac{u^2}{k^2}+\frac{p^{7/2}}{k^4},\
+             \frac uk+\frac{p^{3/2}}{k^2}\right\}.
+\end{equation*}
+For $k>(p+1)/2$ through $2p$, use monotonicity at $(p+1)/2$, changing constants by a bounded factor. If $u>(p+1)/2$ the trivial bound $T\le2p$ suffices.
+
+Summing the first bound from $\max(u,p^{7/8})$ and using one below that cutoff gives $\E_h T\ll u+p^{7/8}$. A stronger interpolation follows by starting the second bound at $\max(u,p^{3/4})$ and switching to the first at $K=\max(u,(p^{7/2}/u)^{1/3})$ when reached. This gives
+\begin{equation*}
+ \E_h T\ll p^{3/4}+u\left(1+\log_+\frac m{p^{1/8}}\right).
+\end{equation*}
+The second-moment error sums to $O(p^{3/4})$. Both fourth-moment terms together cost $O(u^2/K+p^{7/2}/K^3)=O(u)$. The harmonic part costs $O(u(1+\log(K/u)))$ and $K/u=\max(1,(m/p^{1/8})^{4/3})$.
+
+\subsection{A triangular layout with a logarithmic loss}
+Take $r=2^{4a}$ and $m=2^{3a}$ with $a$ large. Choose $n$ any power of two at least $r^2$, put $H=n/r$, and use
+\[
+                A=\{0,H,2H,\ldots,(m-1)H\}.
+\]
+Write $P(i)=i(i+1)/2$. Choose $j$ uniformly modulo $2H$ and $b$ independently uniformly modulo $r$. Then $h=Hb-P(j)\pmod n$ is uniform, because $P$ hits every residue modulo $H$ twice in $[0,2H)$ by the triangular permutation property and $P(-1-j)=P(j)$.
+
+Take $0\le j<2H$. All indices that could reach $A$ satisfy $i\equiv j$ or $-1-j\bmod 2H$. Since $r\mid H$,
+\[
+         P(j+2Hl)\equiv P(j)+Hl(2j+1)\pmod n .
+\]
+For $0\le i<2Ht$, the two classes give $i=j+2Hl$ for $0\le l<t$ or $i=-1-j-2Hl$ for $-t\le l<0$. By symmetry the possible high parts are $b+ld\bmod r$ for $-t\le l<t$, where $d=2j+1\bmod r$ is uniform over odd residues and independent of $b$.
+
+\paragraph{Slow coverage near rational strides.}
+Put $Q=\lfloor r/(8m)\rfloor$ and take integers $Q\le t\le m/128$. Suppose a reduced fraction $c/q$ with $1\le c<q\le Q$ satisfies
+\[
+                         |d/r-c/q|\le 1/(32qt).
+\]
+Then every $ld/r$ with $|l|\le t$ lies within $1/(32q)$ on the circle of a multiple of $1/q$. To hit a hole, $b/r$ must fall in $q$ intervals of length at most $m/r+1/(16q)$. Including grid rounding, their total probability is at most $qm/r+1/16+q/r<1/2$.
+
+There are $\gg Q^2$ such reduced fractions. Indeed at most $Q^2\sum_{j\ge2}j^{-2}<3Q^2/4$ pairs in $[1,Q]^2$ have a common factor, and symmetry gives the claim. Their neighborhoods are disjoint by spacing $1/(qq')$ and $t\ge Q$. Each contains $\gg r/(qt)$ odd grid points since $r/(qt)\ge1024$. Thus the stride event has probability $\gg Q/t$. We obtain $\Pp_h(T>2Ht)\gg Q/t$. Summing in blocks of $2H$ probes gives the claimed lower bound since $HQ\asymp n/m$ and $\log(m/(128Q))\asymp\log m$.
+
+\subsection{The upper bound for triangular layouts}
+For every arrangement of $m$ free slots at $n=2^w$ and triangular offsets,
+\begin{equation}\label{eq:trianglebound}
+                  \E_h T\ll u\log(2m)+n^{3/4}\ell.             \end{equation}
+Thus in the range $m\le n^{1/4}/\ell$ the order of the worst-case upper bound matches the lower bound above along the displayed family. We prove \eqref{eq:trianglebound} using only elementary exponential sums modulo powers of two.
+
+\paragraph{A pair count with an upper error.}
+Let $1\le k\le n/4$. For $d\ne0\bmod n$ we claim
+\begin{equation}\label{eq:diamond}
+ N_k(d)=\#\{0\le i,j<k:P(j)-P(i)\equiv d\bmod n\}
+                \le k^2/n+C\sqrt n\,\ell^2.                 \end{equation}
+Reflect both indices into the doubled interval $[-k,k-1]$ using $P(-1-i)=P(i)$. This quadruples the count. Set $x=j-i$ and $y=j+i+1$. The image is exactly the integer points with opposite parity and $|x|+|y|\le2k-1$. We need $xy\equiv2d\bmod 2n$.
+
+Write $d=2^v d'$ with $1\le d<n$, $d'$ odd, $q=n/2^v\ge2$ and $D=2^{v+1}=2n/q$. Consider the half with $x$ odd. Then $y=Db$ for odd $b$ and $x\equiv d'\bar b\bmod q$. For $|b|<2k/D$ count $x$ in $[-L_b+1,L_b-1]$ with $L_b=2k-D|b|$. The zero Fourier frequency contributes at most
+\[
+ \frac1q\sum_{b\ {\rm odd}}(4k-2D|b|)_+
+       \le \frac1{2q}\int_{\R}(4k-2D|s|)_+\,ds
+       =\frac{2k^2}n .
+\]
+The midpoint inequality holds on each interval of length two between consecutive even integers, since the function is convex on each half-line. This upper bound on the main term is important for small $q$.
+
+\paragraph{Nonzero frequencies.}
+For $1\le a<q$, summing the geometric progression in $x$ gives
+\[
+    \sum_{x=-L_b+1}^{L_b-1}e_q(ax)
+          =\frac{e_q(a(-L_b+1))-e_q(aL_b)}{1-e_q(a)}.
+\]
+Separate the positive and negative $b$. The endpoints are affine on either part. Thus after multiplying by $e_q(-ad'\bar b)$ the sums over $b$ reduce to incomplete sums of $e_q(A\bar b+B b)$ over odd integers in an interval of length at most $q$, with $A=-ad'$ and $B$ integral. Here $e_q(v)=e(v/q)$. Use the complete sum estimate and Fourier
+completion from the proof of \eqref{eq:pair}. Including the factor
+$1/q$ for the congruence, the resulting error is at most
+\[
+ C\sqrt q\,\log(2q)
+    \sum_{a=1}^{q-1}\frac{\sqrt{\gcd(a,q)}}{\min(a,q-a)}
+      \ll \sqrt q\,\log(2q)^2 .
+\]
+For the last bound group by the valuation $v_2(a)=i$ on the lower half, giving $O(2^{-i/2}\log(2q))$ per group, and reflect. Use the zero-frequency bound, double by symmetry of $x,y$, and divide by four. This proves \eqref{eq:diamond}.
+
+\paragraph{Finishing the argument.}
+The number of hits among the first $k$ probes has mean $mk/n$. Its second moment is at most $mk/n+m(m-1)(k^2/n+C\sqrt n\,\ell^2)/n$ by \eqref{eq:diamond}. Subtract the squared mean and use Chebyshev to obtain
+\[
+        \Pp_h(T>k)\ll u/k+n^{3/2}\ell^2/k^2 .
+\]
+Above $n/4$ monotonicity extends this through $n$ with an absolute change of constant, treating bounded $n$ separately. Cap each term at one and sum. The first costs $O(u\log(2m))$, the second $O(n^{3/4}\ell)$. This proves \eqref{eq:trianglebound}.
+
+
+\section{Groups, arbitrary sizes and randomized probes}\label{app:variants}
+We give the extensions separately to specify exactly what changes in
+the model. There are now $n$ groups of $b\ge1$ slots each. We count
+one probe per group inspected. The first group with space receives
+the key. After $s<bn$ insertions put $\e=1-s/(bn)$, $u=1/\e$ and
+let $T,R$ denote the number of probes and the largest cyclic distance
+from the home in group units.
+
+\subsection{A fixed-set estimate for symmetric probing}
+Each key may have its own random sequence of shifts, independent of
+its uniform home. The records consisting of home and shifts are
+independent and identically distributed across keys. As before, the
+sequence must find a nonfull group almost surely whenever one exists.
+There is no independence requirement among shifts of the same key.
+
+\begin{proposition}\label{prop:groups}
+For any deterministic set of $d\ge1$ groups, the occupied count $X$
+satisfies
+\[
+ \Pp(|X-sd/n|\ge z)\le 2\exp(1-z^2/(4bd)),\qquad
+ \Pp(X\ge bd-\e bd/2)\le \exp(1-\e^2bd/8).
+\]
+In particular $\E|X-sd/n|^r\ll_r(bd)^{r/2}$ for every fixed $r>0$.
+\end{proposition}
+\begin{proof}
+Skipping one input gives a coordinatewise smaller load vector with
+total difference one. A later key can move the discrepancy to another
+group only if it fits in the group with the discrepancy in the smaller
+run and fails there in the larger run. Expose the full records in
+\lem{lem:disc}, with $p=d/n$, capacity $bn$ and test capacity $bd$.
+The two recurrences are unchanged. Replacing the denominator $n$ in
+the two integral comparisons by $bn$ gives lower and upper exponents
+$-z^2/(4bd)$ and $1-z^2/(2bd)$, respectively. Integrate the tail.
+\end{proof}
+
+\subsection{The unchanged polynomials on general moduli}
+\begin{theorem}\label{thm:general}
+For every integer $n$ use either polynomial and, if needed, a linear
+scan from home after $n$ probes. For fixed $b$, $0<r<2$ and $\delta>0$,
+\[
+ \E R^{r/2}\ll_{b,r}u^r,\qquad
+ \E T^r\ll_{b,r,\delta}u^r\quad\text{if } n\ge u^{2+r+\delta}.
+\]
+In particular $\E T=\Theta_{b,\delta}(u)$ if $n\ge u^{3+\delta}$.
+\end{theorem}
+\begin{proof}
+We detail the changes to the proof of \prop{prop:short}. Up to
+$k_0=\lfloor\sqrt{n/2}\rfloor$ the polynomial values are distinct as
+integers in $[0,n)$, regardless of $n$. The local kernel of
+\lem{lem:bands} uses integer differences only. Poissonize at mean $s$
+and take $F_x$ to be the free fraction of group $x$. The sum of the
+$F_x$ is $(bn-N)_+/b$, so $f\le\e+1/\sqrt{bn}$ and the covariance sum
+is at most $1/b$. The same monotone construction gives association.
+Proposition~\ref{prop:groups} and the Poisson lower tail give
+\eqref{eq:poidisc} for these fractions, with exponent $-cbz^2/|S|$.
+To prove \eqref{eq:thin} use independent uniforms to generate
+indicators with conditional means $b_x F_x$ for the test weights
+$b_x$ in that proof. The indicators are associated by monotonicity
+and the distinct-pair covariance formula is unchanged. All other
+steps in the local argument apply, giving \eqref{eq:short} and the
+radius assertion as in \thm{thm:moments}.
+
+Suppose now $n\ge u^{2+r+\delta}$. We may take $n$ large. Choose
+$2/(2+r+\delta)<a'<1$, $J=\lfloor n^{a'}\rfloor$ and
+$H=\lceil 100u^2\log(2u)\rceil$. For $k_0<k\le J$ the number of
+ordered pairs of different indices below $k$ giving any specified
+difference modulo $n$ is $O_\gamma(k^\gamma(1+k^2/n))$. Factor each
+nonzero integer lift as in \lem{lem:bands}, including lifts of the zero
+residue. Take $0<\gamma<\min(1/a'-1,\delta/4)$. At residue zero this
+is $o(k)$, so the prefix has at least $k/2$ distinct groups.
+Use unit weights there in \eqref{eq:thin}, the difference bound and
+the covariance sum. This gives
+\[
+ \Pp(T>k)\ll_\gamma e^{-k/(16u)}+u^2 k^\gamma/n.
+\]
+With weights $O_r(k^{r-1})$ its cost through $H$ is
+$O_{r,\gamma}(u^r+u^2H^{r+\gamma}/n)=O_{r,\delta}(u^r)$
+since $2\gamma<\delta$.
+Through $k_0$ use the short-prefix estimate, with $\rho<2-r$.
+For $k>\max(k_0,H)$ up to $J$, the full-set upper tail from the
+proof of \prop{prop:groups} gives $\exp(1-k/(4u^2))$.
+Its weighted sum is $O_r(u^r)$ by the choice of $H$. Beyond $J$
+use monotonicity at $J$ and $T\le2n$, since $J/u^2$ grows polynomially.
+A fixed probe sees a nonfull group with probability at most $b/u$,
+giving the lower bound for fixed $b$.
+\end{proof}
+
+\subsection{Expanding windows}
+\begin{theorem}\label{thm:windows}
+For the expanding windows of Zamir~\cite[Algorithm~1]{Zamir} at every
+load, $\E T^r\ll_r u^r$ and $\E R^{r/2}\ll_r u^r$ for every fixed
+$r>0$, with fixed window constants. In particular
+$\E T=O(u)$ and $\E R=O(u^2)$ simultaneously.
+\end{theorem}
+\begin{proof}
+At scales $k=2,4,8,\ldots$ make $\lceil ak\rceil$ fresh uniform
+draws with replacement in the window of $\lceil Ak^2\rceil$ groups
+starting at the home, with $a,A>0$ fixed. Once this length reaches
+$n$, sample the whole table until success. All draws may be made
+in advance. One may also probe the home first.
+
+For a local window of length $W$, \prop{prop:groups} puts at least
+$\e W/2$ nonfull groups in it except with probability
+$\exp(1-b\e^2 W/8)$. Condition on the home, independent of the table.
+The probability that the entire preassigned phase misses is at most
+\[
+             \exp(1-b\e^2 W/8)+\exp(-a\e k/2).
+\]
+We have imposed no condition on reaching this phase. Reaching scale
+$k>2$ requires missing the preceding phase. Thus the last scale $D$
+reached satisfies $\Pp(D\ge k)\ll e^{-c\e k}$ on the dyadic grid.
+The local phases cost $O(D)$ probes. The global cost, when incurred,
+is dominated by a geometric variable of parameter $\e$, since at least
+an $\e$ fraction of groups have space. The radius is $O(D^2)$ even
+in a global phase since then $n\le\lceil AD^2\rceil$. Dyadic summation
+proves both assertions. If radius is measured from the first actual
+probe, the triangle inequality costs at most a factor two. An
+unsuccessful query uses the insertion sequence of a fresh key. A
+successful query for a fixed earlier key replays that key's probes
+at its insertion, when the reciprocal free fraction was at most $u$.
+\end{proof}
+
+\subsection{One sample per gap with a short random record}
+\begin{proposition}\label{prop:jitter}
+For $n=2^w$, a randomized rule using one home and six independent
+$2w$-bit words per key has $\E T^2=O(u^2)$ and $\E R=O(u^2)$ for all
+loads. It uses one offset per gap between consecutive triangular
+numbers. The analogous construction works for square gaps.
+\end{proposition}
+\begin{proof}
+Put $q_i=i(i+1)/2$. Probe offsets $q_i$ for $0\le i<\min(16,n)$. For larger tables partition the remaining indices $i<n$ into phases $k\le i<2k$, $k=16,32,64,\ldots,n/2$. In a phase use
+\[
+ r_i=q_i+\left\lfloor\frac{(i+1)U_i}{2k}\right\rfloor,\qquad
+ U_i=\left\lfloor\frac{(A(i-k)+B)\bmod(2k^2)}{k}\right\rfloor.
+\]
+If all $n$ probes miss, scan once from home. The offsets are added to the home modulo $n$. Generate three independent uniform pairs $(A,B)$ per key, each coefficient having $2w$ random bits. Cycle through these pairs in successive phases. The home uses $w$ separate bits. Lists for different keys are independent. Only seven machine words are needed when a word holds $2w$ bits.
+
+\paragraph{Pairwise independence in one phase.}
+Each $U_i$ is uniform on $\{0,\ldots,2k-1\}$. Given the entire residue for $i$, the slope $A$ is still uniform. For $i\ne j$, the residue at $j$ is therefore uniform on a coset modulo $g=\gcd(|j-i|,2k^2)$. Since $g$ divides $k$, each block of $k$ residues contains the same number of points in this coset. This proves pairwise independence of the outputs. Each integer in the gap $[q_i,q_{i+1})$ has probability at least $1/(2k)$.
+
+\paragraph{Three consecutive phases.}
+Fix the table and home. The phase gaps partition an interval of length $L=(3k^2+k)/2$. If $L<n$, \prop{prop:groups} gives at least $\e L/2$ nonfull groups in the interval except on an event of probability at most $e\exp(-b\e^2 L/8)$ over the table and home. If $L\ge n$, each group occurs at least $\lfloor L/n\rfloor\ge L/(2n)$ times, so the same density holds deterministically counting repetitions.
+
+On a good interval the number $Z$ of would-be hits has conditional mean at least $\e L/(4k)$ and variance at most its mean, by pairwise independence. Thus a phase misses with probability at most $\min(1,4k/(\e L))$. Three consecutive phases use independent pairs conditional on the table and home. For $k\ge128$, apply the product bound to phases $k/8,k/4,k/2$, adding the three exceptional probabilities. This gives
+\[
+ \Pp(T>k)\le C\min\{1,(\e k)^{-3}\}
+ \quad\text{for dyadic } k\le n,
+\]
+enlarging $C$ for smaller $k$. The bound includes entry into the final scan at $k=n$. Since $T\le2n$, dyadic summation gives
+\[
+ \E T^2\le 1+4\sum_{k=1,2,4,\ldots,n} k^2\Pp(T>k)=O(\e^{-2}),
+\]
+by splitting at $k=1/\e$. Hence $\E T=O(\e^{-1})$ and $\E R=O(\e^{-2})$ because $R\le T^2$.
+
+\paragraph{Square version.} Keep the same phases. Use $q_i=i^2$, define $U_i$ by reducing the affine expression modulo $4k^2$ before division by $k$, and add $\lfloor(2i+1)U_i/(4k)\rfloor$ in each gap. Use the final scan even for small tables. The proof uses $L=3k^2$ and $R\le T^2$.
+\end{proof}
+
+\paragraph{A finite comparison.}
+Table~\ref{tab:diagnostics} reports unsuccessful lookups in the
+group-count simulator accompanying this paper. Each capacity and load
+uses 32 tables of 32,768 groups, with 4,096 queries per table.
+The methods share the same input words within each trial generated
+by \texttt{mt19937\_64} with seeds 918273645 through 918273676.
+The gap rule used triangular gaps. The means are close for the two
+quadratic variants in these examples. The experiment measures group
+probes, excludes the arithmetic cost of generating them and supports
+no inference about a speed advantage.
+\begin{table}[ht]
+\caption{Mean group probes per fresh unsuccessful lookup.}\label{tab:diagnostics}
+\centering
+\begin{tabular}{ccrrr}
+\toprule
+Capacity & Load & Linear & Triangular & One per gap\\
+\midrule
+1 & $7/8$ & 31.6628 & 9.6233 & 9.5620\\
+1 & $31/32$ & 470.8068 & 38.3577 & 38.0793\\
+1 & $127/128$ & 4085.1877 & 135.7011 & 134.8026\\
+\addlinespace
+8 & $7/8$ & 4.7302 & 2.9339 & 2.9335\\
+8 & $31/32$ & 62.1707 & 11.2414 & 11.1543\\
+8 & $127/128$ & 830.1832 & 41.5158 & 41.1339\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section*{Research transparency}
-This manuscript was developed with substantial assistance from OpenAI's
-ChatGPT, including proof development, drafting and finite checks. The
-arguments are mathematical. No theorem relies on numerical experiments
-or on a claim of formal verification.
+OpenAI's ChatGPT assisted substantially with proof development,
+drafting and finite checks. The mathematical arguments are independent
+of the experiments. The accompanying
+\href{https://github.com/vltanh/lean4-quadratic-probing/pull/1}{research repository}
+contains the source, earlier notes and diagnostic programs. These
+checks concern finite identities and examples. The proofs have not
+been formally verified.
 
 \begin{thebibliography}{99}
-\small
+
+\bibitem{Bat}
+V. Batagelj, \emph{The quadratic hash method when the table size is not
+a prime number}, Commun. ACM \textbf{18} (1975), no.~4, 216--217,
+\doi{10.1145/360715.360737}.
+
+\bibitem{Bombieri}
+E. Bombieri, \emph{On exponential sums in finite fields},
+Amer. J. Math. \textbf{88} (1966), no.~1, 71--105,
+\doi{10.2307/2373048}.
+
 \bibitem{BG}
-J. Bourgain and M. Z. Garaev.
-Kloosterman sums in residue rings.
-\arx{1309.1124}, 2013.
+J. Bourgain and M. Z. Garaev, \emph{Kloosterman sums in residue rings},
+preprint, 2013, \arx{1309.1124}.
+
+\bibitem{Ecker}
+A. Ecker, \emph{The period of search for the quadratic and related
+hash methods}, Comput. J. \textbf{17} (1974), no.~4, 340--343,
+\doi{10.1093/comjnl/17.4.340}.
+
+\bibitem{FPV}
+P. Flajolet, P. V. Poblete and A. Viola, \emph{On the analysis of
+linear probing hashing}, Algorithmica \textbf{22} (1998), no.~4,
+490--515, \doi{10.1007/PL00009236}.
+
+\bibitem{Go}
+The Go Authors, \emph{Go runtime maps}, source code,
+\href{https://go.dev/src/internal/runtime/maps/map.go}{\texttt{internal/runtime/maps/map.go}}
+and \href{https://go.dev/src/internal/runtime/maps/table.go}{\texttt{table.go}},
+type \texttt{probeSeq}, accessed December 17, 2026.
 
 \bibitem{GPW1}
-Y. Guo, S. Pettie and C. Wan.
-A simple analysis of quadratic probing and other open addressing schemes.
-\arx{2608.08013}, 2026.
+Y. Guo, S. Pettie and C. Wan, \emph{A simple analysis of quadratic
+probing and other open addressing schemes}, preprint, 2026,
+\arx{2608.08013}.
 
 \bibitem{GPW2}
-Y. Guo, S. Pettie and C. Wan.
-A sharp analysis of fixed offset hash tables.
-\arx{2610.31363}, 2026.
+Y. Guo, S. Pettie and C. Wan, \emph{A sharp analysis of fixed offset
+hash tables}, preprint, 2026, \arx{2610.31363}.
+
+\bibitem{HD}
+F. R. A. Hopgood and J. Davenport, \emph{The quadratic hash method when
+the table size is a power of 2}, Comput. J. \textbf{15} (1972), no.~4,
+314--315, \doi{10.1093/comjnl/15.4.314}.
+
+\bibitem{Smoothed}
+Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou,
+\emph{Quadratic probing revisited: Smoothed analysis and the fall of
+Robin Hood}, preprint, 2026, \arx{2607.13247}.
 
 \bibitem{Hu}
-Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou.
-Quadratic probing insertions are $\varepsilon^{-(1+o(1))}$ time.
-\arx{2608.28512v2}, 2026.
+Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou,
+\emph{Quadratic probing insertions are $\varepsilon^{-(1+o(1))}$ time},
+preprint, 2026, \arx{2608.28512v2}.
 
 \bibitem{IK}
-H. Iwaniec and E. Kowalski.
-\emph{Analytic Number Theory}.
-American Mathematical Society Colloquium Publications 53, 2004.
+H. Iwaniec and E. Kowalski, \emph{Analytic number theory}, Amer. Math.
+Soc. Colloq. Publ., vol.~53, Amer. Math. Soc., Providence, RI, 2004.
+
+\bibitem{Knuth}
+D. E. Knuth, \emph{The art of computer programming, vol.~3, Sorting
+and searching}, 2nd ed., Addison-Wesley, Reading, MA, 1998.
+
+\bibitem{KW}
+A. G. Konheim and B. Weiss, \emph{An occupancy discipline and
+applications}, SIAM J. Appl. Math. \textbf{14} (1966), no.~6,
+1266--1274, \doi{10.1137/0114101}.
 
 \bibitem{KX}
-W. Kuszmaul and Z. Xi.
-Towards an analysis of quadratic probing.
-In \emph{ICALP 2024}, LIPIcs 297, 103:1--103:19, 2024.
+W. Kuszmaul and Z. Xi, \emph{Towards an analysis of quadratic probing},
+51st International Colloquium on Automata, Languages, and Programming
+(ICALP 2024), LIPIcs, vol.~297, Schloss Dagstuhl, 2024, Art.~103, 19 pp.,
 \doi{10.4230/LIPIcs.ICALP.2024.103}.
 
+\bibitem{LM}
+G. S. Lueker and M. Molodowitch, \emph{More analysis of double hashing},
+Combinatorica \textbf{13} (1993), no.~1, 83--96.
+
+\bibitem{MZ}
+K.-H. Mak and A. Zaharescu, \emph{Poisson type phenomena for points on
+hyperelliptic curves modulo $p$}, Funct. Approx. Comment. Math.
+\textbf{47} (2012), no.~1, 65--78, \doi{10.7169/facm/2012.47.1.5}.
+
 \bibitem{Maurer}
-W. D. Maurer.
-An improved hash code for scatter storage.
-\emph{Communications of the ACM} 11(1), 35--38, 1968.
+W. D. Maurer, \emph{An improved hash code for scatter storage},
+Commun. ACM \textbf{11} (1968), no.~1, 35--38,
 \doi{10.1145/362851.362880}.
 
+\bibitem{Radke}
+C. E. Radke, \emph{The use of quadratic residue research},
+Commun. ACM \textbf{13} (1970), no.~2, 103--105.
+
 \bibitem{RTTV}
-O. Reingold, L. Trevisan, M. Tulsiani and S. Vadhan.
-New proofs of the Green--Tao--Ziegler dense model theorem: An exposition.
-\arx{0806.0381}, 2008.
+O. Reingold, L. Trevisan, M. Tulsiani and S. Vadhan,
+\emph{New proofs of the Green--Tao--Ziegler dense model theorem:
+An exposition}, preprint, 2008, \arx{0806.0381}.
+
+\bibitem{Zamir}
+O. Zamir, \emph{Locality in open addressing hash tables}, preprint,
+2026, \arx{2607.16390}.
 \end{thebibliography}
 \end{document}
