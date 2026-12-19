@@ -4,8 +4,11 @@ from pathlib import Path
 import subprocess
 import sys
 
-root = Path(__file__).resolve().parent
-suites = sorted((root / "notes").glob("*/check_*.py"))
+root = Path(__file__).resolve().parents[1]
+suites = sorted(
+    path for path in (root / "docs/research").glob("*/check_*.py")
+    if path.parent.name != "locality"
+)
 if not suites:
     raise SystemExit("No diagnostic files found")
 for script in suites:

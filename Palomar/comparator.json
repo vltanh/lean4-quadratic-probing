@@ -1,6 +1,6 @@
 {
-  "challenge_module": "QuadraticProbing.Challenge",
-  "solution_module": "QuadraticProbing.Solution",
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
   "theorem_names": [
     "QuadraticProbingChallenge.triangular_bijective",
     "QuadraticProbingChallenge.square_prefix",
