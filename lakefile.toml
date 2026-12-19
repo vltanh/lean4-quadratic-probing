@@ -1,0 +1,23 @@
+name = "QuadraticProbing"
+version = "0.1.0"
+keywords = ["math", "algorithms"]
+defaultTargets = ["QuadraticProbing", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.0-rc2"
+
+[[lean_lib]]
+name = "QuadraticProbing"
+globs = ["QuadraticProbing.+"]
+
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["QuadraticProbing.Challenge", "QuadraticProbing.Solution"]
