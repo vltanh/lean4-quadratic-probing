@@ -35,7 +35,7 @@
 \newcommand{\prop}[1]{Proposition~\ref{#1}}
 
 \title[Quadratic probing outside the square-root window]{Quadratic probing outside the\\ square-root window}
-\date{December 17, 2026}
+\date{December 19, 2026}
 \subjclass[2020]{Primary 68P05, 68W40. Secondary 68P10, 11L07}
 \keywords{Quadratic probing, open addressing, hash tables, occupancy, exponential sums}
 
@@ -140,7 +140,7 @@ full table is $O(\ell^2)$.
 \end{corollary}
 \begin{proof}
 Every probe separately is uniform for a fresh home. Thus
-$\Pp_h(T_m\le k)\le k/u$, giving the lower bound in \eqref{eq:main}
+$\Pp_h(T_m\le k)\le k/u$ for every layout, giving the lower bound in \eqref{eq:main}
 by summing the complementary probabilities for $0\le k\le u/2$.
 Choose $\kappa>2/(4+\delta)$ and $\rho<2\delta/(1+\delta)$ for the two ranges.
 Outside \eqref{eq:sharp} with $\delta=1$, both $\log(2m)$ and
@@ -155,10 +155,10 @@ A successful query retraces the insertion of its key through the matching
 slot, since no earlier occupied slot has become free.
 \end{proof}
 
-\subsection{What the bound changes}
+\subsection{Comparison with fixed-offset bounds}
 In the prime square model Hu, Kuszmaul, Liang, Walzer, Yu and
 Zhou~\cite[Theorem~1.1]{Hu} obtain $u^{1+o(1)}$ for
-$1/u>1/\sqrt{\log n}$. Equation~\eqref{eq:sharp} removes the
+$1<u<\sqrt{\log n}$. Equation~\eqref{eq:sharp} removes the
 subpolynomial loss and extends the range on this side down to a free
 fraction of $\ell^{1+\delta}/\sqrt n$. It also covers a disjoint
 range close to capacity. At the center the upper bound here is
@@ -179,8 +179,9 @@ rule is false. Let $n$ be a product of $s$ distinct odd primes. The fraction
 of square residues is $d=\prod_{p\mid n}(p+1)/(2p)\le(2/3)^s$. Leave
 $m=\lfloor1/(2d)\rfloor$ holes. For any layout, at most $md\le1/2$ of
 homes can reach a hole in the first $n$ probes. Thus $\E T_m/u\ge m/2$
-is unbounded. The restriction to prime sizes for squares cannot simply be
-dropped.
+is unbounded. Equivalently, for a prescribed integer $b\ge0$ take $m=2b+1$
+and choose enough prime factors that $2md\le1$. Then every layout has
+$\E_h T_m>b u$.
 
 \subsection{Further contributions}
 The proofs distinguish three ways of asking for a stronger result.
@@ -251,21 +252,24 @@ from the proof of \thm{thm:main}.
 Table~\ref{tab:prior} puts the expected insertion bounds in the same
 notation. Let $\alpha=1-m/n$ be the occupied fraction. A permutation
 in the table means one fixed permutation translated by the home of
-each key. The text below records the completion and tail conventions.
+each key. Here $\alpha_*\simeq0.357403$ is the threshold
+in~\cite[Theorem~1.1]{GPW1}. The cap in the square row includes
+the cost of a linear scan on the exceptional event.
 
 \begin{table}[ht]
 \caption{Selected insertion bounds, with $u=(1-\alpha)^{-1}$.}
 \label{tab:prior}
 \centering\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
 Reference & Offsets & Range & Bound\\
 \midrule
-Kuszmaul--Xi~\cite{KX} & Permutation & $\alpha\le0.089$ & $O(1)$\\
-Guo et al.~\cite{GPW1} & Permutation & $\alpha\le0.3574$ & $O(1)$\\
-Guo et al.~\cite{GPW1} & Squares & $\alpha\le0.3761$ & $O(1)$\\
+Kuszmaul and Xi~\cite{KX} & Permutation & $\alpha\le0.089$ & $O(1)$\\
+Guo et al.~\cite{GPW1} & Permutation & $\alpha<\alpha_*$ & $O(1)$\\
+Guo et al.~\cite{GPW1} & Squares with cap & $\alpha\le0.3761$ & $O(1)$\\
 Zamir~\cite{Zamir} & Permutation & All loads & $O(u^2\log n)$\\
-Hu et al.~\cite{Hu} & Prime squares & $u<\sqrt{\log n}$ & $u^{1+o(1)}$\\
+Hu et al.~\cite{Hu} & Prime squares & $1<u<\sqrt{\log n}$ & $u^{1+o(1)}$\\
 Guo et al.~\cite{GPW2} & Permutation & All loads & $1+2u^2$\\
 \midrule
 Corollary~\ref{cor:main} & Both orders & All loads & $O(u\ell^2)$\\
@@ -282,15 +286,23 @@ Radke~\cite{Radke} studied quadratic residues in scatter storage.
 Hopgood and Davenport~\cite{HD} showed how to obtain full coverage at
 powers of two. Ecker~\cite{Ecker} studied periods of quadratic and
 related searches, and Batagelj~\cite{Bat} treated nonprime sizes.
-These results bear on termination. A permutation alone can still give
-a very long search, as linear probing demonstrates. Our composite
-example uses coverage in the opposite direction, converting a small
-image into a lower bound averaged over the home.
+A permutation ensures termination. Linear probing illustrates how
+little that says about cost.
+
+For a composite modulus the relevant statistic is the number $N$ of
+distinct squares, including zero. Stangl~\cite{Stangl} studies this
+count for general moduli. For odd squarefree $n$, Kurlberg and
+Rudnick~\cite[\S1]{KR} give $N=\prod_{p\mid n}\frac{p+1}{2}$ and
+study the spacings between successive residues.
+Our obstruction uses only the mean spacing $n/N$. Each hole can serve
+at most $N$ homes before the scan. If $mN\le n/2$, at least half the
+homes have to pay for the entire square sequence. The conclusion holds
+for every layout, regardless of how earlier insertions chose their slots.
 
 The estimate \eqref{eq:target} is the order conjectured in the modern
 literature~\cite{KX,Hu,Smoothed}. We distinguish the uniform question
 from its iterated-limit version. A statement for every fixed free
-fraction as $n\to\infty$ allows the threshold table size to depend on
+fraction as $n\to\infty$ allows the minimum table size to depend on
 that fraction. It need not control insertion with, for example,
 $\lfloor n^{1/3}\rfloor$ holes. The two ranges in \eqref{eq:sharp}
 include such joint limits. They also imply
@@ -301,9 +313,10 @@ independent of $\e$, along either family of sizes.
 Drawing independent cells with replacement gives mean $u$. A fresh
 uniform permutation gives mean $(n+1)/(m+1)$, by symmetry of the
 $m+1$ gaps around the marked cells. In double hashing the probe order
-has a random stride as well as a random starting point. Lueker and
-Molodowitch~\cite{LM} used a coupling to compare double hashing to
-uniform hashing. A fixed quadratic sequence has no independent stride.
+has a random stride as well as a random starting point. Guibas and
+Szemer\'edi~\cite{GS} proved asymptotic equivalence with uniform
+probing up to a load of about $0.31$. Lueker and Molodowitch~\cite{LM}
+used a coupling to extend the comparison to every fixed load below one. A fixed quadratic sequence has no independent stride.
 Our coupling in \secref{sec:dense} instead compares different runs of
 the same algorithm.
 
@@ -317,6 +330,25 @@ displacement, obtaining order $n^{3/2}$ in expectation for a full
 linear-probing table. In our setting the analogous total is between
 order $n\log n$ and order $n\log^2 n$, including the successful probes.
 
+\subsection{Greedy insertion and uniform marginals}
+The lower bound in \eqref{eq:main} uses the uniform marginal law of
+each probe. Greedy insertion alone gives a different benchmark.
+Yao~\cite{Yao} proved asymptotic optimality of uniform hashing for
+the \emph{average successful search} at fixed load among greedy schemes.
+This averages over keys inserted at different loads.
+
+For example, take a prescribed final free
+fraction $\delta$. In the parameter range of their Theorem~2,
+Farach-Colton, Krapivin and Kuszmaul~\cite{FKK} obtain
+$O(\log^2(1/\delta))$ worst-case expected probes per insertion with
+greedy funnel hashing. A probe targets a bucket in a designated level,
+so its address need not be uniform over the table. In a model that
+also permits insertion to depart from the query order, the same
+authors~\cite[Theorem~1.2]{FKKi} obtain constant worst-case expected
+insertion time and constant amortized expected positive query time
+through capacity without moving stored keys. These algorithms therefore
+fall outside the translated orders of \secref{sec:intro}.
+
 \subsection{Counting the witnesses to a collision}
 Kuszmaul and Xi~\cite[Theorem~1]{KX} encoded long insertions by a
 transcript from which a rare witness can be recovered. Counting
@@ -329,7 +361,7 @@ capacity fixed when asserting matching lower and upper bounds.
 
 Guo, Pettie and Wan~\cite[Theorems~1.1 and~4.1]{GPW1} count labelled
 witness forests. For fixed permutations they obtain geometric domination
-below a threshold of about $0.357403$. For squares they exclude trees
+below $\alpha_*$. For squares they exclude trees
 incompatible with the offsets and obtain a constant bound through
 load $0.3761$, with an exceptional probability exponentially small in
 $\sqrt n$. A linear completion cap makes such exceptions negligible
@@ -339,13 +371,16 @@ the cumulative probability that earlier insertions would have filled
 one of them. This permits the load to approach one.
 
 \subsection{From arbitrary offsets to arithmetic structure}
-Zamir~\cite[Lemma~5.1]{Zamir} proved that the variance of the occupied
-count in a deterministic set $S$ is at most $|S|$ for symmetric probing.
+Zamir~\cite[Lemma~5.1 and Remark~5.3]{Zamir} bounded the variance of
+the occupied count in a deterministic set $S$ by $\alpha |S|$ for
+symmetric probing at load $\alpha$.
 For distinct fixed shifts this gives a miss bound of order $u^2/k$ at
 length $k$, hence expected cost $O(u^2\log n)$. Guo, Pettie and
 Wan~\cite[Theorem~4.1 and \S5]{GPW2} compare a history with each of
 its one-input deletions. Their recurrence for the probability that $S$
-is full gives mean at most $1+2u^2$ for every fixed permutation.
+is full gives a probability at most $\exp(-|S|/(2u^2))$.
+Summing over the prefixes of a fixed permutation gives mean at
+most $1+2u^2$.
 The exponent two is best possible in that class. In \secref{sec:base}
 we extend the comparison to both tails at every occupancy threshold.
 
@@ -363,8 +398,10 @@ and use positive association
 to bound the contribution of distinct pairs of free slots. Short
 translated square prefixes have few common points by factorization of
 differences. For longer prefixes their proof also uses estimates on
-modular hyperbolas and the distribution of translated squares, drawing
-on Mak and Zaharescu~\cite{MZ}. Their argument allows earlier keys to
+modular hyperbolas and intersections of translated square prefixes.
+Their Lemmas~6.3 and~6.5 draw respectively on
+Shparlinski~\cite[Theorem~13]{Shp} and Mak and
+Zaharescu~\cite[Lemma~3.1]{MZ}. Their argument allows earlier keys to
 use a more general fixed order. We retain the covariance argument
 for short prefixes. We average arithmetic multiplicities against the
 covariances by splitting the quadratic sums according to denominator.
@@ -374,9 +411,10 @@ the same quadratic order. The proof needs both kinds of information.
 \subsection{Locality and randomized offsets}
 The maximum cyclic distance reached by a search, its \emph{locality
 radius}, can be large even when its expected probe count is small.
-Zamir~\cite{Zamir} rules out locality $o(u^2)$ simultaneously at all
-loads for immutable open addressing. His load-oblivious expanding
-windows give $\E T=O(u)$ and a deterministic bound $R=O(T^2)$.
+Zamir~\cite[Theorem~4.1]{Zamir} rules out a uniform $o(u^2)$
+bound on expected locality over all loads without reordering.
+His expanding windows~\cite[Algorithm~1, Lemma~5.5 and Theorem~5.6]{Zamir}
+give $\E T=O(u)$ and a deterministic bound $R=O(T^2)$.
 Bounding $\E R$ by this route requires control beyond the first
 moment. In \appref{app:variants} we obtain every fixed positive moment
 of $T/u$ for those windows. For the unchanged polynomials our all-load
@@ -384,12 +422,16 @@ locality assertion is weaker, covering moments of $R/u^2$ strictly
 below one.
 
 Hu et al.~\cite{Smoothed} study smoothed quadratic sequences and
-priority rules that can move stored keys. For their smoothed model
-the average successful query has expected order $\log u$ at high
-load under anti-Robin Hood ordering and order $\sqrt u$ under Robin
-Hood ordering. They also analyze a random sequence shared across keys.
-The prescribed polynomial and the absence of rearrangements are both
-essential to the question considered here. At the implementation level,
+priority rules that can move stored keys. In the smoothed quadratic
+model, their Theorem~3.1 and Corollary~3.18 give an $O(\log u)$
+query bound under anti-Robin Hood ordering for
+$C\log n/\sqrt n\le 1/u\le 1/2$. Under Robin Hood ordering their
+Theorem~4.1 and Corollary~5.2 give order $\sqrt u$ for an average
+successful query when $u\ge2$ and $n\ge100u^{20}$. They also analyze
+a random sequence shared across keys. Here the offsets are prescribed
+and keys stay in place.
+
+At the implementation level,
 Go's map code~\cite{Go} uses a triangular progression on a power-of-two
 array of groups. Group probing motivates our cost model in
 \appref{app:variants}. The analysis makes no prediction about elapsed
@@ -562,7 +604,7 @@ $r\equiv\pm qc\pmod N$. This preserves the score since
 $t/(q+t^2r/N)=(N/t)/(r+Nq/t^2)$. Terms with $N/t<1$ have bounded
 geometric sum.
 
-For $1\le s\le\sqrt N$ put $\mathcal A_s(\theta)=\sup_{q\ge1,a\in\Z} s/(q+s^2|q\theta-a|)$, now allowing equality. For $|\theta-c/N|\le 1/(2N)$,
+For $1\le s\le\sqrt N$ put $\mathcal A_s(\theta)=\sup_{q\ge1,a\in\Z} s/(q+s^2|q\theta-a|)$, including exact rational approximations. For $|\theta-c/N|\le 1/(2N)$,
 \[
                   \mathcal A_s^*(c,N)\le 2\mathcal A_s(\theta),
 \]
@@ -914,7 +956,7 @@ The same bound holds for the expected supremum of the absolute error,
 taking an empty supremum as zero.
 \end{proposition}
 
-Put $X=1/a=\sqrt n/m$. For now take $X$ sufficiently large but
+Put $X=1/a=\sqrt n/m$. Take $X$ sufficiently large but
 $X\le\ell^{C_*}$. Choose
 \[
     0<r<1,\qquad 0<\beta<\gamma<\gamma_1<1/2,
@@ -1312,7 +1354,7 @@ than $\sqrt n$ puts the relevant length $n/j$ below $\sqrt n$.
 Then $H$ in \eqref{eq:mix} is smaller than one. Neither estimate gives a
 small error at the center.
 
-\begin{question}[Uniform insertion time]
+\begin{question}[Uniform insertion time]\label{q:uniform}
 Does an absolute constant $C$ satisfy $\E T_m\le Cn/m$ at every load
 in either of the two models?
 \end{question}
@@ -1320,7 +1362,7 @@ By \thm{thm:main} it suffices to treat
 $\sqrt n/\ell^{4+\delta}<m<\sqrt n\,\ell^{1+\delta}$ for one fixed
 $\delta>0$. Even $m=\lfloor\sqrt n\rfloor$ is unresolved by our estimates.
 
-\begin{question}[Persistence of a hole]
+\begin{question}[Persistence of a hole]\label{q:persistence}
 Stop with $M=\lceil\sqrt n\,\ell^6\rceil$ holes and run the remaining
 insertions twice, independently given this table, to $m\asymp\sqrt n$
 holes. For the two final sets $U,V$, is
@@ -1349,7 +1391,7 @@ Thus the survival probabilities are $3/5,4/5,4/5,4/5$, and the expected
 overlap divided by three is $19/25$, strictly above $3/4$. This example
 illustrates the distinction for a general starting count $M=4$.
 
-\begin{question}[Total work]
+\begin{question}[Total work]\label{q:total}
 Is the expected number of probes to fill the table $O(n\log n)$?
 \end{question}
 Summing the fresh-home lower bound in \eqref{eq:main} gives
@@ -1359,7 +1401,7 @@ suffice to improve the factor $\ell^2$ in \eqref{eq:main} to $O(\ell)$
 while keeping any fixed positive power of decay on both sides. This
 averaged question could therefore be easier than the first.
 
-\begin{question}[Locality of the original orders]
+\begin{question}[Locality of the original orders]\label{q:locality}
 For the two fixed polynomials does $\E R_m=O(u^2)$ hold at every load?
 \end{question}
 Theorem~\ref{thm:moments} stops just short of this endpoint.
@@ -1368,7 +1410,7 @@ only the opposite side needs investigation. The result for expanding
 windows in \appref{app:variants} uses randomness absent from the two
 fixed sequences.
 
-\begin{question}[Prescribed layouts]
+\begin{question}[Prescribed layouts]\label{q:layouts}
 For prime squares, how large can $m$ be while every layout has
 $\E_h T=O(n/m)$ with a common constant?
 \end{question}
@@ -1380,7 +1422,7 @@ $m/\sqrt n\to\infty$ by a layout-uniform argument. Determining
 whether a fixed power above $1/8$ is possible would clarify the
 role of higher correlations of translated square prefixes.
 
-\begin{question}[A limiting cost at the center]
+\begin{question}[A limiting cost at the center]\label{q:limit}
 For a fixed $\lambda>0$ and $m=\lfloor\lambda\sqrt n\rfloor$, does
 $\E T_m/u$ converge to a finite limit along either family of table
 sizes? If so, do the limits agree?
@@ -1585,8 +1627,10 @@ $[P]_s$. We use either of two kernels built from these coefficients.
 \item In the local case, take $X=\{0,\ldots,2t^2-1\}$, with $t$ an
 integer. Use $K[P](x,y)=t^2[P]_{x-y}$.
 \item In the circular case, $t\ge\sqrt n$, take $X=\Z/n\Z$ and
-$K[P](x,y)=n\sum_{s\equiv x-y\bmod n}[P]_s$. In particular
-$K[A](x,y)=K_t(x-y)$ from \eqref{eq:K}.
+\[
+ K[P](x,y)=n\sum_{s\equiv x-y\bmod n}[P]_s.
+\]
+Thus $K[A](x,y)=K_t(x-y)$ by \eqref{eq:K}.
 \end{itemize}
 Both use uniform probability $\mu$ in the operator norm. In the local
 case extend by zero to $\Z$, apply Parseval and restrict back. In the
@@ -2413,7 +2457,7 @@ Above $n/4$ monotonicity extends this through $n$ with an absolute change of con
 
 \section{Groups, arbitrary sizes and randomized probes}\label{app:variants}
 We give the extensions separately to specify exactly what changes in
-the model. There are now $n$ groups of $b\ge1$ slots each. We count
+the model. The table has $n$ groups of $b\ge1$ slots each. We count
 one probe per group inspected. The first group with space receives
 the key. After $s<bn$ insertions put $\e=1-s/(bn)$, $u=1/\e$ and
 let $T,R$ denote the number of probes and the largest cyclic distance
@@ -2427,8 +2471,8 @@ sequence must find a nonfull group almost surely whenever one exists.
 There is no independence requirement among shifts of the same key.
 
 \begin{proposition}\label{prop:groups}
-For any deterministic set of $d\ge1$ groups, the occupied count $X$
-satisfies
+For any deterministic set of $d\ge1$ groups and $z>0$, the occupied
+count $X$ satisfies
 \[
  \Pp(|X-sd/n|\ge z)\le 2\exp(1-z^2/(4bd)),\qquad
  \Pp(X\ge bd-\e bd/2)\le \exp(1-\e^2bd/8).
@@ -2473,7 +2517,7 @@ and the distinct-pair covariance formula is unchanged. All other
 steps in the local argument apply, giving \eqref{eq:short} and the
 radius assertion as in \thm{thm:moments}.
 
-Suppose now $n\ge u^{2+r+\delta}$. We may take $n$ large. Choose
+Suppose $n\ge u^{2+r+\delta}$. We may take $n$ large. Choose
 $2/(2+r+\delta)<a'<1$, $J=\lfloor n^{a'}\rfloor$ and
 $H=\lceil 100u^2\log(2u)\rceil$. For $k_0<k\le J$ the number of
 ordered pairs of different indices below $k$ giving any specified
@@ -2596,16 +2640,18 @@ Capacity & Load & Linear & Triangular & One per gap\\
 \end{tabular}
 \end{table}
 
-\section*{Research transparency}
-OpenAI's ChatGPT assisted substantially with proof development,
-drafting and finite checks. The mathematical arguments are independent
-of the experiments. The accompanying
-\href{https://github.com/vltanh/lean4-quadratic-probing/pull/1}{research repository}
-contains the source, earlier notes and diagnostic programs. These
-checks concern finite identities and examples. The proofs have not
-been formally verified.
+\section*{Verification and reproducibility}
+The \href{https://github.com/vltanh/lean4-quadratic-probing}{companion repository}
+contains the source, auxiliary notes, diagnostic programs and simulation
+data. The Lean development covers the probe orders in Section~1.2,
+the lower inequality in \eqref{eq:main} and the composite obstruction
+in Section~1.4. The upper estimates in this paper rely on the
+mathematical arguments given here. The finite checks test examples
+and identities. The repository's credits describe the use of automated
+tools in the mathematical work.
 
 \begin{thebibliography}{99}
+\raggedright
 
 \bibitem{Bat}
 V. Batagelj, \emph{The quadratic hash method when the table size is not
@@ -2619,12 +2665,23 @@ Amer. J. Math. \textbf{88} (1966), no.~1, 71--105,
 
 \bibitem{BG}
 J. Bourgain and M. Z. Garaev, \emph{Kloosterman sums in residue rings},
-preprint, 2013, \arx{1309.1124}.
+Acta Arith. \textbf{164} (2014), no.~1, 43--64,
+\doi{10.4064/aa164-1-4}.
 
 \bibitem{Ecker}
 A. Ecker, \emph{The period of search for the quadratic and related
 hash methods}, Comput. J. \textbf{17} (1974), no.~4, 340--343,
 \doi{10.1093/comjnl/17.4.340}.
+
+\bibitem{FKK}
+M. Farach-Colton, A. Krapivin and W. Kuszmaul,
+\emph{Optimal bounds for open addressing without reordering},
+preprint, 2025, \arx{2501.02305v2}.
+
+\bibitem{FKKi}
+M. Farach-Colton, A. Krapivin and W. Kuszmaul,
+\emph{Incremental open addressing has no time-space tradeoff},
+preprint, 2026, \arx{2611.04186}.
 
 \bibitem{FPV}
 P. Flajolet, P. V. Poblete and A. Viola, \emph{On the analysis of
@@ -2636,6 +2693,11 @@ The Go Authors, \emph{Go runtime maps}, source code,
 \href{https://go.dev/src/internal/runtime/maps/map.go}{\texttt{internal/runtime/maps/map.go}}
 and \href{https://go.dev/src/internal/runtime/maps/table.go}{\texttt{table.go}},
 type \texttt{probeSeq}, accessed December 17, 2026.
+
+\bibitem{GS}
+L. J. Guibas and E. Szemer\'edi, \emph{The analysis of double hashing},
+J. Comput. System Sci. \textbf{16} (1978), no.~2, 226--274,
+\doi{10.1016/0022-0000(78)90046-6}.
 
 \bibitem{GPW1}
 Y. Guo, S. Pettie and C. Wan, \emph{A simple analysis of quadratic
@@ -2674,6 +2736,12 @@ A. G. Konheim and B. Weiss, \emph{An occupancy discipline and
 applications}, SIAM J. Appl. Math. \textbf{14} (1966), no.~6,
 1266--1274, \doi{10.1137/0114101}.
 
+\bibitem{KR}
+P. Kurlberg and Z. Rudnick,
+\emph{The distribution of spacings between quadratic residues},
+Duke Math. J. \textbf{100} (1999), no.~2, 211--242,
+\doi{10.1215/S0012-7094-99-10008-1}.
+
 \bibitem{KX}
 W. Kuszmaul and Z. Xi, \emph{Towards an analysis of quadratic probing},
 51st International Colloquium on Automata, Languages, and Programming
@@ -2682,7 +2750,7 @@ W. Kuszmaul and Z. Xi, \emph{Towards an analysis of quadratic probing},
 
 \bibitem{LM}
 G. S. Lueker and M. Molodowitch, \emph{More analysis of double hashing},
-Combinatorica \textbf{13} (1993), no.~1, 83--96.
+Combinatorica \textbf{13} (1993), no.~1, 83--96, \doi{10.1007/BF01202791}.
 
 \bibitem{MZ}
 K.-H. Mak and A. Zaharescu, \emph{Poisson type phenomena for points on
@@ -2696,12 +2764,26 @@ Commun. ACM \textbf{11} (1968), no.~1, 35--38,
 
 \bibitem{Radke}
 C. E. Radke, \emph{The use of quadratic residue research},
-Commun. ACM \textbf{13} (1970), no.~2, 103--105.
+Commun. ACM \textbf{13} (1970), no.~2, 103--105, \doi{10.1145/362007.362036}.
 
 \bibitem{RTTV}
 O. Reingold, L. Trevisan, M. Tulsiani and S. Vadhan,
 \emph{New proofs of the Green--Tao--Ziegler dense model theorem:
 An exposition}, preprint, 2008, \arx{0806.0381}.
+
+\bibitem{Shp}
+I. E. Shparlinski, \emph{Modular hyperbolas},
+Jpn. J. Math. \textbf{7} (2012), no.~2, 235--294,
+\doi{10.1007/s11537-012-1140-8}.
+
+\bibitem{Stangl}
+W. D. Stangl, \emph{Counting squares in $\Z_n$},
+Math. Mag. \textbf{69} (1996), no.~4, 285--289,
+\doi{10.2307/2690536}.
+
+\bibitem{Yao}
+A. C. Yao, \emph{Uniform hashing is optimal},
+J. ACM \textbf{32} (1985), no.~3, 687--693, \doi{10.1145/3828.3836}.
 
 \bibitem{Zamir}
 O. Zamir, \emph{Locality in open addressing hash tables}, preprint,

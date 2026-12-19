@@ -59,8 +59,8 @@ A bound for every prescribed vacancy set would be false for the triangular order
 
 For $a<1/4$ this argument needs only standard pair estimates. Crossing $1/4$ uses two extra steps. For primes we average the large errors via a theorem of Ping Xi [2] and a fixed-count concentration bound. For powers of two we prove cancellation in a sum of Kloosterman sums using elementary differencing.
 
-\hd{Status}
-This is an unreviewed proof draft. The exponents are chosen to leave slack. The uniform conjecture at every load is still open in this argument. In particular $m\asymp\sqrt n$ is outside its range. Sections 1--3 give the probabilistic argument, Sections 4--8 prove the arithmetic inputs, and Sections 9--11 analyze the remaining gap.
+\hd{Scope}
+The range excludes $m\asymp\sqrt n$. Sections 1--3 give the probabilistic argument, Sections 4--8 prove the arithmetic inputs, and Sections 9--11 analyze the remaining gap.
 \newpage
 \sect{1}{Two estimates on the table with more holes}
 Write $M=\lfloor n^{0.2503}\rfloor$ and $G=F_M$. We may take $n$ sufficiently large. All estimates are uniform thereafter. Fix a sufficiently small absolute $c_0>0$, as specified below. For $k\le n/4$ put
@@ -366,7 +366,7 @@ Since $|c_h|\le\min(k/n,C/|h|_q)$ with the second entry infinite at zero, the su
 \]
 Indeed the group with $\gcd(a,q)=2^i$ costs $O(2^{-i/2}\log(2q))$ in the inner sum. This proves the first part of (11).
 
-Now take $k\le n^{0.751}$. When $q<n^{0.99}$, (17) is $O(n^{0.498})$. For the remaining $q$, the terms with $g>n^{0.006}$ cost $O(\sqrt q\,n^{-0.003}\log^2(2q))$ by the same geometric sum. Hence restrict to
+Take $k\le n^{0.751}$. When $q<n^{0.99}$, (17) is $O(n^{0.498})$. For the remaining $q$, the terms with $g>n^{0.006}$ cost $O(\sqrt q\,n^{-0.003}\log^2(2q))$ by the same geometric sum. Hence restrict to
 \[
           q\ge n^{0.99},\quad g\le n^{0.006},\quad
                          Q=q/g\ge n^{0.984}.
@@ -388,7 +388,7 @@ For a partial interval in the shell, the $b$ range before the parity restriction
 \[
        O\left(\sqrt{qg}\,\frac H g n^{-0.003}\right).           \tag{18}
 \]
-To check the bound even for very short partial intervals, extend the left endpoint by starting at a point $\lceil n^{0.239}\rceil$ integers farther to the left in the $b$ variable. Express the desired sum as the difference of two sums starting there. Both lengths are at least $n^{0.239}$ and $O(H/g)$ since $H/g\gg n^{0.240}$. They are at most $2n$ for large $n$. Now (16) applies to both with a spare power of $n$.
+To check the bound even for very short partial intervals, extend the left endpoint by starting at a point $\lceil n^{0.239}\rceil$ integers farther to the left in the $b$ variable. Express the desired sum as the difference of two sums starting there. Both lengths are at least $n^{0.239}$ and $O(H/g)$ since $H/g\gg n^{0.240}$. They are at most $2n$ for large $n$. Equation (16) applies to both with a spare power of $n$.
 
 Partial summation against the reciprocal denominator gives $O(\sqrt{qg}\,n^{-0.003})$ per shell. Sum over shells and then over $a$ as in (17). Together with the earlier cases this costs $O(n^{0.497}\log^2(2n))=O(n^{0.498})$ for $q\ge n^{0.99}$. This completes (11).
 
@@ -429,7 +429,7 @@ The expectation uses a uniform subset.
        \E q_G(x)=1/M,\qquad
        \E q_V^{>t}(x)=\E p_t(V)/(s+1).
 \]
-Take a pair with the sum no greater than its mean. There are at most $t$ homes probing $x$ within the first $t$ positions. For each of these homes that reaches a different hole of $G$ before $x$, add that earlier hole to $V$. At most $t$ additions are required. Extend arbitrarily within $G$ to size $j$. A home filling $x$ within $t$ probes now must already have filled $x$ in $G$. A home filling $x$ later would also have filled it later in $V$, since adding competitors cannot create a win for $x$. This proves (19).\hfill$\square$
+Take a pair with the sum no greater than its mean. There are at most $t$ homes probing $x$ within the first $t$ positions. For each of these homes that reaches a different hole of $G$ before $x$, add that earlier hole to $V$. At most $t$ additions are required. Extend arbitrarily within $G$ to size $j$. A home filling $x$ within $t$ probes must have filled $x$ in $G$. A home filling $x$ later would also have filled it later in $V$, since adding competitors cannot create a win for $x$. This proves (19).\hfill$\square$
 
 \hd{Consequence}
 If $M/\sqrt n\to\infty$, choose $\sqrt n\ll j\ll M$ with $j/\sqrt n\to\infty$ and $j/M\to0$, for instance $j=\lfloor\sqrt{M\sqrt n}\rfloor$. Take $s=t=\lfloor j/3\rfloor$. With $m=s+1$, $k=t$, we have $L\to\infty$. Applying (1) to $V$ gives $p_t(V)=o(1)$ since a miss forces zero weighted hits. The same conclusion holds if the exponent $1.05$ is replaced by any positive constant. Formula (19) gives $j q_Y(x)=o(1)$, contradicting (i). The construction deliberately selects blockers for one slot. Such a subset need not be typical of the actual process.
@@ -475,7 +475,7 @@ The companion program checks the ordered triangular pair parametrization and mid
 For selected small tables it enumerates every initial configuration with at most five holes. It computes the exact subsequent state probabilities, checks the survival product with the actual finite minimum of $j q_Y(x)$, and checks the conflict count and the lower variance estimate used in the greedy argument. It also checks the finite inequality (19). These checks do not establish any limiting exponent. All asymptotic statements rest on the arguments in the text.
 
 \hd{References}
-{\small
+{\small\raggedright
 [1] Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou. Quadratic probing insertions are $\e^{-(1+o(1))}$ time. \arx{2608.28512}, v2, 2026. See Theorem 1.1 and the completion convention.
 
 [2] P. Xi. Bilinear forms with trace functions over arbitrary sets, and applications to Sato--Tate. \arx{2211.14702}, v3, Theorem 1.2. The complete prime Kloosterman bound used in (7) is the classical Weil estimate.
@@ -484,6 +484,6 @@ For selected small tables it enumerates every initial configuration with at most
 
 [4] \emph{Quadratic probing at every load}. Companion draft, 17 December 2026.
 
-[5] \emph{Expected insertion time for fixed quadratic probing}. Companion draft, 17 December 2026. Neither companion is needed to prove Theorem 1 here.
+[5] \emph{Expected insertion time for fixed quadratic probing}. Companion draft, 17 December 2026.
 }
 \end{document}

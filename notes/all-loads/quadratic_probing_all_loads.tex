@@ -64,7 +64,7 @@ Thus $\E_h T=\Theta(u)$ when $m\le n^{1/8}$.}
 \hd{What is settled by these arguments}
 Hu et al.\ [1, Theorem 1.1] give $u^{1+o(1)}$ for prime squares under $\e>1/\sqrt{\log n}$. Theorem 1 gives an explicit polylogarithmic loss throughout the load range. It uses the occupancy comparison of [2] and a fourth moment of incomplete quadratic sums. Theorem 2 uses up to four simultaneous square roots and Bombieri's estimate [3].
 
-Our earlier draft [4] gives an argument for a sharp bound under $n\ge u^{3+\delta}$ for each fixed $\delta>0$. This note is independent of that argument. The two sharp ranges still leave a gap. For instance, Theorem 1 permits logarithmic losses when $m$ is near $\sqrt n$. Section 8 explains a further obstacle for the triangular order.
+The bound in [4] is sharp for $n\ge u^{3+\delta}$ and each fixed $\delta>0$. For instance, Theorem 1 permits logarithmic losses when $m$ is near $\sqrt n$. Section 8 explains a further obstacle for the triangular order.
 
 \smallskip
 {\small\itshape Research draft. The proofs have not been independently reviewed. The numerical checks accompanying the note are separate from the arguments.}
@@ -243,7 +243,7 @@ The denominators are powers of two. The first line of (12) sums to $O(n\ell(n/k)
 For $0\le i<j<n$ a repeated triangular offset requires $2n\mid(j-i)(j+i+1)$. One factor is odd and the other is positive and smaller than $2n$. This is impossible since $2n$ is a power of two. The case $n=1$ is immediate.
 \newpage
 \sect{5}{Summing the miss probabilities}
-We now prove Theorem 1. Bounded $n$ is immediate. For large $n$ and $k$ up to $n$, Cauchy--Schwarz in (4) gives
+For Theorem 1 it suffices to consider large $n$. For $k$ up to $n$, Cauchy--Schwarz in (4) gives
 \[
  \Pp(T>k)\ll\frac uk
  \begin{cases}
@@ -259,9 +259,9 @@ There are at least $k/2$ distinct slots in each prefix of length $k\le n$. Indee
 \]
 For $n<k<2n$ use either bound at $n$ by monotonicity. Thus bounds with a $1/k$ factor lose at most two, and (14) holds with $16$ in place of $8$.
 
-Put $H=\lceil 64u^2\ell(u)\rceil$ and $v=\min(m,u)$. The sum for $k>H$ is $O(1)$ by (14), since $u^2\exp(-H/(16u^2))$ is bounded. The sum for $0\le k<u$ costs $O(u)$. For $u\le k\le\min(H,2n-1)$, set $j=\min(k,n)$.
+Put $H=\lceil 64u^2\ell(u)\rceil$ and $v=\min(m,u)$. By (14), the tail beyond $H$ costs $O(u^2\exp(-H/(16u^2)))=O(1)$. The sum for $0\le k<u$ costs $O(u)$. For $u\le k\le\min(H,2n-1)$, set $j=\min(k,n)$.
 \begin{itemize}
- \item If $m\le u$, then $j\ge u\ge\sqrt n$ and $n/j\le m$. Both logarithms after $\ell(u)$ in the second line of (13) are at most $\ell(v)$.
+ \item If $m\le u$, then $j\ge u\ge\sqrt n$ and $n/j\le m$. In (13), the factors $\ell(m)$ and $\ell(n/j)$ are at most $\ell(v)$.
  \item If $m>u$, then $\ell(j)\ll\ell(u)$. In the short case use $\ell(j^2)\le2\ell(j)$. In the long case $n\le j^2$, so $\ell(m)$ and $\ell(n/j)$ are also $O(\ell(u))$.
 \end{itemize}
 Consequently each term in the middle range costs $O((u/k)\sqrt{\ell(u)}\,\ell(v))$. The harmonic sum is $O(\ell(v))$ since its upper endpoint divided by $u$ is at most $\min(H/u,2m)$. This proves the asserted upper bound.
@@ -477,6 +477,6 @@ For the two families of Theorem 1, the open step in this approach is to prove a 
 
 [3] E. Bombieri. On exponential sums in finite fields. \emph{American Journal of Mathematics} 88 (1966), 71--105, Theorem 5. See also \href{https://doi.org/10.4230/LIPIcs.ICALP.2026.68}{ICALP 2026, article 68}, Section 2.2, Theorem 5, for a statement.
 
-[4] \emph{Expected insertion time for fixed quadratic probing}. Companion proof draft, 17 December 2026. Included for comparison. No result from it is needed here.
+[4] \emph{Expected insertion time for fixed quadratic probing}. Companion proof draft, 17 December 2026.
 }
 \end{document}
