@@ -1,0 +1,245 @@
+\section{Two continuations of one history}\label{app:overlap}
+We first prove the coupling and restriction estimates stated in
+\secref{sec:criteria}, then specialize them to the smaller starting
+count used in \thm{thm:overlap}.
+
+\subsection{Coupling to a product distribution}
+\begin{proof}[Proof of \thm{lem:couple}]
+Use the general $M,m,G$ of \thm{lem:couple}.
+List the distinct offsets $d_0,\ldots,d_{n-1}$ in order of first occurrence,
+using the scan if necessary. This preserves the winning slot.
+For a vector $v$ in the unit cube, zero outside $G$, let
+\[
+ r_x(v)=\frac1n\sum_{i=0}^{n-1}
+           \prod_{l<i}(1-v_{x-d_i+d_l}).
+\]
+This is independent of $v_x$. On a set $Y$ the rate
+$q_x(Y)=\one_Y(x)r_x(Y)$ is precisely the filling probability.
+Since the factors in each term use distinct coordinates, $r_x(v)$
+is the exact expectation of $r_x$ on a product set of means $v$.
+
+Condition on $G$ and put $s=M-m$. Solve
+\[
+    v'_x(t)=-v_x(t)r_x(v(t)),\qquad v_x(0)=\one_G(x),\quad 0\le t\le s.
+\]
+The polynomial field is locally Lipschitz and the exponential integral
+formula keeps the solution in the cube. The total rate
+$\sum v_x r_x(v)$ is the probability that the product set is nonempty.
+Thus $\sum v_x(t)\ge M-t\ge m$.
+
+Start $Y(0)=B_0(0)=G$ with independent rate-one clocks at the slots
+and independent uniform marks at the rings. At a ring of $x$ remove it
+if present in $Y$ when the mark is at most $r_x(Y)$, and if present in
+$B_0$ when the same mark is at most $r_x(v(t))$. Then $B_0(t)$ has
+independent indicators given $G$ with parameters $v_x(t)$. The true
+process $Y$ has total rate one until empty with the correct transition law.
+
+\paragraph{Contraction.}
+If each process used its own state-dependent rate, the drift of the
+symmetric difference at states $Y,B_0$ would be
+\[
+ \sum_{x\in Y\cap B_0}|r_x(Y)-r_x(B_0)|
+    -\sum_{x\in Y\setminus B_0} r_x(Y)
+    -\sum_{x\in B_0\setminus Y} r_x(B_0)\le0 .
+\]
+In fact for $J=Y\cap B_0$ the rates on $J$ are bounded above by
+$r_x(J)$ and $\sum_{x\in J}(r_x(J)-r_x(Y))\le\sum_{x\in Y\setminus J}
+r_x(Y)$ by the total rates. Use the analogous inequality for $B_0$.
+Changing the second rates increases the drift by at most their total
+absolute change on $B_0$. Since the presence of $x$ in $B_0(t)$ is
+independent of $r_x(B_0(t))$ given $G$,
+\begin{equation}\label{eq:drift}
+ \E[|Y(s)\triangle B_0(s)|\mid G]
+   \le\int_0^s\sum_x v_x(t)\E[|r_x(B_0(t))-r_x(v(t))|\mid G],dt.
+\end{equation}
+
+\paragraph{Fluctuations of the rates.}
+Let $K=\lfloor n^{0.67}\rfloor$. For fixed $t,G$ suppress time in
+$v,B_0$ and split the terms $1\le i<K$ into dyadic bands
+$k\le i<\min(2k,K)$. The term $i=0$ is constant. Denote the contribution
+of one band to $r_x(B_0)$ by $f_x$, set $b_x=\E(f_x\mid G)$ and let
+$P_k=\sum v_x b_x$ be the conditional probability of a winner in
+the band. Toggling another slot changes $f_x$ by at most
+\[
+                      D_k=n^{-1+o(1)}(1+k^2/n).
+\]
+Indeed $d_i=p_i$ here. An affected term needs
+$p_i-p_l=x-y\pmod n$ with $l<i$, giving $O(1+k^2/n)$ nonzero integer
+lifts and $n^{o(1)}$ representations per lift by factorization.
+
+Write $a_i=\prod_{l<i}(1-v_{x-d_i+d_l})$ and let $\partial_y$ denote the
+change from setting indicator $y$ to one instead of zero. By revealing
+the independent indicators and applying Jensen to the martingale
+increments, conditionally on $G$,
+\begin{align*}
+ \Var f_x&\le\sum_y v_y(1-v_y)\E(\partial_y f_x)^2\\
+ &\le \frac{D_k}{n}\sum_{i\text{ in band}}a_i
+               \sum_{l<i}v_{x-d_i+d_l}
+ \le D_k b_x\log(1/b_x).
+\end{align*}
+For the second line use $(\partial_y f_x)^2\le D_k|\partial_y f_x|$.
+Each affected product loses one factor, restored by $1-v_y$.
+The last inequality uses $z\le-\log(1-z)$ and concavity of
+$z\log(1/z)$ after padding to $n$ terms with zeros. Use the continuous
+value zero at zero. Splitting at $b_x=n^{-10}$ gives by Cauchy--Schwarz
+\[
+       \sum_x v_x\E|f_x-b_x|
+       \le \sqrt{M D_k(10\ell P_k+O(M n^{-9}))}.
+\]
+
+For $k\ge\sqrt n$, on the event of \eqref{eq:rows} for $G$,
+the chance of any winner of index at least $k$ is at most
+\[
+        O\left((M/\sqrt n+\ell)\sqrt\ell\,n/(km)\right)+e^{-m/8}
+                  \le n^{0.51+o(1)}/k .
+\]
+Indeed, $|B_0|\ge m/2$ except with conditional probability $e^{-m/8}$
+by Chernoff at this time. Every such subset satisfies the relative
+variance estimate, and a late winner requires a prefix miss.
+For $k<\sqrt n$ use $P_k\le1$. Integrating over time at most $M$,
+all short bands together cost at most $n^{0.265+o(1)}$. The longer
+bands cost at most
+\[
+  n^{o(1)} M\sqrt{M K\,n^{0.51}/n^2}\le n^{0.355+o(1)}.
+\]
+For $i\ge K$ bound the absolute difference by the sum of the two
+nonnegative terms. Their weighted expectations agree and each is
+the probability of a late winner, including any scan. This costs
+$O(M n^{0.51+o(1)}/K)\le n^{0.35+o(1)}$. On failure of \eqref{eq:rows}
+charge at most $M$ disagreements with probability $n^{-6}$.
+
+\paragraph{Returning to the fixed count and the exact marginals.}
+The embedded chain has independent exponential waiting times of mean
+one until empty, independent of the successive winning slots.
+Continue it past time $s$ if needed and append dummy transitions at rate
+one after capacity. Take $U$ at exactly $s$ removals. Then
+$\E|U\triangle Y(s)|\le\E|\Poi(s)-s|\le\sqrt M$, where the middle
+expression denotes the mean absolute deviation of a Poisson variable.
+Consequently $\E|U\triangle B_0(s)|\le n^{0.355+o(1)}$.
+Given $G$, adjust each indicator of $B_0(s)$ independently by a
+maximal Bernoulli coupling to parameter $p_x$. The resulting product
+set $B$ costs $\sum_x|p_x-v_x(s)|$ in conditional expected changes,
+at most $\E[|U\triangle B_0(s)|\mid G]$. Doubling the last error still
+gives the assertion since $m=n^{1/2+o(1)}$.
+\end{proof}
+
+\subsection{Restriction to the earlier set of holes}
+\begin{proof}[Proof of \lem{lem:compress}]
+For any deterministic frequency set $\Lambda$ of size $d\ge1$ let
+\[
+ Uz(x)=n^{-1/2}\sum_{\xi\in\Lambda}z_\xi e(\xi x/n),\qquad
+ a_0=\sqrt{d/n}.
+\]
+We claim with failure probability $n^{-B'}$ that
+\begin{equation}\label{eq:restnet}
+ \sup_{\|z\|_2\le1}\left|\sum_x (\one_G(x)-M/n)|Uz(x)|^2\right|
+          \ll_{B'} a_0\ell^2.
+\end{equation}
+Use the metric $\rho(z,z')=\|U(z-z')\|_\infty$ on the complex Euclidean unit ball. For $0<r\le a_0$, there is an $r$-net within the ball with
+\[
+                          \log |\mathcal N_r|\ll a_0^2\ell/r^2 .
+\]
+To see this, view the space as real of dimension $2d$ and let $Z$ be standard Gaussian there. Each real or imaginary part of $UZ(x)$ has standard deviation at most $a_0$. A union bound gives $\Pp(\rho(Z,0)\le L)\ge1/2$ for $L=C a_0\sqrt\ell$. Take a maximal $r$-separated set and multiply its points by $3L/r$. The translates of the radius-$L$ metric ball about these points are disjoint. For a centrally symmetric set $A$ the Gaussian measure of $A+y$ is at least $e^{-\|y\|_2^2/2}$ times that of $A$, by averaging the two opposite shifts in the density. Summing the translated masses gives the claimed bound.
+
+Set $r_i=a_0 2^{-i}$, using the singleton zero at $i=0$ and the nets above through $I=\lceil 3\log_2(2n)\rceil$. Approximate each $z$ by a net point at each level. Consecutive choices $z_i,z_{i-1}$ satisfy
+\[
+ \big\||Uz_i|^2-|Uz_{i-1}|^2\big\|_2
+ \le \rho(z_i,z_{i-1})(\|Uz_i\|_2+\|Uz_{i-1}\|_2)\le 6 r_i .
+\]
+For every such pair apply \eqref{eq:weighted} with $h=C_{B'} 4^i\ell$. The log of the number of pairs is $O(4^i\ell)$, so a union bound over pairs and levels costs at most $n^{-B'}$ for suitable $C_{B'}$. Each increment costs $O_{B'}(a_0\ell)$, and the final error is $O(\sqrt n r_I)$ by Cauchy--Schwarz. Summing proves \eqref{eq:restnet}.
+The centered convolution operator
+$\sum_{t\in\mathcal T}t(R_t-1/n)$ has eigenvalues
+$w_0=0$ and $w_\xi=\sum_{t\in\mathcal T}t|\widehat A_t(\xi)|^2$ for
+$\xi\ne0$. By \prop{prop:fourier} and nonnegativity,
+\[
+       \max w_\xi\ll n/T,\qquad
+       \sum w_\xi^2\ll n\ell^2 .
+\]
+For each nonempty band $2^i\le w_\xi<2^{i+1}$ with $i\ge0$, let $d_i$
+be its size. Apply \eqref{eq:restnet} to these deterministic bands with
+$B'=B+4$. The norm of the projection onto the band compressed to $G$
+is the squared norm of the synthesis map restricted to rows in $G$,
+hence at most $M/n+O(\ell^2\sqrt{d_i/n})$.
+The part with $w_\xi<1$ has norm at most one. Thus the compressed
+convolution operator has norm at most
+\[
+ 1+O\left(\frac M{T}
+         +\frac{\ell^2}{\sqrt n}\sum_i2^i\sqrt{d_i}\right)
+             \ll_B M/T+\ell^{7/2}
+\]
+by Cauchy--Schwarz on $O(\ell)$ bands and
+$\sum_i4^i d_i\le\sum w_\xi^2$. Equation~\eqref{eq:joint} restricted
+to $\mathcal T$ gives \eqref{eq:compress}.
+
+For a single length the eigenvalues are $t|\widehat A_t(\xi)|^2$
+at nonzero frequencies, bounded by $O(n/t)$. The sum of their
+squares is $O(n\ell)$ by \eqref{eq:single}. The same band argument
+therefore gives the error $\ell^2\sqrt{\ell\cdot\ell}=\ell^3$ and
+the mean term $O(M/t)$. A union bound over the lengths is covered
+by the chosen $B'$.
+\end{proof}
+
+\subsection{Proof of the overlap criterion}
+\begin{proof}[Proof of \thm{thm:overlap}]
+Now set $M=\lceil\sqrt n\,\ell^6\rceil$ and
+$\sqrt n/\ell^A\le m\le C\sqrt n$. Write $\mathcal T$ for the dyadic
+lengths $u\ell^{10}\le t\le n/4$. By \lem{lem:compress}, except with
+probability $n^{-6}$, simultaneously for all $b$ supported on $G$,
+\begin{equation}\label{eq:restricted}
+   \sum_{t\in\mathcal T}\frac{t}{u}\,
+       \frac{\Var_h Z_t(b,h)}{(m/n)^2}
+              \ll_C \ell^{7/2}\frac{\sum_x b_x^2}m ,
+\end{equation}
+since $M/(u\ell^{10})=O_C(1)$.
+Use the coupling of \thm{lem:couple} and a fresh independent uniform
+home. We sum dyadic costs with weights $L=t/u$ for $t\ge u$ up to $n/4$,
+as in Corollary~\ref{cor:layout}. Write $\Delta=|U\triangle B|$.
+Below $u\ell^{10}$ the difference of miss probabilities is at most
+$t\E\Delta/n$, by a union bound over probed slots. The normalized sum of
+errors is $O(\ell^{20}n^{-0.14})=o(1)$.
+
+\paragraph{Shorter lengths.}
+Let $V$ be an independent continuation given $G$, with the same
+conditional distribution as $U$. Then
+\[
+ \frac{\E_{G,h}(Z_t(p,h)-m/n)^2}{(m/n)^2}
+         =\frac1{m^2}\E\sum_{x\in U,y\in V} K_t(x-y)-1
+\]
+with both weights $w$ in \eqref{eq:K}. Set $Y=t/\sqrt n$.
+Lengths with $Y<2$ cost $O_C(1)$ in normalized units. Otherwise
+$Y\le\ell^{10+A}$, $m\ge\sqrt n/Y$ and $H=Y^2$.
+Use the expectation in \prop{prop:incidence} with $\varepsilon=1/2$
+and failure exponent two. The off-diagonal error is $O_C(Y^{-3/2})$ and the diagonal
+costs $O(\eta/L)$ since $K_t(0)\ll n/t$.
+Conditional on $G,h$, the independent set $B$ misses with probability
+at most $\exp(-W_t Z_t(p,h))$. Split at $Z_t(p,h)=m/(2n)$ and apply
+Chebyshev. The total normalized contribution is
+\[
+      \ll_C 1+\sum_{Y\ge2,\ L<\ell^{10}}
+           L(e^{-cL}+Y^{-3/2}+\eta/L)
+            \ll_C 1+\eta\log\ell ,
+\]
+since $L\le CY$.
+
+\paragraph{Longer lengths.}
+On $\mathcal T$, discard $\Delta>m/8$ and failure of
+\eqref{eq:restricted}. These events are independent of the fresh home.
+Their contribution to the true cost is $o(u)$ by Markov,
+\thm{lem:couple} and Corollary~\ref{cor:layout}, using the $2n$ cap on
+failure of the latter. For a remaining miss, at least one of the following
+must hold, with $D'=B\setminus U$.
+\begin{enumerate}[label=(\roman*)]
+\item $Z_t(p,h)<m/(2n)$.
+\item $Z_t(p,h)\ge m/(2n)$ but $Z_t(B,h)<m/(4n)$.
+\item $Z_t(D',h)\ge m/(4n)$ and $|D'|\le m/8$.
+\end{enumerate}
+For (i) use Chebyshev and \eqref{eq:restricted} with $b=p$, giving
+$O_C(\ell^{7/2}\eta)$ in normalized units. In (ii) drop all restrictions
+involving the coupling before conditioning on $G,h$. Apply the
+multiplicative Chernoff bound to the independent summands weighted by
+$g_t\le1$. The cost is at most $\sum L e^{-cL}=O(1)$.
+For (iii) fix the two layouts. The home average of $Z_t(D',h)$ is at
+most $m/(8n)$, and $D'\subseteq G$. Apply Chebyshev and
+\eqref{eq:restricted} with $b=\one_{D'}$ to get normalized cost
+$O_C(\ell^{7/2}\E\Delta/m)=o(1)$. This proves the theorem.
+\end{proof}

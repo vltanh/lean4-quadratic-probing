@@ -1,0 +1,354 @@
+\section{Quadratic correlations at two scales}\label{app:arcs}
+We prove \prop{prop:short} and \prop{prop:incidence} with the same
+decomposition. The short-prefix argument uses integer differences in
+a block of size $2t^2$. At longer lengths we periodize the differences
+and use a moment estimate on the remaining low denominators.
+
+\subsection{Smooth quadratic sums}
+Fix the two weights of \eqref{eq:K}, write $W_i=W_{i,t}$, and put
+\[
+ S_i(\theta)=\frac1{W_i}\sum_{l\in\Z} w_i(l/t)e(\theta p_l),\qquad
+ I_i(v)=\frac t{W_i}\int_{\R} w_i(x)e(vp_{tx}/t^2)\,dx .
+\]
+Here $p_{tx}$ denotes the polynomial evaluated at a real argument.
+Set $A=S_1\overline{S_2}$ and $\Phi=I_1\overline{I_2}$.
+
+\begin{lemma}[Rational approximation]\label{lem:gauss}
+If $\theta=b/q+\alpha$, $(b,q)=1$, $1\le q\le t$,
+$|\alpha|\le1/(qt)$, then \eqref{eq:dir} holds for each $S_i$ at
+$\theta$, and
+\begin{equation}\label{eq:approx}
+          A(\theta)=\frac{c(q)}q\Phi(t^2\alpha)+O(t^{-1/2}) .
+\end{equation}
+For squares, $c(q)$ is $1,0,2$ respectively for odd $q$,
+$q\equiv2\pmod4$, and $4\mid q$. For triangles it is one for odd $q$
+and zero otherwise. For every fixed $l\ge0$,
+$|\Phi^{(l)}(v)|\ll_l(1+|v|)^{-1}$.
+\end{lemma}
+\begin{proof}
+Take $Q'=q$ for squares and $Q'=2q$ for triangles. Poisson summation
+in the residue classes gives
+\[
+ S_i(\theta)=\frac t{W_i}\sum_{h\in\Z}
+ \left(\frac1{Q'}\sum_{r\bmod Q'}e(bp_r/q+hr/Q')\right)
+ \int w_i(x)e(\alpha p_{tx}-htx/Q')\,dx .
+\]
+The complete averages are $O(q^{-1/2})$ by squaring and grouping by
+differences. For squares only shifts $s$ with $q\mid2s$ survive and at
+$h=0$ their phases are $e(bs^2/q)$, giving the stated $c(q)/q$ for the
+squared magnitude. For triangles the difference is $sr+p_s$ and only
+$q\mid s$ survives. At $h=0$ the two shifts cancel for even $q$ and add
+for odd $q$.
+
+All integrals are $O((1+t^2|\alpha|)^{-1/2})$ by the quadratic second
+derivative estimate, obtained by removing a neighborhood of the stationary
+point of radius $(t^2|\alpha|)^{-1/2}$ and integrating by parts outside.
+For $|h|\ge40$ the first derivative has magnitude $\gg |h|t/q$, so
+two integrations by parts give $O((q/(|h|t))^2)$. For the other nonzero
+$h$, either $t^2|\alpha|\ge t/(40q)$ and the second derivative estimate
+suffices, or the first derivative bound still holds. Thus all nonzero
+modes together cost $O(t^{-1/2})$ per sum. Keeping the zero modes proves
+both estimates. Differentiating the $I_i$ inserts fixed powers of
+$p_{tx}/t^2$ into the amplitudes, with uniformly bounded derivatives
+on their supports, proving the last assertion.
+\end{proof}
+
+\subsection{Removing the high denominators}
+Let $\psi$ be even, real, smooth, equal to one on $[-1,1]$ and zero
+off $[-2,2]$, with values in $[0,1]$. For $2\le D\le t^{1/10}$ use
+the periodic function
+\[
+ A^{[D]}(\theta)=\sum_{q\le D}\frac{c(q)}q
+   \sum_{b\in\Z:(b,q)=1}
+   (\Phi\psi_D)(t^2(\theta-b/q)),\qquad \psi_D(v)=\psi(v/D).
+\]
+For sufficiently large $t$, the supports at distinct reduced centers are disjoint since $4D^3<t^2$.
+If a summand is nonzero its center must be the Dirichlet approximant in
+\lem{lem:gauss}. Otherwise, writing $q'$ for the latter denominator gives
+$1\le 2Dqq'/t^2+q/t=o(1)$. If the approximant has $q>D$ or the
+scaled argument has magnitude above $D$, its contribution is $O(1/D)$.
+Consequently
+\begin{equation}\label{eq:approx2}
+                    \|A-A^{[D]}\|_\infty\ll D^{-1}.
+\end{equation}
+
+For a periodic function $P$, denote its coefficient of $e(s\theta)$ by
+$[P]_s$. We use either of two kernels built from these coefficients.
+\begin{itemize}
+\item In the local case, take $X=\{0,\ldots,2t^2-1\}$, with $t$ an
+integer. Use $K[P](x,y)=t^2[P]_{x-y}$.
+\item In the circular case, $t\ge\sqrt n$, take $X=\Z/n\Z$ and
+\[
+ K[P](x,y)=n\sum_{s\equiv x-y\bmod n}[P]_s.
+\]
+Thus $K[A](x,y)=K_t(x-y)$ by \eqref{eq:K}.
+\end{itemize}
+Both use uniform probability $\mu$ in the operator norm. In the local
+case extend by zero to $\Z$, apply Parseval and restrict back. In the
+circular case use the Fourier grid. Thus the norm of $K[P]$ is at most
+$\|P\|_\infty$ in either case. Our kernels are real by
+$P(-\theta)=\overline{P(\theta)}$.
+
+\begin{lemma}[Decomposition away from the diagonal]\label{lem:bands}
+Start with an integer $2\le Q\le t^{1/10}$ and double $D$ from $Q$ up
+to the last value $D_*\le t^{1/10}$. Off the diagonal one has
+\[
+ K[A]=K[A^{[Q]}]+\sum_{D}J_D ,
+\]
+where $J_D$ is the difference $K[A^{[2D]}]-K[A^{[D]}]$ for $D<D_*$
+and $J_{D_*}=K[A]-K[A^{[D_*]}]$, each set to zero on the diagonal.
+Every $J_D$ satisfies the hypotheses of \lem{lem:truncate}, uniformly in
+the parameters. The base kernel with $Q=2$ is bounded off the diagonal.
+\end{lemma}
+\begin{proof}
+For $s\ne0$ the coefficient $[A^{[D]}]_s$ is
+\[
+ \frac1{t^2}\int_{\R}\Phi(v)\psi_D(v)e(-sv/t^2)\,dv
+        \sum_{q\le D}\frac{c(q)}q\sum_{b\bmod q}^{*} e(-sb/q).
+\]
+Write $\tau_D(k)$ for the number of positive divisors of $k$ at most $D$.
+By inclusion-exclusion the absolute Ramanujan sum is at most
+$\sum_{l\mid(q,s)} l$. Summation over denominators and integration by
+parts, using \lem{lem:gauss}, give for each fixed $N$
+\begin{equation}\label{eq:tau}
+ |[A^{[D]}]_s|\ll_N
+      t^{-2}\log^2(2D)\,\tau_D(|s|)(1+|s|/t^2)^{-N}.
+\end{equation}
+Indeed the integrals of the absolute derivatives of $\Phi\psi_D$ through
+order $N$ are $O_N(\log(2D))$. At $s=0$ the bound is
+$O(D\log(2D)/t^2)$. Also $[A]_0=O(1/t)$ by the bounded multiplicity
+of the two integer polynomials on each level.
+
+In the circular case $K[A](x,x)=O(n/t)$ since there are boundedly many
+roots in the support for each residue. For $K[A^{[D]}]$ there are
+$O(D^2)$ grid points in the supports, counting the origin. In fact
+$v=q\xi-bn$ satisfies $|v|\le2qD/H$, $H=t^2/n$. Outside the origin
+a contributing $v$ is nonzero by the observation after \eqref{eq:dir}.
+There are $O(D)$ choices including lifts per $q$. Hence the latter
+diagonal costs $O(D^2/n)$ in operator norm. In the circular case we
+use $t\le n/4$, so this is $O(1/D)$. Together with the local estimates
+and \eqref{eq:approx2} this proves the required norm bound.
+
+For $Y\ge1$ and fixed integer $p\ge2$, expansion by divisors gives
+\begin{align*}
+ \frac1Y\sum_{1\le s\le Y}\tau_D(s)^p
+ &\le\sum_{l_1,\ldots,l_p\le D}
+          \frac1{\operatorname{lcm}(l_1,\ldots,l_p)}\\
+ &\le\prod_{p'\le D\ \mathrm{prime}}
+      \left(1+\sum_{v\ge1}\frac{(v+1)^p}{(p')^v}\right)
+      \ll_p (\log(2D))^{C_p}.
+\end{align*}
+The last step uses the prime harmonic bound. In the local case use
+\eqref{eq:tau} directly, noting that any one difference occurs at most
+$|X|$ times. In the circular case the weights
+$(1+|s|/t^2)^{-2}$ over a residue class sum to $O(H)$. Jensen and
+summation over $d\ne0$ therefore bound the moment of the smooth part by
+\[
+   O_p\left(\frac{\log^{2p}(2D)}{nH}
+         \sum_{s\ne0}\tau_D(|s|)^p(1+|s|/t^2)^{-2}\right).
+\]
+Use the divisor estimate on dyadic intervals and $nH=t^2$. At $Q=2$
+the same estimates give the asserted pointwise bound.
+For the exact kernel, factor $p_i-p_j=s\ne0$ as
+$(i-j)(i+j)=s$ or $(i-j)(i+j+1)=2s$. There are
+$O(\tau(2|s|))$ representations, zero outside $|s|\ll t^2$.
+Thus the same moment argument works with divisor cutoff $O(t^2)$,
+whose logarithm is $O(\log(2D_*))$. This proves the lemma.
+\end{proof}
+
+\subsection{Short prefixes and the covariance budget}
+\begin{proof}[Proof of \prop{prop:short}]
+Put $\e=m/n$, $s=n-m$. Poissonize the number of inserted keys with mean
+$s$, stopping at capacity. Call the hole indicators $F_x$ and write
+$f=\E F_x$, $C(d)=\Cov(F_0,F_d)$. Then
+\begin{equation}\label{eq:assoc}
+  \e\le f\le\e+n^{-1/2},\qquad C(d)\ge0,\qquad \sum_d C(d)\le1.
+\end{equation}
+Indeed the indicators are positively associated as in~\cite{Hu}.
+Divide time into $b$ layers with independent Poisson counts of mean
+$s/(bn)$ per home and layer. Insert by layer and break ties by home.
+The skipped-input coupling makes each hole indicator decreasing in
+every count. Harris's inequality gives association. The expected number
+of same-layer pairs is $s^2/(2b)$, so taking $b\to\infty$ gives the
+claim. The number of holes is $(n-N)_+$ for $N\sim\Poi(s)$.
+Its variance is at most $s$ by the independent-copy formula for variance.
+This proves the covariance sum and the mean bounds follow from
+$\E|N-s|\le\sqrt n$.
+
+For any fixed nonempty $S$, also
+\begin{equation}\label{eq:poidisc}
+   \Pp\left(\sum_{x\in S} F_x>\e |S|+z\right)
+              \le C_1\exp(-c z^2/|S|).
+\end{equation}
+Either $N<s-zn/(2|S|)$, covered by the Poisson lower tail, or the
+conditional mean is at most $\e|S|+z/2$ and \eqref{eq:disc} applies.
+
+For deterministic $0\le b_x\le1$, $W=\sum b_x>0$, independent thinning
+with retention probabilities $b_x$ gives associated indicators $Y_x$
+with sum $Z$. We claim that in the original fixed-count table
+\begin{equation}\label{eq:thin}
+ \Pp(\text{all slots with } b_x>0\text{ occupied})
+ \le 2e^{-\e W/8}+\frac8{\e^2 W^2}\sum_{x\ne y}b_xb_y C(y-x).
+\end{equation}
+Take $a_0=\E Z/2\ge\e W/2$ and $g(z)=(1-z/a_0)_+^2$.
+Replace the variables one at a time by independent copies.
+With $V$ the sum of the others, the drop in $\E g$ at a replacement
+is $\Cov(Y_x,g(V+1)-g(V))$. The difference function is increasing
+and $2/a_0^2$-Lipschitz. Subtract it from $2V/a_0^2$ and apply
+association to bound the drop by $2\Cov(Y_x,V)/a_0^2$. Each original
+unordered pair contributes once. For the independent sum use Chernoff
+below half its mean. The all-occupied event forces $Z=0$.
+Finally $\Pp(N\ge s)\ge1/2$ for integer $s$ by pairing the Poisson
+masses at $s+j$ and $s-1-j$ for $0\le j<s$ (the former is larger
+or equal since $\prod_{l=-j}^j(s+l)\le s^{2j+1}$). Monotonicity gives
+the factor two in \eqref{eq:thin}.
+
+Take $t=k$, $L=\e t\ge1$ and $2t^2\le n$. We can assume $t$ large.
+By translation invariance fix the new home at zero. Take $b_{p_i}=w(i/t)$
+in the prefix and zero elsewhere. Their sum is $W\asymp t$. Use the
+local case of \lem{lem:bands} with both weights $w$ and $Q=2$ on
+$X=\{0,\ldots,B-1\}$, $B=2t^2$. Every integer difference of two
+weighted offsets has absolute value below $t^2$ and occurs at least
+$B/2$ times among the pairs in $X^2$. Since $C$ is nonnegative,
+the off-diagonal sum in \eqref{eq:thin} is bounded by a constant times
+\[
+              B^{-1}\sum_{x\ne y\in X} C(x-y) K[A](x,y).
+\]
+Here $W^2/t^2\asymp1$ and $C$ is read modulo $n$. The bounded base
+kernel costs $O(1)$ by \eqref{eq:assoc}, since $B\le n$.
+
+Let $\mu$ be uniform on $X$ and put $\nu(\{x\})=F_x/(\e B)$.
+By \eqref{eq:poidisc} and $\e^2B\ge1$ this satisfies \eqref{eq:con}.
+Its mean $\bar\nu$ has density $f/\e\le2$ relative to $\mu$.
+For any band $J_D$ its contribution is exactly
+\[
+ \e^2 B\left(\E B_{J_D}(\nu,\nu)-B_{J_D}(\bar\nu,\bar\nu)\right).
+\]
+By \eqref{eq:truncate} applied to $\nu$ and $\bar\nu/2$, bands
+$D>L^{2000}$ together cost $O(L^{-2})$. For each remaining band retain
+only entries of magnitude at most $L^{\rho/2}$. They cost at most
+$L^{\rho/2}$ by \eqref{eq:assoc}. By \eqref{eq:cut} the removed part
+costs $O_p(L^2(\log(2D))^{C_p/80} L^{(1-p/80)\rho/2})$, bounded
+uniformly by choosing $(p/80-1)\rho/2>4$. There are $O(\log(2L))$
+such bands. Thus the total covariance contribution before division
+by $\e^2 W^2$ is $O_\rho(L^\rho)$. Substitution in \eqref{eq:thin}
+proves \eqref{eq:short}.
+\end{proof}
+
+\subsection{An estimate for sparse sets of rational frequencies}
+We next prove \prop{prop:incidence}. In what follows $Y$ is its parameter.
+A factor $Y^{o(1)}$ is $O_\sigma(Y^\sigma)$ for every fixed $\sigma>0$.
+All exponents bounding the sizes of frequency sets are fixed before the
+moment order is chosen.
+
+\begin{lemma}\label{lem:labels}
+Suppose $\Lambda$ consists of frequencies $\xi\bmod n$ labelled
+injectively by reduced fractions $b/q$ modulo one with $q\le Q$ and
+$\|\xi/n-b/q\|_{\R/\Z}\le P/n$, where $P,Q$ are bounded by fixed powers
+of $Y$. Assume at most $C_1 z$ labels per denominator, $z\ge1$.
+For every fixed integer $h\ge2$ and $\sum |c_\xi|^2=1$,
+\begin{equation}\label{eq:mom}
+   \E_{x\bmod n}\left|\sum_{\xi\in\Lambda}c_\xi e(\xi x/n)\right|^{2h}
+                 \le Y^{o(1)}(C_1 z)^{h-1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+A coincidence of two $h$-fold sums of frequencies implies a coincidence of their rational sums modulo one, since $2hP/n<Q^{-2h}$ for large $n$. By expansion and absolute values it suffices to count the latter with weights $|c_\xi|$.
+
+For each denominator $q$ let $b_q$ be the counting $\ell^2$ norm of the coefficients with that denominator. At any fixed tuple of $2h$ denominators, the weighted count is at most
+\[
+                   (C_1 z)^{h-1}\prod_{i=1}^{2h} b_{q_i}.
+\]
+Indeed, on $\mathbb Q/\mathbb Z$ the counting $\ell^2$ norm of the convolution for either half is bounded by the first factor's $\ell^2$ norm times the other $h-1$ factors' $\ell^1$ norms. Use Cauchy--Schwarz for the two halves and the cardinality per denominator.
+
+\paragraph{Divisibility constraint.}
+For every prime $p$ dividing the common denominator, the maximum exponent of $p$ among the $q_i$ must be attained at least twice. Otherwise, clear denominators using their least common multiple and reduce modulo $p$. Precisely one summand would be nonzero, since each input fraction is reduced. This necessary condition gives a bound independent of the number of labels up to a divisor factor.
+
+For each prime $p$ and level $l$ up to the maximum exponent just considered, record $S=\{i:p^l\mid q_i\}$. Every such $S$ has size at least two. Multiplying one copy of $p$ into $d_S$ for each recorded pair $(p,l)$, starting from ones, gives
+\[
+                          q_i=\prod_{S\ni i}d_S .
+\]
+The indices $S$ range over all subsets of $\{1,\ldots,2h\}$ of size at least two. Thus we can upper bound the sum of $\prod_i b_{q_i}$ by summing independently over all $1\le d_S\le Q$, taking $b_q=0$ for $q>Q$.
+
+Whenever nonnegative functions $f_i$ depend on variables $d_S$ with $i\in S$, we have
+\[
+    \sum_{(d_S)}\prod_i f_i((d_S)_{S\ni i})
+      \le\prod_i\left(\sum_{(d_S)_{S\ni i}} f_i^2\right)^{1/2}.
+\]
+To see this, eliminate one variable at a time. For $d_S$ apply H\"older with all exponents $|S|$ to the factors indexed by $S$. Bound each counting norm of order $|S|$ by its counting norm of order two, using $|S|\ge2$. Continue with the resulting functions on the remaining variables. This proves the displayed inequality by induction.
+
+Apply this to $f_i=b_{\prod_{S\ni i}d_S}$. For any $q\le Q$, there are at most $\tau(q)^{2^{2h}}$ ways to choose the factors in its product, where $\tau$ counts positive divisors. Hence each squared norm on the right is bounded by
+\[
+       \max_{q\le Q}\tau(q)^{2^{2h}}\sum_q b_q^2\le Y^{o(1)}
+\]
+by the divisor bound, since $h$ is fixed and $Q$ is at most a fixed power of $Y$. This proves the moment estimate.
+\end{proof}
+
+\begin{proof}[Proof of \prop{prop:incidence}]
+First, on such a set of frequencies, with failure probability $O(Y^{-B'})$
+for any fixed $B'$, every $U\subseteq B_1$ with $f=|U|/\sqrt n\ge 1/Y$
+satisfies
+\begin{equation}\label{eq:net}
+   \left(\sum_{\xi\in\Lambda}\left|\sum_{x\in U}e(\xi x/n)\right|^2\right)^{1/2}
+           \ll_\sigma |U|Y^\sigma\sqrt z
+\end{equation}
+for any fixed $\sigma>0$. Indeed let $d=|\Lambda|\le Y^{D_0}$, omitting
+the empty case. Take a $1/2$-net of the complex unit sphere of cardinality
+at most $5^{2d}$ by packing balls of radius $1/4$. For each net polynomial
+$\phi(x)=\sum c_\xi e(\xi x/n)$, the set $S=\{|\phi|>Y^\sigma\sqrt z\}$
+has uniform mass $p\le Y^{-2h\sigma+o(1)}$ by \eqref{eq:mom}.
+Choose $2h\sigma>10(D_0+B'+2)$. By \eqref{eq:disc} and a union bound,
+simultaneously on this net,
+\[
+          |B_1\cap S|/\sqrt n\le Cp+C_{B'}\sqrt{p(d+\log Y)}
+\]
+except with probability $O(Y^{-B'})$. Since $|\phi|\le\sqrt d$, the
+contribution on $S$ to $\sum_{x\in U}|\phi(x)|$ is $O(|U|)$.
+Off $S$ use the defining threshold. The norm of a linear functional
+is at most twice its largest absolute value on the net, proving
+\eqref{eq:net}. The argument applies to the second marginal as well.
+
+\paragraph{Low denominators.}
+Let $Q=\lceil Y^E\rceil$ with $E$ sufficiently large. At any nonzero
+frequency in the support of $A^{[Q]}(\xi/n)$, the unique reduced center
+has $v=q\xi-bn\ne0$, $|v|\le 2qQ/H$ and
+\[
+           |A^{[Q]}(\xi/n)|\ll(q+H|v|)^{-1}.
+\]
+Partition by dyadic $z\ge1$ with $Hz\le q+H|v|<2Hz$.
+There are $O(z)$ frequencies per denominator, as in \eqref{eq:count}.
+A center may recur. For $D\le q<2D$, its multiplicity is $O(1+z/D)$
+since $|v|<2z$. Split this part into that many classes with distinct labels.
+Each class uses $O(\min(z,D))$ labels per denominator. Apply
+\eqref{eq:net} to each class using this smaller parameter. The classes
+are disjoint, and $(1+z/D)\min(z,D)\ll z$. Thus on the whole band
+\[
+       \sum_{\xi}\left|\sum_{x\in U} e(\xi x/n)\right|^2
+                     \ll |U|^2Y^{2\sigma}z\log(2Y).
+\]
+All classes are deterministic and their number is bounded by a fixed
+power of $Y$. The label approximation uses $P=2Q$ since $H\ge1$.
+Take $B'$ large enough for both marginals and all classes together.
+
+By Cauchy--Schwarz on each band and $A^{[Q]}(0)=1+O(1/Q)$, the relative
+error in \eqref{eq:mix} for $K[A^{[Q]}]$ is
+\[
+       O\left(Q^{-1}+Y^{2\sigma}\log^2(2Y)/H+Q^2Y/\sqrt n\right).
+\]
+The last term removes the diagonal, by the grid count in
+\lem{lem:bands}. It is $O(Y^{-B})$ since $Y\le\ell^{C_*}$.
+Choose $2\sigma<\varepsilon$. Even on failure the relative error is
+$O(Q^2)$, so by taking $B'$ still larger the same estimate with
+$O(Y^{-B})$ added holds in expectation for the supremum.
+
+\paragraph{High denominators.}
+Use $\nu=(\one_{B_1}+\one_{B_2})/(2C\sqrt n)$ in counting notation,
+increasing $C$ to at least one. Inequality~\eqref{eq:con} follows from
+\eqref{eq:disc} by a union bound on the two marginals. Apply
+\eqref{eq:truncate} to the two scaled submeasures given by $U,V$ and
+sum the doubling sequence of \lem{lem:bands}. The expected supremum of
+the relative contribution is at most
+$O_C(Y^2 Q^{-1/500})$, since $|U||V|\ge n/Y^2$. Take
+$E>500(2B+4)$ before fixing $B'$ and $h$. Markov's inequality at
+$Y^{-B}$ gives the asserted probability bound too.
+\end{proof}

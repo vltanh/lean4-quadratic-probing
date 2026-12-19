@@ -1,0 +1,109 @@
+\section{Moments and a single insertion history}\label{sec:consequences}
+
+A fresh unsuccessful search in a nonfull table has the distribution of
+the next insertion cost. A uniformly chosen stored key after $s=n-m>0$
+insertions has expected search cost
+\[
+                       \frac1s\sum_{j=m+1}^n\E T_j .
+\]
+In the upper range of \eqref{eq:sharp}, this is
+$\Theta_\delta(1+\log u)$ by harmonic summation. The argument needs the
+bound at \emph{all} preceding stages, so the analogous conclusion does
+not follow just by taking $m$ below the window.
+
+\begin{theorem}[Higher moments]\label{thm:moments}
+For $0<\delta<1/2$ there exists $\sigma>0$ such that
+$\E T_m^{1+\sigma}\ll_\delta u^{1+\sigma}$ whenever
+$m\le n^{1/2-\delta}$ or $m\ge n^{1/2+\delta}$.
+On the latter side every $0<\sigma<4\delta/(1+2\delta)$ works,
+with a constant also depending on $\sigma$.
+At every load the maximum cyclic distance $R_m$ of a probe from home
+satisfies $\E R_m^{r/2}\ll_r u^r$ for $0<r<2$.
+\end{theorem}
+\begin{proof}
+The radius is at most $\min(T_m^2,n)$, including during completion.
+Use \eqref{eq:short} up to $k_0$ with $\rho<2-r$ and
+$\min(T_m,\sqrt n)\ll\min(T_m,k_0)$ for $n\ge2$.
+
+Above the square root, weight the tail proof of \secref{sec:dense}
+by $k^\sigma$ at length $k$, with $0<\sigma<1$ and $\rho<1-\sigma$.
+It gives
+\[
+ \E T_m^{1+\sigma}\ll_{\rho,\sigma}
+     u^{1+\sigma}(1+m^\sigma\ell^2 a^{-2+\rho}).
+\]
+Indeed, up to $k_0$ use \eqref{eq:short}. Between $k_0$ and $16K$
+the normalized cost is
+$O((a^{1+\sigma}+\ell^{7(1+\sigma)/4})a^{-2+\rho})$.
+On failure and discrepancy events use the maximum weight $(2n)^\sigma$.
+The independent deficits cost
+$O(\ell^{3d/2}(K/u)^{1+\sigma-d})=O(1)$ since $d=16$.
+Now $m^\sigma a^{-2+\rho}$ decreases with $m$ and at $n^{1/2+\delta}$
+equals $n^{\sigma(1/2+\delta)-(2-\rho)\delta}$. Choose $\rho$ small.
+
+For $n^{0.24}\le m\le n^{1/2-\delta}$ use
+$M=\lfloor mn^{\delta/20000}\rfloor$ in \appref{app:energy}. Indeed,
+with $d'=\delta/20000$ one has $H\gg n^{2\delta-2d'}$,
+$M/m\le H^{1/10000}$ for large $n$, $H\le n^{0.52}$ and $M\le\sqrt n$.
+These are the scale restrictions there, and $H^{1/10000}$ dominates
+every fixed power of $\ell$. For $m<n^{0.24}$ the choice
+$M=\lfloor n^{0.245}\rfloor$ in \secref{sec:sparse} already gives
+polynomial growth of $M/m$. In both cases the single-length argument
+of \lem{lem:list} applies verbatim at \emph{every} dyadic $t\ge u$
+up to $n/4$, since it uses no upper bound on $L=t/u$. Except with
+probability $O(n^{-5})$, it gives
+\[
+                p_t(F_m)\ll e^{-cL}+\ell^{3/2}(m/M)^\beta/L
+\]
+for a fixed $\beta>0$. Bounded $m$ is covered by the cap. Otherwise
+the normalized moment costs at most a constant times
+$1+\ell^{3/2}(m/M)^\beta m^\sigma+n^{-5}m^{1+\sigma}$,
+bounded for sufficiently small $\sigma>0$.
+\end{proof}
+
+\begin{theorem}[Simultaneous conditional means]\label{thm:history}
+For fixed $\delta>0$, with probability $1-o(1)$ over one sequence of
+$n$ homes, $\E_h T(F_m,h)\ll_\delta n/m$ simultaneously for all $m$
+in \eqref{eq:sharp}. Consequently the realized cost of filling the table
+is $O(n\ell^2\log(2\ell))$ with probability tending to one.
+\end{theorem}
+\begin{proof}
+On the lower side, the proof of \lem{lem:list} bounds the conditional
+mean itself outside its exceptional events. For $X=\sqrt n/m$ the
+failure probabilities in \secref{sec:sparse} are $O(X^{-5}+n^{-5})$
+in the logarithmic range and $O(n^{-5})$ farther down. Start at
+$\lfloor\sqrt n/\ell^{4+\delta}\rfloor$ and successively halve,
+rounding down and ending at one. The sum of the failure probabilities
+is $o(1)$. The strict choices of $r,\beta,\kappa$ ensure that the
+error factors are bounded.
+
+For $a\ge\ell^{1+\delta}$ take $J=\lfloor ua^{1/4}\rfloor<k_0$ for
+large $n$. The conditional mean truncated at $J$ has expectation
+$O_\rho(u)$ by \eqref{eq:short}. Changing one earlier home swaps at
+most two slots by the skipped-input comparison. At most $2J$ new
+homes see these slots before truncation. Each change in the conditional
+mean is thus at most $2J^2/n$. The bounded differences inequality
+gives probability at most $\exp(-c u^2 n/J^4)\le\exp(-c a)$ of
+exceeding a sufficiently large constant times $u$.
+The expected remaining cost divided by $u$ is
+\[
+ \ll_\rho a^{-(1-\rho)/4}+a^{-1+\rho}
+                  +\ell^2 a^{-2+\rho}+a^{-1}.
+\]
+Here the first term sums \eqref{eq:short} beyond $J$. The others
+come from \secref{sec:dense}, using $K/u\ge a$ once and
+$K/u\ge\ell^{7/4}$ another $d-2$ times for the independent deficits.
+Apply Markov at $u$ to the conditional remaining cost. Doubling $m$
+from $\lceil\sqrt n\,\ell^{1+\delta}\rceil$ gives total failure
+probability $o(1)$ for $\rho<2\delta/(1+\delta)$. On both grids,
+monotonicity along the same history fills the gaps at bounded cost.
+
+In the intervening range use Corollary~\ref{cor:layout}. Its harmonic
+sum over $m$ there is $O(\log(2\ell))$ before the factor $n\ell^2$.
+At each step replace the cost divided by $2n$ by zero if the current
+conditional mean violates its bound. For the resulting $0\le Z\le1$,
+$\E(e^Z\mid\mathrm{past})\le\exp((e-1)\E(Z\mid\mathrm{past}))$.
+Iteration and Markov bound the sum by $O(\ell^2\log(2\ell))$ with
+probability tending to one. With that probability no replacement
+was necessary.
+\end{proof}

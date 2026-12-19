@@ -1,0 +1,187 @@
+\section{Introduction}\label{sec:intro}
+Suppose that one slot in a hundred is free. Independent uniform probes
+find a free slot in a hundred trials on average. A key in the square
+probing scheme introduced by Maurer in 1968~\cite{Maurer} makes just one random choice,
+its home $h$. It then tries $h,h+1,h+4,h+9,\ldots$ in order. The same
+offsets determined which slots the earlier keys left free. Does this
+dependence change the order of the cost as the table fills?
+
+\subsection{The question and our answer}
+Write $m$ for the number of free slots, $n$ for the table size and
+$T_m$ for the number of probes through the next successful insertion.
+We consider a uniform form of the conjecture discussed by Hu et
+al.~\cite{Hu}. Does the inequality
+\begin{equation}\label{eq:target}
+                   \E T_m\le C n/m
+                  \qquad(1\le m\le n)
+\end{equation}
+hold with an absolute constant $C$? The expectation includes the random
+insertion history. The quantifier over $n$ depends on the probe order.
+
+We prove \eqref{eq:target} outside a logarithmic window about $\sqrt n$
+for both orders specified below. In particular, the answer is affirmative
+for every fixed power $m\asymp n^\alpha$, $0\le\alpha\le1$, except
+$\alpha=1/2$. Even $m=\lfloor\sqrt n\rfloor$ remains undecided.
+Allowing all composite sizes for squares with a completion scan
+makes the uniform statement false. The scale has a geometric explanation. Before reduction modulo
+$n$, the first $\lceil n/m\rceil$ probes span a distance of order
+$(n/m)^2$ when $n/m$ is large. This is comparable to the table
+circumference precisely when $m$ is of order $\sqrt n$.
+
+\subsection{Model and main result}
+The slots form $\Z/n\Z$. Insert distinct keys into an initially empty table.
+Each key has an independent uniform home $h$. Probe $h+p_i$ for successive
+$i\ge0$, starting at zero, and fill the first free slot. There are no deletions
+or relocations. We consider the following two orders.
+\begin{enumerate}[label=(\roman*)]
+\item For an odd prime $n$, use $p_i=i^2$ for $0\le i<n$. If necessary,
+then probe $h,h+1,\ldots,h+n-1$ in order.
+\item For $n$ a power of two, use $p_i=i(i+1)/2$ for $0\le i<n$.
+\end{enumerate}
+We count all probes, including repeats and the final success. Squares visit
+only $(n+1)/2$ distinct slots, so the completion rule matters. Triangular
+offsets form a permutation. Indeed, equality for $0\le i<j<n$ would require
+$2n\mid(j-i)(j+i+1)$, where one factor is odd and both lie strictly between
+zero and $2n$. In either model the first $\lfloor n/4\rfloor$ offsets are
+distinct, by the same argument or by factoring $j^2-i^2$.
+
+Let $F_m$ be the set of $m$ free slots, called \emph{holes}, after $n-m$
+insertions. Write $T_m=T(F_m,h)$ for the cost of the next key. Throughout,
+\[
+       u=\frac nm,\qquad a=\frac m{\sqrt n},\qquad \ell=\log(2n).
+\]
+Logarithms are natural unless a base is specified. We write $f\ll g$
+for $f=O(g)$. Constants may depend on fixed parameters and weights.
+Expectations include the history and the new home unless indicated otherwise.
+
+\begin{theorem}[Insertion time]\label{thm:main}
+Fix $0<\rho<1/4$ and $0<\kappa<1/2$. For either order, uniformly over
+$1\le m\le n$,
+\begin{equation}\label{eq:main}
+ \frac{u}{4}\le\E T_m
+ \ll_{\rho,\kappa} u\left(1+\ell^2\min\{a^\kappa,a^{-2+\rho}\}\right).
+\end{equation}
+\end{theorem}
+The additional factor inside the parentheses is $\ell^2 a^\kappa$ below the square root and
+$\ell^2 a^{-2+\rho}$ above it. Both decay geometrically as the number
+of holes moves away from $\sqrt n$ by successive factors of two.
+
+\begin{corollary}\label{cor:main}
+For every fixed $\delta>0$, $\E T_m=\Theta_\delta(u)$ if
+\begin{equation}\label{eq:sharp}
+ m\le\sqrt n/\ell^{4+\delta}
+ \qquad\text{or}\qquad m\ge\sqrt n\,\ell^{1+\delta}.
+\end{equation}
+At every load $\E T_m\ll u\log^2(2\min\{m,u\})$.
+Filling the table costs $O(n\ell^2)$ probes in expectation.
+The expected number of probes to find a uniformly chosen key in the
+full table is $O(\ell^2)$.
+\end{corollary}
+\begin{proof}
+Every probe separately is uniform for a fresh home. Thus
+$\Pp_h(T_m\le k)\le k/u$ for every layout, giving the lower bound in \eqref{eq:main}
+by summing the complementary probabilities for $0\le k\le u/2$.
+Choose $\kappa>2/(4+\delta)$ and $\rho<2\delta/(1+\delta)$ for the two ranges.
+Outside \eqref{eq:sharp} with $\delta=1$, both $\log(2m)$ and
+$\log(2u)$ are comparable to $\ell$, so \eqref{eq:main} gives the
+all-load assertion. For total work, each of
+\[
+ \sum_{m\le\sqrt n}\frac{(m/\sqrt n)^\kappa}m,\qquad
+ \sum_{m>\sqrt n}\frac{(\sqrt n/m)^{2-\rho}}m
+\]
+is bounded by geometric summation. The baseline costs $n\sum_{m\le n}1/m$.
+A successful query retraces the insertion of its key through the matching
+slot, since no earlier occupied slot has become free.
+\end{proof}
+
+\subsection{Comparison with fixed-offset bounds}
+In the prime square model Hu, Kuszmaul, Liang, Walzer, Yu and
+Zhou~\cite[Theorem~1.1]{Hu} obtain $u^{1+o(1)}$ for
+$1<u<\sqrt{\log n}$. Equation~\eqref{eq:sharp} removes the
+subpolynomial loss and extends the range on this side down to a free
+fraction of $\ell^{1+\delta}/\sqrt n$. It also covers a disjoint
+range close to capacity. At the center the upper bound here is
+$O(\sqrt n\log^2(2n))$, compared with order $n$ from the general
+fixed-offset bound of Guo, Pettie and Wan~\cite{GPW2} and the
+trivial cap. Throughout, sharpness refers to order up to multiplicative
+constants. We do not determine a leading constant.
+
+\subsection{Why the modulus matters}
+Without completion, squares on a prime table can miss forever.
+For a given home, all $(n+1)/2$ reachable locations can be occupied
+by earlier keys landing directly at their homes. Once this many keys
+have been inserted, the event has positive probability.
+
+
+For squares at arbitrary composite sizes, the uniform claim with this scan
+rule is false. Let $n$ be a product of $s$ distinct odd primes. The fraction
+of square residues is $d=\prod_{p\mid n}(p+1)/(2p)\le(2/3)^s$. Leave
+$m=\lfloor1/(2d)\rfloor$ holes. For any layout, at most $md\le1/2$ of
+homes can reach a hole in the first $n$ probes. Thus $\E T_m/u\ge m/2$
+is unbounded. Equivalently, for a prescribed integer $b\ge0$ take $m=2b+1$
+and choose enough prime factors that $2md\le1$. Then every layout has
+$\E_h T_m>b u$.
+
+\subsection{Further contributions}
+The proofs distinguish three ways of asking for a stronger result.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{A typical history.} With probability tending to one, the
+mean over a fresh home has sharp order simultaneously at every load
+in \eqref{eq:sharp}. The normalized cost has a bounded moment strictly
+above one at polynomial distance from the window
+(\secref{sec:consequences}).
+\item \emph{A prescribed layout.} When $m\le n^{1/8}$, every layout
+of a prime square table has mean $O(u)$. In this same range some
+triangular layouts have mean of order $u\log m$
+(\appref{app:layouts}). Hence a proof for triangular probes must
+sometimes use how the table was built.
+\item \emph{Other table sizes and probe rules.} With a scan, both
+polynomials give the sharp mean at arbitrary sizes if
+$n\ge u^{3+\delta}$, also for groups of fixed capacity.
+For symmetric greedy probing, \prop{prop:groups} gives a subgaussian bound
+for occupancy in any fixed set. This answers the tail question of
+Zamir~\cite[\S7]{Zamir}. We use it to show that his expanding windows
+achieve expected locality $O(u^2)$ together with $O(u)$ expected
+probes. A second construction uses a fixed number of random words
+per key on power-of-two tables (\appref{app:variants}).
+\end{enumerate}
+For the unresolved range we bound the contribution of very long
+searches, give a product approximation to the law of the remaining holes
+and reduce the central case to one estimate on the expected intersection
+of two continuations (\secref{sec:criteria} and \secref{sec:open}).
+
+\subsection{Questions raised by the results}
+Besides deciding \eqref{eq:target}, one can ask whether the overlap
+estimate holds and whether the total cost has order $n\log n$ even
+without a pointwise bound. Three finer questions concern the expected
+locality of the fixed polynomials, the largest number of holes for
+which all prime square layouts have sharp cost, and the existence of
+a limiting normalized cost at the center. We give the precise forms
+and the bounds already available for each in \secref{sec:open}.
+
+\subsection{Proof strategy}
+For a fixed layout, a miss forces a weighted count of holes to vanish.
+A variance bound for this count includes the contribution of each hole
+paired with itself. At length $k$ that contribution, relative to the
+squared mean, is of order $u/k$. Summing it over lengths loses a logarithm.
+Our proof makes two uses of variance that avoid paying this cost at every
+length in the sharp ranges.
+\begin{itemize}
+\item When $m\ge\sqrt n$, the first $O(u)$ probes typically stay near the
+home. Couple the table on each of sixteen intervals to a different run.
+A long search forces deficits on all sixteen intervals, unless the coupling
+changed enough slots to explain the miss. We pay the variance cost on the
+changed slots only.
+\item When $m\le\sqrt n$, a typical search can wrap around the circle.
+A layout with many long misses admits a short description. Variance limits
+the size of the list of possible surviving holes consistent with that
+description. A probability estimate for an entire group of survivors
+then rules out all such descriptions together.
+\end{itemize}
+Section~\ref{sec:prior} reviews earlier work.
+Sections~\ref{sec:base}--\ref{sec:fourier} develop the common estimates.
+Sections~\ref{sec:dense} and~\ref{sec:sparse} prove the two halves of
+\eqref{eq:main}. Appendices~\ref{app:transfer}--\ref{app:energy} provide the
+analytic estimates for these sections.
+The independent-continuation criterion in \appref{app:overlap} is separate
+from the proof of \thm{thm:main}.

@@ -1,0 +1,67 @@
+\section{Discrepancy of the holes}\label{sec:base}
+We identify a set with its indicator in sums. Use counting norms on the
+circle unless a probability measure is specified. The following estimate holds for any translated order that always
+finds a hole. An input is the complete record of one key. It may
+include independent random choices of offsets, as long as records
+are independent and identically distributed and the order relative
+to the home is independent of that home.
+
+\begin{lemma}[Fixed count]\label{lem:disc}
+For a deterministic nonempty set $S$ of $b$ slots and $z>0$,
+\begin{equation}\label{eq:disc}
+ \Pp\left(\big||F_m\cap S|-mb/n\big|\ge z\right)
+                   \le 2\exp(1-z^2/(4b)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put $p=b/n$. Let $X_j$ be the number occupied in $S$ after $j$ keys. By translation invariance its mean is $pj$. With a threshold $r$ fixed across loads, write $D_j=\Pp(X_j\le r)$ and $U_j=\Pp(X_j\ge r)$. The following recurrences extend the comparison for a fully occupied set in~\cite{GPW2}.
+\[
+ (pj-r)D_j\le j(D_{j-1}-D_j),\quad
+ (r-pj)U_j\le j(U_j-U_{j-1}).
+\]
+To see this, skip input $i$ and replay the other inputs. The original occupied set contains the reduced one and has exactly one extra slot. Each subsequent key either makes the same placement in both runs or fills that extra slot in the reduced run and creates a new discrepancy in the original. Thus $X_j^{(-i)}\le X_j\le X_j^{(-i)}+1$ and $X_j^{(-i)}$ has the law of $X_{j-1}$.
+
+Let $d_i$ be the Doob increments for $X_j$ as the $j$ inputs are exposed in order. Changing only input $i$ changes $X_j$ by at most one by the skipped run, so $|d_i|\le1$. For an event $B$ defined by a threshold on $X_j$, write $B^{(-i)}$ for the same test on $X_j^{(-i)}$. Given the prefix before $i$, $d_i$ has mean zero and is independent of $B^{(-i)}$. Hence
+\[
+ \E[(X_j-pj)\one_B]=\sum_{i=1}^j\E[d_i(\one_B-\one_{B^{(-i)}})].
+\]
+Take $B=\{X_j\ge r\}$, or negate the identity for $B=\{X_j\le r\}$. The sign of the indicator difference is fixed. Bounding the increments by one proves both recurrences.
+
+Put $s=n-m$. For $r=ps-z\ge0$, iterating the first recurrence up to $s$ gives
+\[
+ -\log D_s\ge\frac1{2n}\sum_{r/p< j\le s}(pj-r)
+    \ge\frac1{2n}\int_{r/p}^{s}(pv-r)\,dv=\frac{z^2}{4b}.
+\]
+Here $\log(1+y)\ge y/2$ for $0\le y\le1$. For $r=ps+z\le b$ iterate the other recurrence backwards from $\lfloor r/p\rfloor$ to get
+\[
+ U_s\le\exp\left(-\frac1n\sum_{s< j\le r/p}(r-pj)\right)
+       \le\exp\left(1-\frac{z^2}{2b}\right).
+\]
+The sum loses at most $z\le n$ against its integral. Thresholds outside $[0,b]$ in these two bounds give impossible events. This proves the claim.
+\end{proof}
+
+Here are two consequences that will be used repeatedly. First, for a
+deterministic real vector $f$ and $h\ge1$,
+\begin{equation}\label{eq:weighted}
+ \left|\sum_x f(x)(F_m(x)-m/n)\right|\ll
+    \sqrt{\ell(h+\ell)}\,\|f\|_2
+\end{equation}
+except with probability $e^{-h}$. Sort the positive and negative parts
+separately by decreasing magnitude. The discrepancies of the first $i$
+positions are simultaneously $O(\sqrt{i(h+\ell)})$ by \eqref{eq:disc}.
+Summation by parts and Cauchy--Schwarz give \eqref{eq:weighted} since
+$\sum_{i\le n}1/i\ll\ell$. In particular the right side is $O_B(\ell\|f\|_2)$
+for polynomially many prescribed tests with joint failure probability
+$n^{-B}$ for any fixed $B>0$. Random counts independent of the ordered
+home sequence are allowed by conditioning on the count in each marginal run.
+
+Second, for $j\ge1$ put
+$B_j(d)=\Pp(d\in F_j\mid 0\in F_j)-j/n$. Then
+\begin{equation}\label{eq:bias}
+                  \|B_j\|_2\ll\ell .
+\end{equation}
+Conditioning costs at most $n$ in the tail estimate \eqref{eq:disc}.
+Integrating the conditional bound capped at one gives
+$|\sum_{d\in S}B_j(d)|\ll\sqrt{|S|\ell}$ for every $S$.
+Among the $i$ largest absolute values at least half have one sign.
+Thus the $i$th largest is $O(\sqrt{\ell/i})$, proving \eqref{eq:bias}.

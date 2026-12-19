@@ -1,0 +1,162 @@
+\section{\texorpdfstring{At least $\sqrt n$ holes}{At least sqrt(n) holes}}\label{sec:dense}
+We first give the probabilistic argument on the side $a\ge1$.
+The following short-prefix estimate is the only additional input.
+Its proof in \appref{app:arcs} uses the off-diagonal covariance of holes.
+\begin{proposition}[Short prefixes]\label{prop:short}
+For every fixed $0<\rho<1/4$, every load, and $1\le k\le k_0=\lfloor\sqrt{n/2}\rfloor$,
+\begin{equation}\label{eq:short}
+         \Pp(T_m>k)\ll_\rho \min\{1,(u/k)^{2-\rho}\}.
+\end{equation}
+\end{proposition}
+
+\subsection{Coupling intervals to independent tables}
+Let $s=n-m$. Give each home an independent Poisson stream of rate $s/n$
+on $[0,1]$. In chronological order these yield $N\sim\Poi(s)$ keys with
+independent uniform homes conditional on $N$. Stop accepting keys at
+capacity. Let $F$ be the holes, with the convention $T(\varnothing,h)=2n$.
+For
+\[
+          \mathcal B=\{s\le N\le s+\lfloor m/8\rfloor\},
+\]
+we have $\Pp(\mathcal B)\gg1$. Indeed $m\ge\sqrt n\ge\sqrt s$ and the
+Poisson mass at each integer between $s$ and $s+\sqrt s/10$ is
+$\gg 1/\sqrt s$ for $s\ge1$ by Stirling's bounds. For $s=0$ it is enough
+to take $N=0$. Adding keys preserves inclusion of occupied sets, so
+\begin{equation}\label{eq:poicompare}
+ \Pp(T_m>k)\ll\Pp(\mathcal B,\ T(F,h)>k).
+\end{equation}
+
+Partition the circle into $d=16$ contiguous intervals $I_i$ of lengths
+differing by at most one. Run $i$ reuses the original streams in $I_i$
+and uses independent new streams everywhere else. All replacement streams
+are mutually independent. Write $N_i,G_i$ for its count and its holes.
+The $G_i$ are independent of one another, although each is coupled to $F$.
+We will take a product of probabilities only after removing all restrictions
+on the original table.
+
+\begin{lemma}[Boundary crossings]\label{lem:boundary}
+For each $i$,
+$\E\sum_{x\in I_i}|F(x)-G_i(x)|\ll_\rho u a^\rho$.
+\end{lemma}
+\begin{proof}
+Fix $I=I_i$. In the run using only common arrivals let $O^0$ be the occupied
+set. By the skipped-input comparison, $O^0\subseteq O\cap O^i$ for the
+occupied sets in the two full runs. Each has expected occupied count
+at most $s|I|/n$ in $I$ by translation invariance. The latter is the
+expected number of common arrivals. Thus the expected disagreement is at
+most twice the expected number of common arrivals that fail to settle in
+$I$ in the common run, including any that are rejected.
+
+Charge all arrivals after the first $n-\lceil m/2\rceil$. Their expected
+number is $O(\sqrt n\exp(-c a^2))=O(u)$ by the Poisson upper tail at
+$s+\lfloor m/2\rfloor$ and Cauchy--Schwarz. For an earlier common key the
+common run has at least the holes available in the original. If it settles
+outside $I$, at least one of the original probes has left $I$. Given cost
+$v$, there are at most $\min(n,v^2)$ possible starting positions inside
+$I$ with this property, since the first $v$ offsets are bounded by $v^2$
+for $v<\sqrt n$. At the step with $j$ holes the original cost $T_j$
+is independent of its home in distribution by translation invariance.
+Whether the step occurs is independent of the ordered home sequence.
+
+For $j\ge m/2$, let $u_j=n/j$. Summing \eqref{eq:short} with weights
+$O(k)$ up to $k_0$ and adding $n\Pp(T_j>k_0)$ gives
+$\E\min(n,T_j^2)\ll_\rho u_j^{2-\rho}n^{\rho/2}$. The same bound is
+trivial for $u_j\ge k_0$. The sum of the boundary probabilities is at most
+\[
+ \frac1n\sum_{j\ge m/2} \E\min(n,T_j^2)
+       \ll_\rho n^{1-\rho/2}\sum_{j\ge m/2}j^{-2+\rho}
+       \ll_\rho u a^\rho.\qedhere
+\]
+\end{proof}
+
+\subsection{The cost of a missing prefix}
+Choose $r=\lfloor n/(4d)\rfloor$ and a center $c_i$ in each $I_i$ so that
+the support of
+\[
+ b_i(x)=r^{-1}\sum_z\one_{[0,r)}(z)\one_{[0,r)}(z+x-c_i)
+\]
+lies in $I_i$. Thus $0\le b_i\le1$, $\sum b_i=r\ge\lambda n$ for
+$\lambda=1/(5d)$, and $n^{-1}\|\widehat b_i\|_1=1$ by Parseval.
+Set
+\[
+ Z_i(Y)=\sum_x Y(x)b_i(x) f_t(x-h),\qquad \tau=\lambda m/(8n),\quad L=t/u .
+\]
+Two estimates account separately for a deficit in an independent table
+and for a discrepancy between the two coupled tables.
+
+\begin{lemma}\label{lem:deficit}
+For fixed $h$ and dyadic $t\ge C_0\sqrt n$ with $C_0$ sufficiently large,
+\begin{equation}\label{eq:deficit}
+ \Pp(|Z_i(G_i)|\ge\tau,\ m/2\le |G_i|\le2m)\ll \ell^{3/2}/L .
+\end{equation}
+Averaging over the home and using all dyadic lengths of \secref{sec:fourier},
+\begin{equation}\label{eq:change}
+ \sum_t t\,\Pp(\exists i:\ |Z_i(F)-Z_i(G_i)|\ge\tau)
+                 \ll_\rho u\ell^2 a^{-2+\rho}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition on the count in run $i$, leaving $j$ holes in the indicated range.
+For $v(x)=b_i(x)f_t(x-h)$, Fourier convolution and \eqref{eq:single} give
+\[
+ |\widehat v(0)|\ll\sqrt n/t,\qquad
+ \left(n^{-1}\sum_\xi |\widehat v(\xi)|^4\right)^{1/2}\ll\sqrt\ell/t.
+\]
+Indeed multiplication by $b_i$ contracts each Fourier $\ell^p$ norm.
+The conditional mean has magnitude at most $\tau/2$ by choice of $C_0$.
+By translation invariance, \eqref{eq:bias} and Parseval,
+\[
+ \Var\left(\sum_x F_j(x)v(x)\right)
+   =\frac jn\sum_b B_j(b)\sum_x v(x)v(x+b)
+   \ll \frac jn\ell^{3/2}/t .
+\]
+Chebyshev and averaging give \eqref{eq:deficit}.
+
+Put $V_i=b_i(F-G_i)$. The left side of \eqref{eq:joint}
+for this vector is bounded, for fixed layouts, by
+$n^{-1}\|V_i\|_1\|D*V_i\|_\infty$, using counting convolution.
+In each marginal run use \eqref{eq:weighted} at its own count on the tests
+$b_i(y)D(y-x)$ for all $x$. Their norms are $O(\ell)$ by
+\eqref{eq:multiscale}. Except with probability $O(n^{-8})$,
+both discrepancies are $O(\ell^2)$ and $|N-s|,|N_i-s|\ll\sqrt{n\ell}$.
+The difference of the mean terms, even after clipping at capacity, is
+$O(\sqrt{\ell/n}\sqrt n\|D\|_2)=O(\ell^{3/2})$.
+Hence $\|D*V_i\|_\infty\ll\ell^2$ there. On the exceptional event
+the weighted sum of squared differences is $O(n)$ since $\|f_t\|_1\le2$.
+Use \lem{lem:boundary}, divide by $\tau^2$ and sum over $i$ to obtain
+\eqref{eq:change}.
+\end{proof}
+
+\begin{proof}[Proof of \thm{thm:main} for $a\ge1$]
+Call the layouts good if for every $i$,
+$m/2\le |G_i|\le2m$ and $\sum_x F(x)b_i(x)\ge\lambda m/2$.
+The probability of $\mathcal B$ and failure is $O(e^{-ca^2})$.
+For the counts use Poisson tails. Given $N$ in $\mathcal B$, at least
+$7m/8$ holes remain. The weighted count is an average of $r$ interval
+counts, each of expectation at least $7\lambda m/8$. Each falls below
+$3\lambda m/4$ with probability $O(e^{-ca^2})$ by \eqref{eq:disc}.
+For the average to fall below $\lambda m/2$, at least a third must do so.
+Use Markov's inequality on this fraction. On failure within $\mathcal B$,
+Corollary~\ref{cor:layout} bounds the expected contribution by
+$O(u\ell^2 e^{-ca^2}+2n\cdot n^{-8})$ since the event is independent of the
+fresh home.
+
+A miss in the good original table forces $Z_i(F)\le-4\tau$ for every $i$.
+Unless a discrepancy in \eqref{eq:change} occurs, all $d$ events from
+\eqref{eq:deficit} must then occur. Drop every other condition.
+For fixed $h$ their independence gives probability at most
+$(C\ell^{3/2}/L)^d$, uniformly in $h$.
+
+Let $K=\max(C_0\sqrt n,u\ell^{7/4})$. Up to $k_0$ the cost is $O_\rho(u)$
+by \eqref{eq:short}. Up to $16K$ the additional cost is at most
+$O_\rho(K a^{-2+\rho})$ by monotonicity at $k_0$. This is within
+\eqref{eq:main}. If $16K<2n$, use dyadic $t\in[K,n/4]$ for the remaining
+tail and compare using \eqref{eq:poicompare}. Each $t$ is charged at most
+$16t$ times, including the final scan. Besides the failure and discrepancy
+costs just bounded, the independent deficits contribute at most
+\[
+ O\left(\sum_{t\ge K} t (C\ell^{3/2}u/t)^d\right)
+ \ll u\ell^{3d/2}(K/u)^{1-d}\le u\ell^{7/4-d/4}\ll u .
+\]
+This proves the first half of the upper bound.
+\end{proof}

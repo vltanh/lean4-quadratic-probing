@@ -1,0 +1,166 @@
+\section{What suffices inside the window}\label{sec:criteria}
+Write $L=t/u$. Here we isolate two issues in the remaining range.
+First, extremely long searches can be discarded. Second, the influence
+of the last insertions can be approximated by independent indicators
+once their conditional means are specified. Neither step determines
+how evenly those means are distributed.
+
+\subsection{Very long searches}
+\begin{proposition}\label{prop:verylong}
+For fixed $B>0$, with failure probability at most $n^{-B}$,
+simultaneously at all loads and all integral $\sqrt n\le t\le n/4$,
+\[
+ p_t(F_m)\ll_B n/t^2+m\ell^2/L^3 .
+\]
+In particular, for $\sqrt n/\ell^A\le m\le\sqrt n\,\ell^A$ with
+$A>0$ fixed and $K_*=\lceil u\sqrt m\,\ell^2\rceil$,
+\[
+                 \sum_{k\ge K_*}\Pp(T_m>k)\ll_A u/\ell^2.
+\]
+\end{proposition}
+\begin{proof}
+Put $b=n/t$ and $\alpha=C_B(n/t^2+b\ell^2/L^2)$.
+Assume $\alpha<1$ and $p_t(U)>\alpha$ for an $m$-set $U$.
+Run the single-length selection of \lem{lem:list}. Since at least one
+home remains uncovered, each step reduces the remaining count by a
+factor at most $1-W_t/(2n)$ and the process stops after $O(b\ell)$
+steps, fewer than $m/2$ for large $C_B$ because $m=bL$.
+
+For each possible record $J$ let $H=H_t(J)$ with $|H|>\alpha n$.
+Take the list $D$ of \emph{all} slots covering less than a
+$W_t/(2n)$ fraction of $H$. For uniform $x$, the variable
+$\sum_{h\in H}g_t(x-h)$ has mean $W_t|H|/n$ and variance $O(|H|)$ by
+\eqref{eq:single} and Parseval. On $D$ it is below half its mean.
+Thus $|D|\ll b^2/\alpha\le n/4$ for large $C_B$.
+By \eqref{eq:disc}, the probability that $F_m$ has at least $m/2$
+members in this deterministic list is $O(\exp(-c\alpha L^2))$.
+There are at most $\exp(O(b\ell^2))$ records and
+$\alpha L^2\ge C_B b\ell^2$. A union bound also covers the choices
+of $m,t$. At termination $U\setminus J\subseteq D$, as required.
+
+From $K$ through the scan, for $\sqrt n\le K\le n/4$, summing and
+using monotonicity after $\lfloor n/4\rfloor$ gives
+$O(n/K+m\ell^2u^3/K^2+n^{-3})$ with $B=4$. Take $K=K_*$ and use
+$m^{3/2}/n=o(1)$ in the stated range.
+\end{proof}
+
+\subsection{Two ways to control the survivors}
+The following restriction estimate will be proved in
+\appref{app:overlap}. Recall $Z_t(b,h)=\sum_x b_x A_t(x-h)$.
+\begin{lemma}\label{lem:compress}
+Given $G=F_M$ and a deterministic set $\mathcal T$ of dyadic lengths
+$T\le t\le n/4$ with $T\ge\sqrt n$, except with probability $n^{-B}$
+over $G$ one has
+\begin{equation}\label{eq:compress}
+ n\sum_{t\in\mathcal T}t\,\Var_h Z_t(b,h)
+        \ll_B (M/T+\ell^{7/2})\sum_x b_x^2
+\end{equation}
+for every real vector supported on $G$. For one length $t\ge\sqrt n$,
+even nondyadic, the corresponding bound is
+$O_B((M/t+\ell^3)\sum_x b_x^2)$, simultaneously for all such $t\le n/4$.
+\end{lemma}
+
+\begin{proposition}[A sufficient exposure estimate]\label{prop:exposure}
+Let $n^{1/8}\le m\le n^{3/4}$, $M=\lfloor m\ell^5\rfloor$ and
+$R=M/m$. Suppose, for a fixed $C\ge0$, that
+\begin{equation}\label{eq:condition}
+       \Pp(\mathcal E_m<m(\log R-C))\ll_C \ell^{-2}.
+\end{equation}
+Then the tail starting at $\lceil\max(m,u)\rceil$ costs $O_C(u)$
+in expectation. In particular this would give \eqref{eq:target}
+for $m\le\sqrt n$ in this range.
+\end{proposition}
+\begin{proof}
+Fix $G=F_M$ satisfying \lem{lem:compress} for single lengths with $B=5$.
+For $t\ge\max(m,u)$ up to $n/4$ the relative variance for a set $V\subseteq G$
+of positive size is at most $C_1(Mn/t^2+n\ell^3/t)/|V|$.
+Repeat the single-length selection of \lem{lem:list} with the threshold
+\[
+       e^{-cL}+D\big(n/t^2+n\ell^3/(Mt)\big).
+\]
+An endpoint exceeding it has a record of size $i\le m/4$ and a remaining
+list of size $\le\delta M$, by Jensen as in that proof. Here $c$ is
+small and $D$ sufficiently large in terms of $\delta>0$.
+On the event of sufficient exposure each specified endpoint has
+conditional probability at most $(e^C/R)^m$ by the supermartingale
+argument. The number of choices is at most
+\[
+ \sum_{i\le m/4}\binom Mi\binom{\lfloor\delta M\rfloor}{m-i}
+       \le(m+1)(2eR)^m\delta^{3m/4}.
+\]
+Indeed $m^m/(i^i(m-i)^{m-i})\le2^m$. Choose
+$2e^{1+C}\delta^{3/4}<1/4$. Even summing over $t$ costs exponentially
+little. The thresholds sum to $O_C(u+n/\max(m,u)+n\ell^4/M)=O_C(u)$
+including the scan by monotonicity. Use Corollary~\ref{cor:layout} on
+the exceptional histories of \eqref{eq:condition} and the cap on
+the remaining failures.
+\end{proof}
+
+\paragraph{Why a pointwise lower bound can fail.}
+Let $G$ be any $M$-set and $s+t+1\le j\le M$. Some $j$-subset $Y$ has
+a member $x$ with
+\[
+ q_x(Y)\le M^{-1}+(s+1)^{-1}\E_V p_t(V)
+\]
+where $V$ is a uniform $(s+1)$-subset of $G$ and $t\le n/4$.
+Indeed choose $V$ and then a uniform $x$ in it. The mean of $q_x(G)$
+is $1/M$, and the mean chance of winning at $x$ in $V$ after more than
+$t$ probes is $\E_V p_t(V)/(s+1)$. Fix a pair whose sum is at most its
+mean. For each of at most $t$ homes probing $x$ early, add to $V$ one
+earlier blocker from $G$ if available. Extend to size $j$ arbitrarily.
+Every early win in $Y$ was a win in $G$ and every late win was late in
+$V$. For $G$ the whole table and $s=t=\lfloor j/3\rfloor$ with
+$j=o(n)$ and $j/\sqrt n\to\infty$, sampling without replacement
+gives $\E_V p_t(V)\le e^{-t(s+1)/n}=o(1)$. Thus $jq_x(Y)=o(1)$
+is possible. A lower bound on the actual survivors need not hold on
+every hypothetical subset.
+
+\subsection{An approximation by independent indicators}
+For $\sqrt n/\ell^A\le m\le\sqrt n\,\ell^A$ and
+$m\le M\le\lceil n^{0.51}\rceil$, put $G=F_M$. Let
+$p_x=\Pp(x\in F_m\mid G)$, indexed by slots rather than probe indices.
+\begin{theorem}\label{lem:couple}
+There is a coupling of $U=F_m$ with a set $B\subseteq G$ whose indicators
+are independent given $G$ with parameters $p_x$, satisfying
+$\E|U\triangle B|\le mn^{-0.14}$ for sufficiently large $n$.
+The same conclusion holds for the probabilities given by the differential
+equation in \appref{app:overlap}. The expectation includes $G$.
+\end{theorem}
+Here is one application covering both sides of the window.
+Take $M=\lceil n^{0.51}\rceil$, $k_0'=2^{\lceil\log_2 u\rceil}$,
+$K_1=2^{\lceil0.06\log_2 n\rceil} k_0'$ and use either vector of probabilities $v$ from the theorem. Put
+\[
+ S=\E_{G,h}\sum_{k<K_1}\prod_{0\le i<k}(1-v_{h+p_i}),\qquad
+ Y_t=W_t Z_t(v,h),
+\]
+starting the sum at zero. Then, over dyadic $t$,
+\begin{equation}\label{eq:prodtest}
+ S-o(u)\le \E T_m\le S+
+       \sum_{K_1\le t<K_*} t\,\Pp(Y_t<L^{4/5})+o(u).
+\end{equation}
+The weights $Y_t$ depend only on $G,h$. Thus $\sum_{k_0'\le t<K_*}L\,\Pp(Y_t<L^{4/5})=O(1)$ would suffice for
+the sharp bound. This estimate is open.
+
+\begin{proof}[Proof of \eqref{eq:prodtest}]
+With $\Delta=|U\triangle B|$, a union bound over a fresh home costs
+at most $K_1^2\E\Delta/n=O(u n^{-0.02})=o(u)$ for all prefixes shorter than $K_1$
+together. Independence in $B$ gives $S$. A product miss at $t$ has
+conditional probability at most $e^{-Y_t}$, proving the sufficiency
+assertion for this part by dyadic summation.
+
+For $K_1\le t<K_*$, if $Y_t\ge L^{4/5}$, the weighted count in $B$
+is at least $L^{4/5}/2$ except with probability $e^{-c L^{4/5}}$
+by Chernoff. A true miss forces this weight to lie in $B\setminus U$.
+Discard $\Delta>mn^{-0.06}$ and failure of \eqref{eq:compress} with
+$T=K_1$, $B$ there denoting a failure exponent of six. These events
+cost $o(u)$ by Markov and Corollary~\ref{cor:layout}.
+For the remaining layouts the mean weight of $B\setminus U$ over $h$
+is $O(n^{-0.06}L)=o(L^{4/5})$ since $L\le n^{1/4+o(1)}$.
+Chebyshev and \eqref{eq:compress} bound the weighted sum of these
+error probabilities, divided by $u$, by
+\[
+ O\left((K_*/u)^{2/5}(M/K_1+\ell^{7/2})\,\E\Delta/m\right)=o(1).
+\]
+Here $W_t\asymp t$ and $L^{4/5}/t=(m/n)L^{-1/5}$.
+Apply \prop{prop:verylong} beyond $K_*$. This proves the sandwich.
+\end{proof}

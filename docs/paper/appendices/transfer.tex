@@ -1,0 +1,114 @@
+\section{From deterministic tests to random subsets}\label{app:transfer}
+A set chosen from the surviving holes depends on the history, so
+\eqref{eq:disc} cannot be applied to it directly. We give a transfer
+lemma using the minimax and sampling method of dense model
+theorems~\cite{RTTV}. Both arguments of the form may depend on the
+same random measure.
+
+Let $\mu$ be uniform probability on a finite set $X$. Write
+$Kb(x)=\int K(x,y)\,db(y)$, $B_K(a,b)=\int Kb\,da$ and let
+$\|K\|_{\op}$ denote the norm of $f\mapsto K(f\mu)$ on $L^2(\mu)$.
+
+\begin{lemma}\label{lem:transfer}
+Suppose the random nonnegative measure $\nu$ satisfies for every deterministic
+nonempty $S\subseteq X$ and $z>0$,
+\begin{equation}\label{eq:con}
+       \Pp(\nu(S)>\mu(S)+z)\le A\exp(-cz^2/\mu(S)).
+\end{equation}
+For a deterministic real kernel $|K|\le1$ with norm $\rho$,
+\begin{equation}\label{eq:trans}
+         \E\sup_{0\le v,w\le\nu}|B_K(v,w)|\ll_{A,c}\rho^{1/40}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+First take $K$ symmetric.
+Put $\lambda=\nu/(1+\nu(X))$ and $\vs=\{v:0\le v\le\lambda\}$. For $h>0$ let
+\begin{align*}
+ \ms_h &=\{f\mu:0\le f\le e^h,\ \textstyle\int f\,d\mu\le1\},\\
+ \ws_h &=\operatorname{conv}(\vs\cup(-\vs)\cup\ms_h\cup(-\ms_h)),
+ \qquad \tau_h=e^{-h/20}.
+\end{align*}
+All these measures have total variation at most one. Say $P_h$ holds if for every $v\in\vs$ there is $v'\in\ms_h$ with
+\[
+                |B_K(v-v',w)|\le\tau_h\qquad(w\in\ws_h).
+\]
+When $e^h\ge |X|$, $P_h$ holds identically by choosing $v'=v$.
+
+We show that for $h$ sufficiently large depending only on \eqref{eq:con},
+\begin{equation}\label{eq:step}
+             \Pp(P_{4h}\text{ holds and }P_h\text{ fails})
+                          \le \exp(-e^{h/2}).
+\end{equation}
+The larger density cap $e^{4h}$ permits more concentrated approximants in the preceding step. They keep the cost of describing a bad test independent of $|X|$.
+
+Write $\tau=\tau_h$ and suppose $P_{4h}$ holds but $P_h$ fails. For some $v\in\vs$,
+\[
+        \min_{v'\in\ms_h}\max_{w\in\ws_h} B_K(v-v',w)>\tau.
+\]
+The absolute value in the approximation condition is accounted for by symmetry of $\ws_h$. Finite-dimensional minimax applies to these compact convex polytopes. There is a single $w\in\ws_h$ such that, with $g=Kw$ and $a=\max_{m\in\ms_h}\int g\,dm\ge0$,
+\[
+                          \int g\,dv>a+\tau .
+\]
+In a convex representation of $w$, replace every signed member of $\vs$ by the signed approximant from $P_{4h}$ and retain the signed members of $\ms_h$. The resulting $w'$ has total variation at most one and absolute density at most $e^{4h}$. By symmetry of $K$, for $g'=Kw'$,
+\[
+ \left|\int(g-g')\,dm\right|\le\tau^4\qquad(m\in\vs\cup\ms_h).
+\]
+It follows that
+\[
+ \mu\{g'>a+\tau/4\}\le e^{-h},\qquad
+ \lambda\{g'>a+\tau/2\}>\tau/4.
+\]
+Indeed, if the first set were larger, uniform probability on it would belong to $\ms_h$ and violate the definition of $a$ since $\tau^4<\tau/4$. For the second, use $|g'|\le1$, $v\le\lambda$, $v(X)\le1$ and $\int g'\,dv>a+\tau-\tau^4$.
+
+\paragraph{Encoding the separating set.}
+Write $c_y=w'(\{y\})$. Draw $\operatorname{sgn}(c_y)K(\cdot,y)$ with probability $|c_y|$ and zero with the remaining probability. Its mean is $g'$. For
+$s=\lceil512 h/\tau^2\rceil$ independent draws let $G$ be their average. For each point the chance of error greater than $\tau/8$ is at most $2e^{-4h}$ by Hoeffding. Thus with probability at least $1/2$ the error set has both $\mu$- and $\lambda$-mass at most $e^{-h}$, by averaging and Markov. By the two bounds above, $\{G>a+3\tau/8\}$ then has $\mu$-mass at most $2e^{-h}$ and $\lambda$-mass above $\tau/8$.
+
+For any tuple of draws let $D$ be the largest upper level set of $G$ of $\mu$-mass at most $2e^{-h}$, allowing the empty set. These sets are nested, so $D$ depends only on the tuple and $K$. Take as reference law equal probabilities of zero, positive and negative, using uniform $y$ for either sign. The conditional tuple law for any chosen witness has density at most $(3e^{4h})^s$ relative to this law. Therefore on every bad realization the reference probability of $\nu(D)>\tau/8$ is at least $\tfrac12(3e^{4h})^{-s}$. For each fixed reference tuple \eqref{eq:con} bounds that event by $A\exp(-c' e^h\tau^2)$. Taking expectations in the two orders yields
+\[
+ \Pp(P_{4h}\cap P_h^c)\le 2(3e^{4h})^s A\exp(-c'e^h\tau^2).
+\]
+This gives \eqref{eq:step} since $s(4h+\log3)=O(h^2 e^{h/10})$ while $e^h\tau^2=e^{9h/10}$.
+Starting at a sufficiently large $h$, sum \eqref{eq:step} along
+$h,4h,16h,\ldots$ to the automatic case. This gives
+$\Pp(P_h^c)\le2\exp(-e^{h/2})$. On $P_h$ approximate two arbitrary
+submeasures of $\lambda$ in succession. The first approximant is an
+allowed test for the second replacement. Their densities have squared
+$L^2$ norms at most $e^h$, so the supremum on $\lambda$ is at most
+$2e^{-h/20}+\rho e^h$. On failure use one. The fourth moment of
+$1+\nu(X)$ is bounded by \eqref{eq:con}. Undo normalization using
+Cauchy--Schwarz on the failure event and set $h=\tfrac12\log(1/\rho)$
+for small positive $\rho$. The other cases follow from the total mass
+bound or $K=0$.
+
+For a nonsymmetric kernel take two copies of $X$ with off-diagonal blocks
+$K,K^\top$ and zero diagonal blocks. Give each copy half of both measures.
+A union bound on the parts gives \eqref{eq:con} up to constants and the norm
+is $\rho/2$. Use submeasures on opposite copies.
+\end{proof}
+
+\begin{lemma}[Truncation]\label{lem:truncate}
+Suppose a kernel $J$ indexed by a scale $D\ge2$ has norm $O(1/D)$ and
+$\int |J|^p\,d(\mu\otimes\mu)\ll_p (\log(2D))^{C_p}$ for every fixed
+integer $p\ge2$. Under \eqref{eq:con},
+\begin{align}
+ \E\sup_{0\le v,w\le\nu}|B_J(v,w)|&\ll D^{-1/500},\label{eq:truncate}\\
+ \E B_{|J|\one_{|J|>T}}(\nu,\nu)
+      &\ll_p (\log(2D))^{C_p/80}T^{1-p/80}
+         \qquad (T\ge1,\ p>80).\label{eq:cut}
+\end{align}
+\end{lemma}
+\begin{proof}
+For $b\ge1$ bound the operator norm by the Hilbert--Schmidt norm,
+\[
+  \|\one_{b<|J|\le2b}\|_{\op}\le
+  \left(\int \one_{|J|>b}\,d(\mu\otimes\mu)\right)^{1/2}
+  \ll_p (\log(2D))^{C_p/2} b^{-p/2}.
+\]
+Apply \eqref{eq:trans}, multiply by
+$2b$ and sum over $b=2^iT$, $i\ge0$, giving \eqref{eq:cut}. Take
+$p=200$, $T=D^{1/100}$. The Hilbert--Schmidt norm of the removed tail is at most
+\[ O((\log(2D))^{C_p/2}T^{1-p/2}). \] Thus the truncated kernel has operator norm $O(D^{-1/2})$.
+Apply \eqref{eq:trans} after dividing by $T$. The cost
+$O(T^{39/40}D^{-1/80})$ and the tail bound are both $O(D^{-1/500})$.
+\end{proof}

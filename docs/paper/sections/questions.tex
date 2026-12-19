@@ -1,0 +1,84 @@
+\section{The window and the remaining questions}\label{sec:open}
+The two proofs lose precision for different reasons. At $a\asymp1$ the
+expected number of changes in \lem{lem:boundary} can be comparable with
+the number of holes. For the other proof, an earlier count $j$ much larger
+than $\sqrt n$ puts the relevant length $n/j$ below $\sqrt n$.
+Then $H$ in \eqref{eq:mix} is smaller than one. Neither estimate gives a
+small error at the center.
+
+\begin{question}[Uniform insertion time]\label{q:uniform}
+Does an absolute constant $C$ satisfy $\E T_m\le Cn/m$ at every load
+in either of the two models?
+\end{question}
+By \thm{thm:main} it suffices to treat
+$\sqrt n/\ell^{4+\delta}<m<\sqrt n\,\ell^{1+\delta}$ for one fixed
+$\delta>0$. Even $m=\lfloor\sqrt n\rfloor$ is unresolved by our estimates.
+
+\begin{question}[Persistence of a hole]\label{q:persistence}
+Stop with $M=\lceil\sqrt n\,\ell^6\rceil$ holes and run the remaining
+insertions twice, independently given this table, to $m\asymp\sqrt n$
+holes. For the two final sets $U,V$, is
+$\eta=\E|U\cap V|/m=O(\ell^{-7/2})$?
+\end{question}
+The following result makes this a sufficient condition at the center.
+\begin{theorem}[Overlap criterion]\label{thm:overlap}
+For fixed $A>0,C\ge1$ and $\sqrt n/\ell^A\le m\le C\sqrt n$, the
+continuations above satisfy, for sufficiently large $n$,
+\[
+                   \E T_m\ll_{A,C} u(1+\ell^{7/2}\eta).
+\]
+\end{theorem}
+The proof is in \appref{app:overlap}. If $p_x$ is the conditional
+probability that $x$ survives, then $m\eta=\E\sum_x p_x^2$.
+Consequently $m/M\le\eta\le1$, with the lower endpoint attained by
+uniform conditional marginals. At $m\asymp\sqrt n$ the question allows
+a factor of order $\ell^{5/2}$ above this minimum. The criterion
+does not address sequences with $m/\sqrt n\to\infty$.
+
+Independence of the continuations does not make the conditional marginals
+uniform. For example, take a prime table of size five with only slot zero
+occupied and continue twice for one insertion each. Slot one is filled
+from homes zero and one. Each other hole is filled only from its own home.
+Thus the survival probabilities are $3/5,4/5,4/5,4/5$, and the expected
+overlap divided by three is $19/25$, strictly above $3/4$. This example
+illustrates the distinction for a general starting count $M=4$.
+
+\begin{question}[Total work]\label{q:total}
+Is the expected number of probes to fill the table $O(n\log n)$?
+\end{question}
+Summing the fresh-home lower bound in \eqref{eq:main} gives
+$\Omega(n\log n)$. A positive answer would
+give $\Theta(\log n)$ expected successful search time at capacity. It would
+suffice to improve the factor $\ell^2$ in \eqref{eq:main} to $O(\ell)$
+while keeping any fixed positive power of decay on both sides. This
+averaged question could therefore be easier than the first.
+
+\begin{question}[Locality of the original orders]\label{q:locality}
+For the two fixed polynomials does $\E R_m=O(u^2)$ hold at every load?
+\end{question}
+Theorem~\ref{thm:moments} stops just short of this endpoint.
+When $m\le\sqrt n$ the deterministic bound $R_m\le n$ suffices, so
+only the opposite side needs investigation. The result for expanding
+windows in \appref{app:variants} uses randomness absent from the two
+fixed sequences.
+
+\begin{question}[Prescribed layouts]\label{q:layouts}
+For prime squares, how large can $m$ be while every layout has
+$\E_h T=O(n/m)$ with a common constant?
+\end{question}
+Theorem~\ref{thm:layouts} gives this for $m\le n^{1/8}$. Conversely,
+if all holes are consecutive and $m\le n/4$, a positive fraction of
+homes have forward distance at least $n/4$ to the first hole. Those
+homes need $\Omega(\sqrt n)$ probes. Hence one cannot reach
+$m/\sqrt n\to\infty$ by a layout-uniform argument. Determining
+whether a fixed power above $1/8$ is possible would clarify the
+role of higher correlations of translated square prefixes.
+
+\begin{question}[A limiting cost at the center]\label{q:limit}
+For a fixed $\lambda>0$ and $m=\lfloor\lambda\sqrt n\rfloor$, does
+$\E T_m/u$ converge to a finite limit along either family of table
+sizes? If so, do the limits agree?
+\end{question}
+Even a proof of \eqref{eq:target} would leave this question open.
+The number of distinct locations and the frequency of wrapping
+differ between the two orders.

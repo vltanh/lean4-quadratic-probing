@@ -1,0 +1,203 @@
+\section{Prior work}\label{sec:prior}
+
+Table~\ref{tab:prior} puts the expected insertion bounds in the same
+notation. Let $\alpha=1-m/n$ be the occupied fraction. A permutation
+in the table means one fixed permutation translated by the home of
+each key. Here $\alpha_*\simeq0.357403$ is the threshold
+in~\cite[Theorem~1.1]{GPW1}. The cap in the square row includes
+the cost of a linear scan on the exceptional event.
+
+\begin{table}[ht]
+\caption{Selected insertion bounds, with $u=(1-\alpha)^{-1}$.}
+\label{tab:prior}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Offsets & Range & Bound\\
+\midrule
+Kuszmaul and Xi~\cite{KX} & Permutation & $\alpha\le0.089$ & $O(1)$\\
+Guo et al.~\cite{GPW1} & Permutation & $\alpha<\alpha_*$ & $O_\alpha(1)$\\
+Guo et al.~\cite{GPW1} & Squares with cap & $\alpha\le0.3761$ & $O(1)$\\
+Zamir~\cite{Zamir} & Permutation & All loads & $O(u^2\log n)$\\
+Hu et al.~\cite{Hu} & Prime squares & $1<u<\sqrt{\log n}$ & $u^{1+o(1)}$\\
+Guo et al.~\cite{GPW2} & Permutation & All loads & $1+2u^2$\\
+\midrule
+Corollary~\ref{cor:main} & Both orders & All loads & $O(u\ell^2)$\\
+Corollary~\ref{cor:main} & Both orders & \eqref{eq:sharp} & $\Theta_\delta(u)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Coverage and search cost}
+The early literature on quadratic probing asked which locations are
+reachable from a home. Maurer~\cite{Maurer} proposed square offsets
+as a way to escape contiguous clusters.
+Radke~\cite{Radke} studied quadratic residues in scatter storage.
+Hopgood and Davenport~\cite{HD} showed how to obtain full coverage at
+powers of two. Ecker~\cite{Ecker} studied periods of quadratic and
+related searches, and Batagelj~\cite{Bat} treated nonprime sizes.
+A permutation ensures termination. Linear probing illustrates how
+little that says about cost.
+
+For a composite modulus the relevant statistic is the number $N$ of
+distinct squares, including zero. Stangl~\cite{Stangl} studies this
+count for general moduli. For odd squarefree $n$, Kurlberg and
+Rudnick~\cite[\S1]{KR} give $N=\prod_{p\mid n}\frac{p+1}{2}$ and
+study the spacings between successive residues.
+Our obstruction uses only the mean spacing $n/N$. Each hole can serve
+at most $N$ homes before the scan. If $mN\le n/2$, at least half the
+homes have to pay for the entire square sequence. The conclusion holds
+for every layout, regardless of how earlier insertions chose their slots.
+
+The estimate \eqref{eq:target} is the order conjectured in the modern
+literature~\cite{Hu,Smoothed}. We distinguish the uniform question
+from its iterated-limit version. A statement for every fixed free
+fraction as $n\to\infty$ allows the minimum table size to depend on
+that fraction. It need not control insertion with, for example,
+$\lfloor n^{1/3}\rfloor$ holes. The two ranges in \eqref{eq:sharp}
+include such joint limits. They also imply
+$\limsup_{n\to\infty}\E T_m\le C/\e$ when $m/n\to\e>0$, with $C$
+independent of $\e$, along either family of sizes.
+
+\subsection{Benchmarks}
+Drawing independent cells with replacement gives mean $u$. A fresh
+uniform permutation gives mean $(n+1)/(m+1)$, by symmetry of the
+$m+1$ gaps around the marked cells. For a prime table, double hashing draws a uniform
+home and an independent uniform nonzero stride. Guibas and
+Szemer\'edi~\cite{GS} proved asymptotic equivalence with uniform
+probing up to a load of about $0.31$. Lueker and Molodowitch~\cite{LM}
+used a coupling to extend the comparison to every fixed load below one. A fixed quadratic sequence has no independent stride.
+Our coupling in \secref{sec:dense} instead compares different runs of
+the same algorithm.
+
+For linear probing, the classical analysis of Knuth~\cite[\S6.4]{Knuth}
+and Konheim and Weiss~\cite{KW} gives limiting unsuccessful search cost
+$(1+\e^{-2})/2$ for a fixed free fraction $\e$. As $\e$ decreases,
+a uniform home disproportionately often falls inside a long occupied
+run. The fixed-fraction formula cannot be applied all the way to the
+last slot. Flajolet, Poblete and Viola~\cite{FPV} analyzed total
+displacement, obtaining order $n^{3/2}$ in expectation for a full
+linear-probing table. In our setting the analogous total is between
+order $n\log n$ and order $n\log^2 n$, including the successful probes.
+
+\subsection{Greedy insertion and uniform marginals}
+The lower bound in \eqref{eq:main} uses the uniform marginal law of
+each probe. Greedy insertion alone gives a different benchmark.
+Yao~\cite{Yao} proved asymptotic optimality of uniform hashing for
+the \emph{average successful search} at fixed load among greedy schemes.
+This averages over keys inserted at different loads.
+
+For example, take a prescribed final free fraction $\delta$.
+In the parameter range of Theorem~2 of the full version of~\cite{FKK},
+Farach-Colton, Krapivin and Kuszmaul obtain
+$O(\log^2(1/\delta))$ worst-case expected probes per insertion with
+greedy funnel hashing. A probe targets a bucket in a designated level,
+so its address need not be uniform over the table. In a model that
+also permits insertion to depart from the query order, the same
+authors~\cite[Theorem~1.2]{FKKi} obtain constant worst-case expected
+insertion time and constant amortized expected positive query time
+through capacity without moving stored keys. These algorithms therefore
+fall outside the translated orders of \secref{sec:intro}.
+
+\subsection{Counting the witnesses to a collision}
+Kuszmaul and Xi~\cite[Theorem~1]{KX} encoded long insertions by a
+transcript from which a rare witness can be recovered. Counting
+transcripts gives geometric domination through load $0.089$ for fixed
+offset permutations. Their Theorem~2 also treats growing chunks,
+allowing reciprocal free fraction up to a constant times
+$\sqrt{B/\log B}$ for chunk size $B$, with an $O(u^2)$ cost bound.
+Our grouped model counts a whole group as one probe and keeps the
+capacity fixed when asserting matching lower and upper bounds.
+
+Guo, Pettie and Wan~\cite[Theorems~1.1 and~4.1]{GPW1} count labelled
+witness forests. For fixed permutations they obtain geometric domination
+below $\alpha_*$. For squares they exclude trees
+incompatible with the offsets and obtain a constant bound through
+load $0.3761$, with an exceptional probability exponentially small in
+$\sqrt n$. A linear completion cap makes such exceptions negligible
+for the mean. Our counting argument also compares description length
+with probability. It encodes a set of \emph{unfilled} slots, and uses
+the cumulative probability that earlier insertions would have filled
+one of them. This permits the load to approach one.
+
+\subsection{From arbitrary offsets to arithmetic structure}
+Zamir~\cite[Lemma~5.1 and Remark~5.3]{Zamir} bounded the variance of
+the occupied count in a deterministic set $S$ by $\alpha |S|$ for
+symmetric probing at load $\alpha$.
+For distinct fixed shifts this bounds the miss probability by $O(u^2/k)$ at
+length $k$, hence expected cost $O(u^2\log n)$. Guo, Pettie and
+Wan~\cite[Theorem~4.1 and \S5]{GPW2} compare a history with each of
+its one-input deletions. Their recurrence for the probability that $S$
+is full gives a probability at most $\exp(-|S|/(2u^2))$.
+Summing over the prefixes of a fixed permutation gives mean at
+most $1+2u^2$.
+The exponent two is best possible in that class. In \secref{sec:base}
+we extend the comparison to both tails at every occupancy threshold.
+
+The permutation hypothesis deserves attention. Keeping the first
+occurrence of each offset in the completed prime square order preserves
+all placements. The two costs agree through the first $(n+1)/2$
+locations. If they differ, the compressed cost already exceeds $n/2$,
+so the original cost is at most four times the compressed cost.
+Consequently the order bound of~\cite{GPW2} applies with our convention
+as well.
+
+The closest result for prime squares is that of Hu et al.~\cite{Hu}.
+They also allow a scan after $n$ probes. They Poissonize the history
+and use positive association
+to bound the contribution of distinct pairs of free slots. Short
+translated square prefixes have few common points by factorization of
+differences. For longer prefixes their proof also uses estimates on
+modular hyperbolas and intersections of translated square prefixes.
+Their Lemmas~6.3 and~6.5 draw respectively on
+Shparlinski~\cite[Theorem~13]{Shp} and Mak and
+Zaharescu~\cite[Lemma~3.1]{MZ}. Their argument allows earlier keys to
+use a more general fixed order. We retain the covariance argument
+for short prefixes. We average arithmetic multiplicities against the
+covariances by splitting the quadratic sums according to denominator.
+For long prefixes we exploit the fact that the older insertions used
+the same quadratic order. The proof needs both kinds of information.
+
+\subsection{Locality and randomized offsets}
+The maximum cyclic distance reached by a search, its \emph{locality
+radius}, can be large even when its expected probe count is small.
+Zamir~\cite[Theorem~4.1]{Zamir} rules out a uniform $o(u^2)$
+bound on expected locality over all loads without reordering.
+His expanding windows~\cite[Algorithm~1, Lemma~5.5 and Theorem~5.6]{Zamir}
+give $\E T=O(u)$ and a deterministic bound $R=O(T^2)$.
+Bounding $\E R$ by this route requires control beyond the first
+moment. In \appref{app:variants} we obtain every fixed positive moment
+of $T/u$ for those windows. For the unchanged polynomials our all-load
+locality assertion is weaker, covering moments of $R/u^2$ strictly
+below one.
+
+Hu et al.~\cite{Smoothed} study smoothed quadratic sequences and
+priority rules that can move stored keys. In the smoothed quadratic
+model, their Theorem~3.1 and Corollary~3.18 give an $O(\log u)$
+query bound under anti-Robin Hood ordering for
+$C\log n/\sqrt n\le 1/u\le 1/2$. Under Robin Hood ordering their
+Theorem~4.1 and Corollary~5.2 give order $\sqrt u$ for an average
+successful query when $u\ge2$ and $n\ge100u^{20}$. They also analyze
+a random sequence shared across keys. Here the offsets are prescribed
+and keys stay in place.
+
+At the implementation level,
+Go's map code~\cite{Go} uses a triangular progression on a power-of-two
+array of groups. Group probing motivates our cost model in
+\appref{app:variants}. The analysis makes no prediction about elapsed
+time, resizing, deletion policies or the independence of a production
+hash function.
+
+\subsection{Analytic ingredients}
+The transfer argument in \appref{app:transfer} follows the minimax and
+sampling approach to dense model theorems of Reingold, Trevisan,
+Tulsiani and Vadhan~\cite{RTTV}. Our tests may themselves be drawn
+from the random measure being tested. A sequence of bounds on their
+densities permits a comparison with a deterministic sampling law.
+We give the particular exponential-sum and additive-energy estimates
+we need in Appendices~\ref{app:arcs} and~\ref{app:energy}. The latter
+are related to work on reciprocal intervals by Bourgain and
+Garaev~\cite{BG}. We use the classical Weil bound for prime Kloosterman
+sums in \secref{sec:sparse}. The additional prescribed-layout result
+in \appref{app:layouts} uses Bombieri's bound for curves~\cite{Bombieri}.

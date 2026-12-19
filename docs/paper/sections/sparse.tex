@@ -1,0 +1,247 @@
+\section{\texorpdfstring{At most $\sqrt n$ holes}{At most sqrt(n) holes}}\label{sec:sparse}
+Write $q_x(Y)$ for the probability that a fresh key fills $x$ when the
+holes are $Y$. If $x\in Y'\subseteq Y$, then $q_x(Y')\ge q_x(Y)$.
+For $M>m$ let $G=F_M$, $R=M/m$, and define the random variable
+\[
+       \mathcal E_m=\sum_{j=m+1}^{M}\sum_{x\in F_m} q_x(F_j).
+\]
+It measures the cumulative chance of hitting the slots that in fact
+survive. The definition uses future information. Our first step makes
+explicit where it is legitimate to use it.
+
+\subsection{Counting the possible survivors}
+\begin{lemma}[From exposure to cost]\label{lem:list}
+Fix $0<\beta<\gamma<1$. Suppose $M\le\sqrt n$, and $m,R$ exceed
+sufficiently large constants depending only on $\beta,\gamma$. If
+$R^{-c m}\le n^{-3}$ for $c=(\gamma-\beta)/4$, then
+\begin{equation}\label{eq:expose}
+ \E T_m\ll_{\beta,\gamma}u\left(1+\ell^2 R^{-\beta}
+       +\ell^2\Pp(\mathcal E_m<\gamma m\log R)\right).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition only on $G$. For a specified $m$-set $U\subseteq G$ put
+$b_j=\sum_{x\in U}q_x(F_j)$ while $U$ survives. The probability of
+retaining all of $U$ at the next step is $1-b_j$. The indicator of
+survival times the exponential of the sum of $b_j$ over completed steps,
+set to zero after the first loss, is a supermartingale since
+$(1-b_j)e^{b_j}\le1$. Consequently
+\begin{equation}\label{eq:endpoint}
+ \Pp(F_m=U,\ \mathcal E_m\ge\gamma m\log R\mid G)\le R^{-\gamma m}.
+\end{equation}
+We have imposed no condition on future good behavior in deriving this bound.
+
+Use \eqref{eq:rows} for $G$ with failure probability $n^{-6}$. For dyadic
+$u\le t\le n/4$ put $L=t/u$ and $\mu_t=W_t/n$. On this event, for every
+nonempty $V\subseteq G$,
+\begin{equation}\label{eq:two}
+         d_t(V)\ll\frac{m\ell^{3/2}}{|V|L},\qquad
+         \sum_t t d_t(V)\ll\frac{n\ell^2}{|V|}.
+\end{equation}
+Choose $0<\theta<\min(c,1/2)$. A description consists of $J\subseteq U$
+of size at most $\theta m$ and a rule, fixed in advance, giving a list
+$V\subseteq G$ from $G,J$ that contains $U\setminus J$ and has size
+$\le mR^\beta$. For one rule there are at most
+\[
+   \left(\sum_{i\le\theta m}\binom Mi\right)(2eR^\beta)^m
+     \le (eR/\theta)^{\theta m}(2eR^\beta)^m
+     \le R^{(\gamma-2c)m}
+\]
+possible endpoints for large $R$. The second factor bounds the choices of
+$m-i\ge m/2$ further slots. By \eqref{eq:endpoint}, even $O(\ell)$ rules
+together cost $O(n^{-5})$ in probability on the high-exposure event.
+
+\paragraph{Single lengths.}
+Let $H_t(J)$ be the homes whose first $t$ probes miss $J$.
+For $1\le L\le\ell^3$, suppose
+\begin{equation}\label{eq:badshort}
+      p_t(U)> e^{-c_1 L}+C_1\ell^{3/2}/(L R^\beta)
+\end{equation}
+with $c_1$ small and $C_1$ large. Begin with $J=\varnothing$. Add
+$x\in U\setminus J$ whenever $x-S_t$ covers at least a $\mu_t/2$
+fraction of $H_t(J)$. Since $\mu_t\gg L/m$, the first term in
+\eqref{eq:badshort} forces termination before $\lfloor\theta m\rfloor$
+choices for sufficiently large $m$. At termination list every slot of $G$
+failing this test. If the list $V$ is nonempty, the mean of $Z_t(V,h)$ over
+$H_t(J)$ is less than $|V|/(2n)$ since $g_t\le\one_{S_t}$. Jensen gives
+$d_t(V)\ge p_t(J)/4$. Thus $|V|\le mR^\beta$ by \eqref{eq:two} and
+\eqref{eq:badshort}. Outside the described endpoints, summing $t$ times
+the right side of \eqref{eq:badshort} costs
+$O(u(1+\ell^{3/2}R^{-\beta}\log\ell))$.
+
+\paragraph{One description for all longer lengths.}
+Let $\mathcal K$ be the remaining dyadic lengths with $L>\ell^3$.
+Begin with any $\lfloor\theta m/2\rfloor$ members of $U$ as $J$. They
+count toward the description. By \eqref{eq:two},
+\[
+         \sum_{t\in\mathcal K}p_t(J)\ll_\theta
+                    \sum_{L>\ell^3}\ell^{3/2}/L=o(1).
+\]
+Suppose $W(U)>u(1+C_2\ell^2R^{-\beta})$, where
+\[
+ W(J)=\sum_{t\in\mathcal K} t p_t(J),\qquad
+ C_J(x)=\sum_{t\in\mathcal K}t\,\E_h
+           [\one_{H_t(J)}(h)A_t(x-h)] .
+\]
+Add a member $x\in U\setminus J$ whenever $C_J(x)\ge W(J)/(2n)$.
+Each addition decreases the \emph{unweighted} sum by at least a constant
+times $C_J(x)$ since $t A_t\ll\one_{S_t}$. As $W(J)\ge W(U)>u$,
+this decrease is $\Omega(1/m)$, allowing only $o(m)$ further additions.
+The remaining slots lie in $V=\{x\in G:C_J(x)<W(J)/(2n)\}$.
+For nonempty $V$ sum these inequalities, then use Cauchy--Schwarz over
+both lengths and homes to get
+\[
+ \frac{W(J)}2 <
+   \sum_{t\in\mathcal K}t\,\E_h\left[\one_{H_t(J)}(h)
+             \left(1-\frac{n Z_t(V,h)}{|V|}\right)\right]
+ \le \sqrt{W(J)\sum_{t\in\mathcal K}t d_t(V)} .
+\]
+By \eqref{eq:two}, $|V|\ll n\ell^2/W(J)\le mR^\beta/C_2$ up to an
+absolute constant. Take $C_2$ large. Only the unordered final $J$ must
+be recorded. Its starting subset and the order of additions are immaterial.
+
+Outside these descriptions the dyadic cost is $O(u(1+\ell^2R^{-\beta}))$.
+As before, monotonicity covers the scan and lengths below the first dyadic
+cost $O(u)$. All exceptional events concern the old table and history.
+Apply Corollary~\ref{cor:layout} with the $2n$ cap on its failure event,
+giving \eqref{eq:expose}.
+\end{proof}
+
+\subsection{Competition between early and late probes}
+For two fixed smooth nonnegative weights $w_1,w_2$ of positive integral
+supported in $(-2,2)$, form the functions $g_{i,t}$ as in
+\secref{sec:fourier}, using all integer indices of the polynomial.
+Write $W_{i,t}=\sum_x g_{i,t}(x)$ and define the uncentered kernel
+\begin{equation}\label{eq:K}
+ K_t(d)=\frac n{W_{1,t}W_{2,t}}\sum_x g_{1,t}(x+d)g_{2,t}(x).
+\end{equation}
+The following technical estimate is proved in \appref{app:arcs}. Its
+two-set formulation will also be useful at the center.
+
+\begin{proposition}[Off-diagonal incidence]\label{prop:incidence}
+Let $2\le Y\le\ell^{C_*}$ for a fixed $C_*$, let $\sqrt n\le t\le n/4$
+and set $H=t^2/n$. Suppose $B_1,B_2$ are random sets, each marginally
+distributed as $F_{j_i}$ with $j_i\le C\sqrt n$, with arbitrary dependence.
+For every fixed $B,\varepsilon>0$, except with probability $O(Y^{-B})$,
+simultaneously for $U\subseteq B_1,V\subseteq B_2$ of sizes at least
+$\sqrt n/Y$,
+\begin{equation}\label{eq:mix}
+ \left|\frac1{|U||V|}\sum_{x\in U,y\in V:\ x\ne y}K_t(x-y)-1\right|
+                    \ll Y^\varepsilon/H+Y^{-B}.
+\end{equation}
+The same bound holds for the expected supremum of the absolute error,
+taking an empty supremum as zero.
+\end{proposition}
+
+Put $X=1/a=\sqrt n/m$. Take $X$ sufficiently large but
+$X\le\ell^{C_*}$. Choose
+\[
+    0<r<1,\qquad 0<\beta<\gamma<\gamma_1<1/2,
+        \qquad r\beta>\kappa,
+    \qquad M=\lfloor m X^r\rfloor.
+\]
+At any $m\le j\le M$ take $t=\lfloor n/j\rfloor$. Then
+$H\gg X^{2(1-r)}$. Apply \prop{prop:incidence} with $Y=X$,
+$B_1=B_2=F_j$, $\varepsilon<2(1-r)$ and $B=8$. The relative error
+tends to zero as $X$ increases.
+
+\paragraph{Ordering the competitors.}
+Divide $[0,1)$ into $b$ equal intervals, with $b$ a large fixed integer.
+Choose for each a fixed smooth nonnegative majorant of its indicator,
+supported in $(-2,2)$ and of integral at most $(1+\zeta)/b$.
+For $U\subseteq F_j$ with $|U|=m$, there are $mt$ candidate wins
+$(x,i)$ from home $x-p_i$, $x\in U$, $0\le i<t$. Such a win is lost
+only if $x-y=p_i-p_l$ for some $y\in F_j$, $l<i$. Necessarily $x\ne y$.
+Use \eqref{eq:mix} on $U,F_j$ for the $b(b+1)/2$ pairs of intervals
+where the block of $i/t$ is at least as late as that of $l/t$. Since
+$W_{i,t}/t$ tends to the corresponding integral, at most
+\[
+              (1+o(1))\frac{mjt^2}n\,
+               \frac{(1+\zeta)^2(b+1)}{2b}
+\]
+candidates are lost, even counting multiple blockers. Choose $b$ large
+and $\zeta$ small so the coefficient is strictly below $1-\gamma_1$.
+The surviving wins have distinct homes, hence
+\begin{equation}\label{eq:hit}
+               \sum_{x\in U} q_x(F_j)\ge\gamma_1 m/j .
+\end{equation}
+
+Starting at $m$, increase $j$ by a factor $1+\zeta'$ rounded up,
+shortening the last step to end at $M$. Choose $\zeta'$ so
+$\gamma_1/(1+2\zeta')>\gamma$. Use \eqref{eq:hit} at each upper
+endpoint. For smaller $j$ in its interval take $U=F_m$ and use
+monotonicity of $q_x$. There are $O(\log X)$ endpoints, so except with
+probability $O(X^{-5})$,
+$\mathcal E_m\ge\gamma m\log R$ by harmonic summation. Here
+$\sum_{j=m+1}^M 1/j=\log R+O(1/m)$ and the constants have strict
+slack. Since $R\asymp X^r$ and $m\ge\sqrt n/\ell^{C_*}$,
+\lem{lem:list} proves \eqref{eq:main} in this range. Bounded $X$ is
+covered by Corollary~\ref{cor:layout}.
+
+\subsection{Farther below the square root}
+We record the remaining arithmetic estimate separately. Here it is enough
+to have a small positive constant in the exposure bound.
+\begin{proposition}\label{prop:far}
+There are absolute constants $C_*,\gamma_0>0$ such that for
+$n^{0.24}\le m\le\sqrt n/\ell^{C_*}$ one may take
+$M=\lfloor m\ell^{A_0}\rfloor\le\sqrt n$, for a constant $A_0$ with
+$A_0\gamma_0>8$, so that, except with probability $n^{-6}$, every
+$U\subseteq Y\subseteq F_M$ with $|U|=m$ satisfies
+$\sum_{x\in U} q_x(Y)\ge\gamma_0 m/|Y|$.
+\end{proposition}
+The proof in \appref{app:energy} uses the additive energy of modular
+inverses. Summing the assertion with $Y=F_j$ proves the exposure
+condition with $\gamma=\gamma_0/2$. In \lem{lem:list} take
+$\beta=\gamma_0/4$. Then $\ell^2 R^{-\beta}=O(1)$.
+
+For $m<n^{0.24}$ take $M=\lfloor n^{0.245}\rfloor$. We give the
+short argument since this range also explains the role of the modulus.
+For $d\ne0$ and $t\le n/4$, the number of ordered pairs $0\le i,l<t$
+with $p_i-p_l=d\pmod n$ is
+\begin{equation}\label{eq:pair}
+               O(t^2/n+\sqrt n\,\ell^2).
+\end{equation}
+For prime squares and $i>l$, take $x=i-l$, $y=i+l$. Enlarge their range
+to $1\le x,y\le2t$ and count $xy=d\pmod n$, as in~\cite{Hu}.
+For triangles take $x=i-l$, $y=i+l+1$, so $xy=2d\pmod{2n}$ and the
+factors have opposite parity. Write $d=2^v d'$ with $d'$ odd in
+$[1,n)$, $q=n/2^v$, $D=2n/q$. One factor is odd, the other is $Db$
+with $b$ odd. We may count $b\le2t/D$, $z\le2t$ positive with
+$z\equiv d'\bar b\pmod q$, where the bar denotes the modular inverse.
+Sorting the two factors recovers their order. For the other direction
+replace $d$ by $-d$.
+
+In either rectangle with sides $P\le q$, $Q$ and unit right-hand side
+$c$ modulo $q$, the count is at most
+$PQ/q+O(\sqrt q\log^2(2q))$. Indeed the zero mode for the second
+variable contributes at most $PQ/q$. A nonzero mode $a$ has coefficient
+$O(1/|a|_q)$, with $|a|_q=\min(a,q-a)$ for $1\le a<q$, even if $Q>q$.
+Complete the first interval in Fourier series at cost $O(\log(2q))$ in
+absolute coefficients. The resulting sums
+$\sum_{b\bmod q}^{*} e((ac\bar b+hb)/q)$ are
+$O(\sqrt{q\gcd(a,q)})$ by the prime Weil bound~\cite[Corollary~11.12]{IK}
+or the elementary prime-power argument below. The sum of
+$\sqrt{\gcd(a,q)}/|a|_q$ is $O(\log(2q))$ for a prime or a power of two,
+by grouping the latter by the valuation of $a$. This proves \eqref{eq:pair}.
+
+For clarity, in the power-of-two sum remove the common divisor $g$ of
+both coefficients and $q$, multiplying the reduced sum by $g$.
+At modulus $2^s$ with reduced coefficients $A,B$, at least one odd, put
+$l=\lfloor s/2\rfloor$. Group the variable as $z+2^{s-l}h$.
+Expanding its inverse modulo $2^s$ forces $Bz^2=A\pmod{2^l}$ and
+contributes $2^l$ per eligible odd $z\bmod 2^{s-l}$. For $l\ge1$
+both coefficients must be odd. There are at most four roots modulo
+$2^l$, since a quotient of roots squares to one, and at most two lifts
+per root. The case $s=1$ is immediate. This gives $O(\sqrt{qg})$.
+
+Take $t=\lfloor c_0 n/j\rfloor$ with $2\le j\le M$ and $c_0>0$ a
+small absolute constant. Then $t^2/n\gg n^{0.51}$ with the implicit
+constant depending on $c_0$. For any layout of $j$ holes and any one
+hole, at most $O(jt^2/n)$ of its $t$ candidate homes encounter a
+competitor. The implicit constant can be taken absolute for sufficiently
+large $n$. At least $t/2$ wins remain, giving a filling probability
+$\ge c_0/(4j)$. Apply \lem{lem:list} with $\gamma=c_0/8$ and
+$\beta=c_0/16$. Its numerical conditions hold for all $m$ above a
+sufficiently large constant since $R\gg n^{0.005}$. For bounded $m$
+use $T_m\le2n$. This completes the proof of \thm{thm:main}, subject to
+the technical estimates proved below.

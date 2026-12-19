@@ -1,0 +1,184 @@
+\section{Groups, arbitrary sizes and randomized probes}\label{app:variants}
+We give the extensions separately to specify exactly what changes in
+the model. The table has $n$ groups of $b\ge1$ slots each. We count
+one probe per group inspected. The first group with space receives
+the key. After $s<bn$ insertions put $\e=1-s/(bn)$, $u=1/\e$ and
+let $T,R$ denote the number of probes and the largest cyclic distance
+from the home in group units.
+
+\subsection{A fixed-set estimate for symmetric probing}
+Each key may have its own random sequence of shifts, independent of
+its uniform home. The records consisting of home and shifts are
+independent and identically distributed across keys. As before, the
+sequence must find a nonfull group almost surely whenever one exists.
+There is no independence requirement among shifts of the same key.
+
+\begin{proposition}\label{prop:groups}
+For any deterministic set of $d\ge1$ groups and $z>0$, the occupied
+count $X$ satisfies
+\[
+ \Pp(|X-sd/n|\ge z)\le 2\exp(1-z^2/(4bd)),\qquad
+ \Pp(X\ge bd-\e bd/2)\le \exp(1-\e^2bd/8).
+\]
+In particular $\E|X-sd/n|^r\ll_r(bd)^{r/2}$ for every fixed $r>0$.
+\end{proposition}
+\begin{proof}
+Skipping one input gives a coordinatewise smaller load vector with
+total difference one. A later key can move the discrepancy to another
+group only if it fits in the group with the discrepancy in the smaller
+run and fails there in the larger run. Expose the full records in
+\lem{lem:disc}, with $p=d/n$, capacity $bn$ and test capacity $bd$.
+The two recurrences are unchanged. Replacing the denominator $n$ in
+the two integral comparisons by $bn$ gives lower and upper exponents
+$-z^2/(4bd)$ and $1-z^2/(2bd)$, respectively. Integrate the tail.
+\end{proof}
+
+\subsection{The unchanged polynomials on general moduli}
+\begin{theorem}\label{thm:general}
+For every integer $n$ use either polynomial and, if needed, a linear
+scan from home after $n$ probes. For fixed $b$, $0<r<2$ and $\delta>0$,
+\[
+ \E R^{r/2}\ll_{b,r}u^r,\qquad
+ \E T^r\ll_{b,r,\delta}u^r\quad\text{if } n\ge u^{2+r+\delta}.
+\]
+In particular $\E T=\Theta_{b,\delta}(u)$ if $n\ge u^{3+\delta}$.
+\end{theorem}
+\begin{proof}
+We detail the changes to the proof of \prop{prop:short}. Up to
+$k_0=\lfloor\sqrt{n/2}\rfloor$ the polynomial values are distinct as
+integers in $[0,n)$, regardless of $n$. The local kernel of
+\lem{lem:bands} uses integer differences only. Poissonize at mean $s$
+and take $F_x$ to be the free fraction of group $x$. The sum of the
+$F_x$ is $(bn-N)_+/b$, so $f\le\e+1/\sqrt{bn}$ and the covariance sum
+is at most $1/b$. The same monotone construction gives association.
+Proposition~\ref{prop:groups} and the Poisson lower tail give
+\eqref{eq:poidisc} for these fractions, with exponent $-cbz^2/|S|$.
+To prove \eqref{eq:thin} use independent uniforms to generate
+indicators with conditional means $b_x F_x$ for the test weights
+$b_x$ in that proof. The indicators are associated by monotonicity
+and the distinct-pair covariance formula is unchanged. All other
+steps in the local argument apply, giving \eqref{eq:short} and the
+radius assertion as in \thm{thm:moments}.
+
+Suppose $n\ge u^{2+r+\delta}$. We may take $n$ large. Choose
+$2/(2+r+\delta)<a'<1$, $J=\lfloor n^{a'}\rfloor$ and
+$H=\lceil 100u^2\log(2u)\rceil$. For $k_0<k\le J$ the number of
+ordered pairs of different indices below $k$ giving any specified
+difference modulo $n$ is $O_\gamma(k^\gamma(1+k^2/n))$. Factor each
+nonzero integer lift as in \lem{lem:bands}, including lifts of the zero
+residue. Take $0<\gamma<\min(1/a'-1,\delta/4)$. At residue zero this
+is $o(k)$, so the prefix has at least $k/2$ distinct groups.
+Use unit weights there in \eqref{eq:thin}, the difference bound and
+the covariance sum. This gives
+\[
+ \Pp(T>k)\ll_\gamma e^{-k/(16u)}+u^2 k^\gamma/n.
+\]
+With weights $O_r(k^{r-1})$ its cost through $H$ is
+$O_{r,\gamma}(u^r+u^2H^{r+\gamma}/n)=O_{r,\delta}(u^r)$
+since $2\gamma<\delta$.
+Through $k_0$ use the short-prefix estimate, with $\rho<2-r$.
+For $k>\max(k_0,H)$ up to $J$, the full-set upper tail from the
+proof of \prop{prop:groups} gives $\exp(1-k/(4u^2))$.
+Its weighted sum is $O_r(u^r)$ by the choice of $H$. Beyond $J$
+use monotonicity at $J$ and $T\le2n$, since $J/u^2$ grows polynomially.
+A fixed probe sees a nonfull group with probability at most $b/u$,
+giving the lower bound for fixed $b$.
+\end{proof}
+
+\subsection{Expanding windows}
+\begin{theorem}\label{thm:windows}
+For the expanding windows of Zamir~\cite[Algorithm~1]{Zamir} at every
+load, $\E T^r\ll_r u^r$ and $\E R^{r/2}\ll_r u^r$ for every fixed
+$r>0$, with fixed window constants. In particular
+$\E T=O(u)$ and $\E R=O(u^2)$ simultaneously.
+\end{theorem}
+\begin{proof}
+At scales $k=2,4,8,\ldots$ make $\lceil ak\rceil$ fresh uniform
+draws with replacement in the window of $\lceil Ak^2\rceil$ groups
+starting at the home, with $a,A>0$ fixed. Once this length reaches
+$n$, sample the whole table until success. All draws may be made
+in advance. One may also probe the home first.
+
+For a local window of length $W$, \prop{prop:groups} puts at least
+$\e W/2$ nonfull groups in it except with probability
+$\exp(1-b\e^2 W/8)$. Condition on the home, independent of the table.
+The probability that the entire preassigned phase misses is at most
+\[
+             \exp(1-b\e^2 W/8)+\exp(-a\e k/2).
+\]
+We have imposed no condition on reaching this phase. Reaching scale
+$k>2$ requires missing the preceding phase. Thus the last scale $D$
+reached satisfies $\Pp(D\ge k)\ll e^{-c\e k}$ on the dyadic grid.
+The local phases cost $O(D)$ probes. The global cost, when incurred,
+is dominated by a geometric variable of parameter $\e$, since at least
+an $\e$ fraction of groups have space. The radius is $O(D^2)$ even
+in a global phase since then $n\le\lceil AD^2\rceil$. Dyadic summation
+proves both assertions. If radius is measured from the first actual
+probe, the triangle inequality costs at most a factor two. An
+unsuccessful query uses the insertion sequence of a fresh key. A
+successful query for a fixed earlier key replays that key's probes
+at its insertion, when the reciprocal free fraction was at most $u$.
+\end{proof}
+
+\subsection{One sample per gap with a short random record}
+\begin{proposition}\label{prop:jitter}
+For $n=2^w$, a randomized rule using one home and six independent
+$2w$-bit words per key has $\E T^2=O(u^2)$ and $\E R=O(u^2)$ for all
+loads. It uses one offset per gap between consecutive triangular
+numbers. The analogous construction works for square gaps.
+\end{proposition}
+\begin{proof}
+Put $q_i=i(i+1)/2$. Probe offsets $q_i$ for $0\le i<\min(16,n)$. For larger tables partition the remaining indices $i<n$ into phases $k\le i<2k$, $k=16,32,64,\ldots,n/2$. In a phase use
+\[
+ r_i=q_i+\left\lfloor\frac{(i+1)U_i}{2k}\right\rfloor,\qquad
+ U_i=\left\lfloor\frac{(A(i-k)+B)\bmod(2k^2)}{k}\right\rfloor.
+\]
+If all $n$ probes miss, scan once from home. The offsets are added to the home modulo $n$. Generate three independent uniform pairs $(A,B)$ per key, each coefficient having $2w$ random bits. Cycle through these pairs in successive phases. The home uses $w$ separate bits. Lists for different keys are independent. Only seven machine words are needed when a word holds $2w$ bits.
+
+\paragraph{Pairwise independence in one phase.}
+Each $U_i$ is uniform on $\{0,\ldots,2k-1\}$. Given the entire residue for $i$, the slope $A$ is still uniform. For $i\ne j$, the residue at $j$ is therefore uniform on a coset modulo $g=\gcd(|j-i|,2k^2)$. Since $g$ divides $k$, each block of $k$ residues contains the same number of points in this coset. This proves pairwise independence of the outputs. Each integer in the gap $[q_i,q_{i+1})$ has probability at least $1/(2k)$.
+
+\paragraph{Three consecutive phases.}
+Fix the table and home. The phase gaps partition an interval of length $L=(3k^2+k)/2$. If $L<n$, \prop{prop:groups} gives at least $\e L/2$ nonfull groups in the interval except on an event of probability at most $e\exp(-b\e^2 L/8)$ over the table and home. If $L\ge n$, each group occurs at least $\lfloor L/n\rfloor\ge L/(2n)$ times, so the same density holds deterministically counting repetitions.
+
+On a good interval the number $Z$ of would-be hits has conditional mean at least $\e L/(4k)$ and variance at most its mean, by pairwise independence. Thus a phase misses with probability at most $\min(1,4k/(\e L))$. Three consecutive phases use independent pairs conditional on the table and home. For $k\ge128$, apply the product bound to phases $k/8,k/4,k/2$, adding the three exceptional probabilities. This gives
+\[
+ \Pp(T>k)\le C\min\{1,(\e k)^{-3}\}
+ \quad\text{for dyadic } k\le n,
+\]
+enlarging $C$ for smaller $k$. The bound includes entry into the final scan at $k=n$. Since $T\le2n$, dyadic summation gives
+\[
+ \E T^2\le 1+4\sum_{k=1,2,4,\ldots,n} k^2\Pp(T>k)=O(\e^{-2}),
+\]
+by splitting at $k=1/\e$. Hence $\E T=O(\e^{-1})$ and $\E R=O(\e^{-2})$ because $R\le T^2$.
+
+\paragraph{Square version.} Keep the same phases. Use $q_i=i^2$, define $U_i$ by reducing the affine expression modulo $4k^2$ before division by $k$, and add $\lfloor(2i+1)U_i/(4k)\rfloor$ in each gap. Use the final scan even for small tables. The proof uses $L=3k^2$ and $R\le T^2$.
+\end{proof}
+
+\paragraph{A finite comparison.}
+Table~\ref{tab:diagnostics} reports unsuccessful lookups in the
+group-count simulator accompanying this paper. Each capacity and load
+uses 32 tables of 32,768 groups, with 4,096 queries per table.
+The methods share the same input words within each trial generated
+by \texttt{mt19937\_64} with seeds 918273645 through 918273676.
+The gap rule used triangular gaps. The means are close for the two
+quadratic variants in these examples. The experiment measures group
+probes, excludes the arithmetic cost of generating them and supports
+no inference about a speed advantage.
+\begin{table}[ht]
+\caption{Mean group probes per fresh unsuccessful lookup.}\label{tab:diagnostics}
+\centering
+\begin{tabular}{ccrrr}
+\toprule
+Capacity & Load & Linear & Triangular & One per gap\\
+\midrule
+1 & $7/8$ & 31.6628 & 9.6233 & 9.5620\\
+1 & $31/32$ & 470.8068 & 38.3577 & 38.0793\\
+1 & $127/128$ & 4085.1877 & 135.7011 & 134.8026\\
+\addlinespace
+8 & $7/8$ & 4.7302 & 2.9339 & 2.9335\\
+8 & $31/32$ & 62.1707 & 11.2414 & 11.1543\\
+8 & $127/128$ & 830.1832 & 41.5158 & 41.1339\\
+\bottomrule
+\end{tabular}
+\end{table}

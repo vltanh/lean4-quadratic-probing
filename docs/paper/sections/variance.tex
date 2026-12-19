@@ -1,0 +1,137 @@
+\section{Summing the variance over probe lengths}\label{sec:fourier}
+Write $e(y)=\exp(2\pi i y)$ and
+$\widehat f(\xi)=\sum_x f(x)e(\xi x/n)$. Fix a smooth function
+$0\le w\le1$ supported in $(1/8,1/4)$ and positive on an interval. For
+$t_0\le t\le n/4$, with $t_0$ a sufficiently large fixed power of two, let
+\[
+ g_t(x)=\sum_{i:p_i\equiv x\bmod n}w(i/t),\quad W_t=\sum_xg_t(x)\asymp t,
+ \quad A_t=g_t/W_t,\quad f_t=A_t-1/n.
+\]
+Only the first $t$ probes contribute, and $g_t\le1$. For integer $t$
+write $S_t=\{p_i:0\le i<t\}$ and $p_t(U)$ for the fraction of homes
+whose first $t$ probes miss $U$. We use the argument $U$ to distinguish
+this probability from the offset $p_t$.
+Define
+\[
+ R_t(d)=\sum_x A_t(x)A_t(x+d),\qquad
+ D=\sum_{t} t(R_t-1/n),
+\]
+where an unqualified sum over $t$ in this section uses the powers of two
+from $t_0$ to $n/4$. All assertions below allow $n$ sufficiently large.
+For any real vector $v$, direct expansion gives
+\begin{equation}\label{eq:joint}
+ \sum_t t\,\E_h\left|\sum_x v(x) f_t(x-h)\right|^2
+              =\frac1n\sum_{x,y}v(x)D(y-x)v(y).
+\end{equation}
+In particular lengths can be dropped on the left before applying a bound
+on the full quadratic form.
+
+\begin{proposition}[Fourier estimates]\label{prop:fourier}
+For either order,
+\begin{align}
+ \max_{\xi\ne0}|\widehat A_t(\xi)|&\ll\sqrt n/t,\qquad
+ \|R_t-1/n\|_2\ll\sqrt\ell/t
+                  &&(\sqrt n\le t\le n/4),\label{eq:single}\\
+ \|D\|_2^2&=\frac1n\sum_{\xi\ne0}
+              \left(\sum_t t |\widehat A_t(\xi)|^2\right)^2
+              \ll \ell^2.\label{eq:multiscale}
+\end{align}
+The first line includes all integer lengths in its range.
+\end{proposition}
+
+\begin{proof}
+We use the elementary quadratic sum estimate proved in
+\lem{lem:gauss} below. For $\theta=\xi/n=b/q+\alpha$ reduced at the
+rational center, $q\le t$, $|\alpha|\le1/(qt)$, it gives
+\begin{equation}\label{eq:dir}
+ |\widehat A_t(\xi)|\ll t^{-1/2}
+       +\frac{\chi(q)}{\sqrt{q(1+t^2|\alpha|)}} ,
+\end{equation}
+where $\chi(q)=0$ for an even denominator in the triangular model and
+one otherwise. For $\xi\ne0$ the second term at exact equality is absent.
+In the prime case the denominator would be $n>t$. In the dyadic case it
+is even. Write $v=q\xi-bn$ and $H=t^2/n$. For $v\ne0$ the squared
+denominator in \eqref{eq:dir} is $q+H|v|$. If $H\ge1$, then
+$|\widehat A_t(\xi)|^2\ll 1/H$, and for $1\le z\le n/t$,
+\begin{equation}\label{eq:count}
+    \#\{\xi\ne0: |\widehat A_t(\xi)|^2>C/(Hz)\}\ll H z^2
+\end{equation}
+for large enough $C$. Indeed $q\ll Hz$, $0<|v|\ll z$ and the common
+divisor of $q,n$ divides $v$ and counts the lifts of each admissible
+residue. Thus there are $O(z)$ choices per denominator. Summing fourth
+powers by dyadic $z$, with the remaining $n$ terms of size $O(t^{-2})$,
+gives $\sum_{\xi\ne0}|\widehat A_t(\xi)|^4\ll\ell/H$.
+Parseval proves \eqref{eq:single}. This proof also works for any fixed
+nonnegative smooth weight of positive integral supported in $(-2,2)$,
+allowing all integer indices of the polynomial.
+
+\paragraph{Pairing long and short lengths.}
+For a nonzero frequency write $\xi/n=c/N$ in lowest terms. Put
+\[
+ \mathcal A_s^*(c,N)=\sup_{q\ge1,\ b\in\Z,\ qc\ne bN}
+          \frac{s}{q+(s^2/N)|qc-bN|}.
+\]
+Here and below the denominators $q$ are integers.
+Equation~\eqref{eq:dir} bounds $t|\widehat A_t(\xi)|^2$ by
+$O(1+\mathcal A_t^*(c,N))$. If $c'$ is the inverse of $c$ modulo $N$, then
+\[
+         \mathcal A_t^*(c,N)=\mathcal A_{N/t}^*(c',N).
+\]
+Indeed interchange $q$ and $r=|qc-bN|$ in the positive pairs with
+$r\equiv\pm qc\pmod N$. This preserves the score since
+$t/(q+t^2r/N)=(N/t)/(r+Nq/t^2)$. Terms with $N/t<1$ have bounded
+geometric sum.
+
+For $1\le s\le\sqrt N$ put $\mathcal A_s(\theta)=\sup_{q\ge1,a\in\Z} s/(q+s^2|q\theta-a|)$, including exact rational approximations. For $|\theta-c/N|\le 1/(2N)$,
+\[
+                  \mathcal A_s^*(c,N)\le 2\mathcal A_s(\theta),
+\]
+since the denominator increases by at most $q/2$. For any finite geometric progression $\mathcal S\subset[1,\sqrt N]$ of ratio two we claim
+\[
+      \int_0^1 \left(\sum_{s\in\mathcal S} \mathcal A_s(\theta)\right)^2
+                  d\theta\ll\log^2(2N).
+\]
+
+\paragraph{Counting intersections.}
+For dyadic $x\ge1$, the event $\mathcal A_s\ge x$ is covered by intervals around reduced fractions $a/q$, $q\le s/x$, of radius $d_q=1/(qsx)$ on the circle. Reducing a fraction improves its score. The event has measure $O(1/x^2)$ by summing lengths. Take $s\le t$ in $\mathcal S$, and a second threshold $y$ with intervals around $b/r$, $r\le t/y$, of radius $d'_r=1/(rty)$.
+
+For distinct centers modulo one, at fixed $q,r$ the number of intersecting pairs is $O(qr(d_q+d'_r))$. Indeed the nonzero difference numerators $ar-bq$ modulo $qr$ must be multiples of $\gcd(q,r)$ within circular distance $qr(d_q+d'_r)$ of zero. Each has at most $\gcd(q,r)$ preimages. Multiplying by $2\min(d_q,d'_r)$ and summing over $q,r$ gives $O(1/(x^2y^2))$.
+
+Equal reduced centers have $r=q$. Their contribution is at most
+\[
+ C\min(s/x,t/y)\min(1/(sx),1/(ty))
+       \ll \min\{x^{-2},y^{-2},s/(txy)\}.
+\]
+Expand the product of $\mathcal A_s,\mathcal A_t$ using $\mathcal A_s\le 1+2\sum_{x\le s} x\one_{\mathcal A_s\ge x}$ with dyadic $x$, and likewise for $t$. The single sums and distinct-center terms cost $O(1)$. For $x=2^i,y=2^j$, the equal-center terms after weighting cost $O(\min(2^{-|i-j|},s/t))$. With $d=\log_2(t/s)$ they total $O(\log(2N)(1+d)2^{-d})$. Summing over $s,t$ proves the integral estimate.
+
+Integrate on the disjoint grid cells about $c/N$, using the inverse relation on the long scales and inversion as a permutation of units. For each $N$ the sum of the squared sums of $\mathcal A_t^*$ over reduced numerators is $O(N\log^2(2N))$. Here the short and inverted scales are two separate progressions. Now $\sum_{N\mid n}N\le2n$ in either model, and the constant terms in the score bound cost $O(n\ell^2)$. This proves \eqref{eq:multiscale}.
+\end{proof}
+
+\begin{corollary}[Conditional cost and subsets]\label{cor:layout}
+Fix $B>0$. With failure probability at most $n^{-B}$ the following
+hold simultaneously at every load. First,
+$\E_h T(F_m,h)\ll_B u\ell^2$. Second, if $G=F_M$ and
+$\varnothing\ne V\subseteq G$, write
+\[
+    Z_t(V,h)=\sum_{x\in V} A_t(x-h),\qquad
+    d_t(V)=\frac{n^2}{|V|^2}\Var_h Z_t(V,h).
+\]
+Then
+\begin{equation}\label{eq:rows}
+ d_t(V)\ll_B\frac{(M/\sqrt n+\ell)\sqrt\ell\, n}{t|V|}
+       \quad(t\ge\sqrt n),\qquad
+ \sum_t t d_t(V)\ll_B\frac{n(M/\sqrt n+\ell)\ell}{|V|}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+The relative variance is $n|V|^{-2}\sum_{x,y\in V}(R_t(y-x)-1/n)$.
+For each of $K=R_t-1/n,D$, apply \eqref{eq:weighted} to all translates
+of $|K|$. The sum of each such row on $G$ is
+$O_B((M/\sqrt n+\ell)\|K\|_2)$ by Cauchy--Schwarz.
+Use \prop{prop:fourier} and \eqref{eq:joint}. For $V=F_m$ itself,
+apply \eqref{eq:weighted} to the \emph{signed} rows of $D$, whose
+mean is zero, to obtain $\sum_t t d_t(F_m)\ll_B u\ell^2$ for all $m$.
+Since $p_t(V)\le d_t(V)$ by Chebyshev, the first assertion follows by
+summing the tail in dyadic blocks. The last length exceeds $n/8$, so it
+covers the remaining cost up to $2n$ at a factor at most sixteen.
+\end{proof}

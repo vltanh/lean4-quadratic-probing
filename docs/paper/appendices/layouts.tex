@@ -1,0 +1,139 @@
+\section{The cost for a prescribed set of holes}\label{app:layouts}
+Here $T=T(U,h)$ for a deterministic $m$-set $U$ and only the home is
+random. We record a distinction between the two orders.
+\begin{theorem}\label{thm:layouts}
+For prime square probing, every layout satisfies
+\[
+ \E_h T\ll n^{3/4}+u\bigl(1+\log_+(m/n^{1/8})\bigr),
+ \qquad \log_+ z=\max\{0,\log z\}.
+\]
+For triangular probing every layout satisfies
+$\E_h T\ll u\log(2m)+n^{3/4}\ell$.
+For infinitely many $m$ and all sufficiently large powers of two $n$
+depending on $m$, there are triangular layouts with
+$\E_h T\gg u\log m$.
+\end{theorem}
+Each of these layouts can occur by placing the earlier keys directly
+at distinct homes. This observation gives no useful lower bound on
+the probability of the layouts. We prove the three assertions in turn.
+
+\subsection{Prime squares}
+Fix an arbitrary set $A\subseteq\mathbb F_p$ with $|A|=m$, for an odd prime $p=n$. The only randomness in this section is the next home $h$. For $1\le k\le(p+1)/2$ put $s=\lfloor(k+1)/2\rfloor$ and define, using convolution on $\mathbb F_p$,
+\begin{equation*}
+    w_j=\frac1s\#\{0\le a,b<s:a+b=j\},\qquad
+    Y_x(h)=\sum_{j\bmod p} w_j\one_{h+j^2=x}.
+\end{equation*}
+The weights are in $[0,1]$, have sum $s$, and are supported on $\{0,\ldots,k-1\}$. Squares are distinct there, so $0\le Y_x\le1$ and
+\begin{equation*}
+   Y_x^a=\sum_j w_j^a\one_{h+j^2=x}\quad(a\ge1),\qquad
+   \E_h Y_x=s/p.
+\end{equation*}
+Here $e_p(y)=e(y/p)$. With the local Fourier convention $\widehat f(l)=p^{-1}\sum_j f(j)e_p(-lj)$, we have $\sum_l|\widehat w(l)|=1$ by Parseval for the interval of length $s$. Pointwise multiplication corresponds to convolution of coefficients, so $\sum_l|\widehat{w^a}(l)|\le1$ for every positive integer $a$.
+
+\paragraph{Joint moments.}
+For $1\le r\le4$, distinct $x_1,\ldots,x_r$ and positive integers $a_i$,
+\begin{equation}
+ \E_h\prod_{i=1}^r Y_{x_i}^{a_i}
+        =\prod_{i=1}^r\E_h Y_{x_i}^{a_i}+O(p^{-1/2}).             \label{eq:presjoint}
+\end{equation}
+The implied constant is absolute. No separation in ordinary distance is required.
+
+To see this, observe that the left side is $1/p$ times a weighted sum over the affine curve
+\begin{equation*}
+                 z_i^2=x_i-h\quad(1\le i\le r).
+\end{equation*}
+Eliminate $h$ and complete projectively using $z_i^2-z_1^2=(x_i-x_1)Z^2$ for $2\le i\le r$. The $r=1$ case is immediate. For the other cases we verify the hypotheses for character sums.
+
+Over the algebraic closure the square classes of $x_i-h$ in the rational function field are independent, by valuation at each $x_i$. The resulting extension has degree $2^r$. The affine coordinate ring is free over the polynomial ring in $h$ with basis the squarefree monomials in the roots, so it injects into this field. The affine curve is geometrically integral. Its Jacobian has full rank since at most one $z_i$ can be zero and the $h$ column handles that row.
+
+At infinity the points are $[1:\pm1:\cdots:\pm1:0]$. In the chart $z_1=1$ the defining equations have an invertible Jacobian in the other $z_i$, with $Z$ a uniformizer. These are smooth points and there is no additional component. The genus is bounded absolutely, for example by Riemann--Hurwitz for the degree $2^r$ tame map to $h$ branched only over $x_1,\ldots,x_r$ and infinity.
+
+For a nonzero vector $l$ modulo $p$, the rational function $\sum_i l_i z_i/Z$ has a simple pole at some point at infinity. Indeed at least one of the signed sums $l_1\pm l_2\pm\cdots\pm l_r$ is nonzero, since $p$ is odd. A simple pole rules out the form $g^p-g+c$ for constant $c$ over the algebraic closure. All poles have order at most one.
+
+By the additive character bound for curves~\cite[Theorem~5]{Bombieri}, the sum of $e_p(\sum l_i z_i)$ over the affine points is $O(\sqrt p)$ for $l\ne0$. Omitting any regular points at infinity costs $O(1)$. For $l=0$ the point count is $p+O(\sqrt p)$ by Hasse--Weil. Expand each $w^{a_i}$ in Fourier series. The zero frequency after division by $p$ gives $\prod_i\widehat{w^{a_i}}(0)$ up to $O(p^{-1/2})$. All other errors together are $O(p^{-1/2})$ by the product of the coefficient norms. This proves \eqref{eq:presjoint}.
+
+\paragraph{From joint moments to waiting time.}
+Let $Y=\sum_{x\in A}Y_x$ and $\lambda=ms/p\asymp k/u$. Compare with independent variables of the same marginals. Their centered fourth moment of the sum is $O(\lambda+\lambda^2)$ since singleton terms vanish and the second and fourth moments of each centered summand are at most its uncentered mean. Expand the actual centered fourth moment, grouping repeated indices before applying \eqref{eq:presjoint}. Each ordered tuple costs $O(p^{-1/2})$ in error. The second moment works in the same way. Hence
+\begin{align*}
+ \E_h(Y-\lambda)^4&\ll \lambda+\lambda^2+m^4/\sqrt p,\\
+ \E_h(Y-\lambda)^2&\ll \lambda+m^2/\sqrt p.
+\end{align*}
+Missing $k$ probes forces $Y=0$. For $k\ge u$, Markov's inequality therefore gives
+\begin{equation*}
+ \Pp_h(T>k)\ll
+ \min\left\{\frac{u^2}{k^2}+\frac{p^{7/2}}{k^4},\
+             \frac uk+\frac{p^{3/2}}{k^2}\right\}.
+\end{equation*}
+For $k>(p+1)/2$ through $2p$, use monotonicity at $(p+1)/2$, changing constants by a bounded factor. If $u>(p+1)/2$ the trivial bound $T\le2p$ suffices.
+
+Summing the first bound from $\max(u,p^{7/8})$ and using one below that cutoff gives $\E_h T\ll u+p^{7/8}$. A stronger interpolation follows by starting the second bound at $\max(u,p^{3/4})$ and switching to the first at $K=\max(u,(p^{7/2}/u)^{1/3})$ when reached. This gives
+\begin{equation*}
+ \E_h T\ll p^{3/4}+u\left(1+\log_+\frac m{p^{1/8}}\right).
+\end{equation*}
+The second-moment error sums to $O(p^{3/4})$. Both fourth-moment terms together cost $O(u^2/K+p^{7/2}/K^3)=O(u)$. The harmonic part costs $O(u(1+\log(K/u)))$ and $K/u=\max(1,(m/p^{1/8})^{4/3})$.
+
+\subsection{A triangular layout with a logarithmic loss}
+Take $r=2^{4a}$ and $m=2^{3a}$ with $a$ large. Choose $n$ any power of two at least $r^2$, put $H=n/r$, and use
+\[
+                A=\{0,H,2H,\ldots,(m-1)H\}.
+\]
+Write $P(i)=i(i+1)/2$. Choose $j$ uniformly modulo $2H$ and $b$ independently uniformly modulo $r$. Then $h=Hb-P(j)\pmod n$ is uniform, because $P$ hits every residue modulo $H$ twice in $[0,2H)$ by the triangular permutation property and $P(-1-j)=P(j)$.
+
+Take $0\le j<2H$. All indices that could reach $A$ satisfy $i\equiv j$ or $-1-j\bmod 2H$. Since $r\mid H$,
+\[
+         P(j+2Hl)\equiv P(j)+Hl(2j+1)\pmod n .
+\]
+For $0\le i<2Ht$, the two classes give $i=j+2Hl$ for $0\le l<t$ or $i=-1-j-2Hl$ for $-t\le l<0$. By symmetry the possible high parts are $b+ld\bmod r$ for $-t\le l<t$, where $d=2j+1\bmod r$ is uniform over odd residues and independent of $b$.
+
+\paragraph{Slow coverage near rational strides.}
+Put $Q=\lfloor r/(8m)\rfloor$ and take integers $Q\le t\le m/128$. Suppose a reduced fraction $c/q$ with $1\le c<q\le Q$ satisfies
+\[
+                         |d/r-c/q|\le 1/(32qt).
+\]
+Then every $ld/r$ with $|l|\le t$ lies within $1/(32q)$ on the circle of a multiple of $1/q$. To hit a hole, $b/r$ must fall in $q$ intervals of length at most $m/r+1/(16q)$. Including grid rounding, their total probability is at most $qm/r+1/16+q/r<1/2$.
+
+There are $\gg Q^2$ such reduced fractions. Indeed at most $Q^2\sum_{j\ge2}j^{-2}<3Q^2/4$ pairs in $[1,Q]^2$ have a common factor, and symmetry gives the claim. Their neighborhoods are disjoint by spacing $1/(qq')$ and $t\ge Q$. Each contains $\gg r/(qt)$ odd grid points since $r/(qt)\ge1024$. Thus the stride event has probability $\gg Q/t$. We obtain $\Pp_h(T>2Ht)\gg Q/t$. Summing in blocks of $2H$ probes gives the claimed lower bound since $HQ\asymp n/m$ and $\log(m/(128Q))\asymp\log m$.
+
+\subsection{The upper bound for triangular layouts}
+For every arrangement of $m$ free slots at $n=2^w$ and triangular offsets,
+\begin{equation}\label{eq:trianglebound}
+                  \E_h T\ll u\log(2m)+n^{3/4}\ell.             \end{equation}
+Thus in the range $m\le n^{1/4}/\ell$ the order of the worst-case upper bound matches the lower bound above along the displayed family. We prove \eqref{eq:trianglebound} using only elementary exponential sums modulo powers of two.
+
+\paragraph{A pair count with an upper error.}
+Let $1\le k\le n/4$. For $d\ne0\bmod n$ we claim
+\begin{equation}\label{eq:diamond}
+ N_k(d)=\#\{0\le i,j<k:P(j)-P(i)\equiv d\bmod n\}
+                \le k^2/n+C\sqrt n\,\ell^2.                 \end{equation}
+Reflect both indices into the doubled interval $[-k,k-1]$ using $P(-1-i)=P(i)$. This quadruples the count. Set $x=j-i$ and $y=j+i+1$. The image is exactly the integer points with opposite parity and $|x|+|y|\le2k-1$. We need $xy\equiv2d\bmod 2n$.
+
+Write $d=2^v d'$ with $1\le d<n$, $d'$ odd, $q=n/2^v\ge2$ and $D=2^{v+1}=2n/q$. Consider the half with $x$ odd. Then $y=Db$ for odd $b$ and $x\equiv d'\bar b\bmod q$. For $|b|<2k/D$ count $x$ in $[-L_b+1,L_b-1]$ with $L_b=2k-D|b|$. The zero Fourier frequency contributes at most
+\[
+ \frac1q\sum_{b\ {\rm odd}}(4k-2D|b|)_+
+       \le \frac1{2q}\int_{\R}(4k-2D|s|)_+\,ds
+       =\frac{2k^2}n .
+\]
+The midpoint inequality holds on each interval of length two between consecutive even integers, since the function is convex on each half-line. This upper bound on the main term is important for small $q$.
+
+\paragraph{Nonzero frequencies.}
+For $1\le a<q$, summing the geometric progression in $x$ gives
+\[
+    \sum_{x=-L_b+1}^{L_b-1}e_q(ax)
+          =\frac{e_q(a(-L_b+1))-e_q(aL_b)}{1-e_q(a)}.
+\]
+Separate the positive and negative $b$. The endpoints are affine on either part. Thus after multiplying by $e_q(-ad'\bar b)$ the sums over $b$ reduce to incomplete sums of $e_q(A\bar b+B b)$ over odd integers in an interval of length at most $q$, with $A=-ad'$ and $B$ integral. Here $e_q(v)=e(v/q)$. Use the complete sum estimate and Fourier
+completion from the proof of \eqref{eq:pair}. Including the factor
+$1/q$ for the congruence, the resulting error is at most
+\[
+ C\sqrt q\,\log(2q)
+    \sum_{a=1}^{q-1}\frac{\sqrt{\gcd(a,q)}}{\min(a,q-a)}
+      \ll \sqrt q\,\log(2q)^2 .
+\]
+For the last bound group by the valuation $v_2(a)=i$ on the lower half, giving $O(2^{-i/2}\log(2q))$ per group, and reflect. Use the zero-frequency bound, double by symmetry of $x,y$, and divide by four. This proves \eqref{eq:diamond}.
+
+\paragraph{Finishing the argument.}
+The number of hits among the first $k$ probes has mean $mk/n$. Its second moment is at most $mk/n+m(m-1)(k^2/n+C\sqrt n\,\ell^2)/n$ by \eqref{eq:diamond}. Subtract the squared mean and use Chebyshev to obtain
+\[
+        \Pp_h(T>k)\ll u/k+n^{3/2}\ell^2/k^2 .
+\]
+Above $n/4$ monotonicity extends this through $n$ with an absolute change of constant, treating bounded $n$ separately. Cap each term at one and sum. The first costs $O(u\log(2m))$, the second $O(n^{3/4}\ell)$. This proves \eqref{eq:trianglebound}.
