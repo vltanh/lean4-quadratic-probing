@@ -1,0 +1,11 @@
+Exponent checks passed
+n = 5 prefix comparisons 15625 interval escapes 1566
+n = 7 prefix comparisons 84035 interval escapes 5604
+n = 8 prefix comparisons 163840 interval escapes 8667
+n = 11 prefix comparisons 58564 interval escapes 1106
+n = 16 prefix comparisons 262144 interval escapes 1942
+Independent copies 65536 pairs, disagreement totals [11552, 11424]
+n = 8 quadratic identities 64 deficit implications 640
+n = 11 quadratic identities 64 deficit implications 976
+n = 13 quadratic identities 1024 deficit implications 19136
+n = 16 quadratic identities 16384 deficit implications 478208

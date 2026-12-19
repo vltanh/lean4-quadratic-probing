@@ -1,0 +1,398 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,headheight=15pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{teal}{HTML}{006E6B}
+\definecolor{soft}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Quadratic probing below the square-root scale}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}ALGORITHMS \enspace / \enspace HASH TABLES}
+\fancyhead[R]{\small\sffamily\color{ink}Proof draft \enspace $\cdot$ \enspace 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Quadratic probing below the square-root scale}
+\fancyfoot[R]{\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\linespread{1.06}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[2]{\noindent{\Large\bfseries\sffamily\color{ink}\textcolor{teal}{#1}\quad #2}\par\vspace{4pt}}
+\newcommand{\hd}[1]{\par\smallskip{\bfseries\sffamily\color{teal}#1}\par\nopagebreak}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
+\newcommand{\e}{\varepsilon}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ex}{\mathrm e}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ms}{\mathcal M}
+\newcommand{\vs}{\mathcal V}
+\newcommand{\ws}{\mathcal W}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ph}{\varphi}
+\newcommand{\CZ}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\begin{document}
+\raggedbottom
+{\fontsize{24}{28}\selectfont\bfseries\sffamily\color{ink}Quadratic probing below the\\square-root scale\par}
+\vspace{6pt}
+{\large\sffamily\color{teal}Controlling the total chance of filling a group of slots\par}
+\medskip
+
+Start with $n$ slots. Insert keys with independent uniform homes and no deletions or relocations. The probes from home $h$ are $h+p_i\bmod n$ starting at $i=0$. Use $p_i=i^2$ for odd prime $n$, followed if necessary after $n$ probes by a scan from home. Use $p_i=i(i+1)/2$ when $n$ is a power of two. Let $F_j$ be the holes after $n-j$ insertions and $T_m$ the number of probes to fill the next slot at $m$ holes. Put $u=n/m$ and $\ell=\log(2n)$.
+
+\boxtext{\textbf{Theorem.} There is an absolute $C$ such that in both models
+\[
+               \E T_m=\Theta(n/m)\qquad
+                     (1\le m\le \sqrt n/\ell^C).
+\]
+In particular this holds for $m\le n^{1/2-\delta}$ for every fixed $\delta>0$, allowing the constant to depend on $\delta$. For every fixed $B>0$, with probability at least $1-n^{-B}$ over the sequence of insertions, the mean over a fresh home is $O_B(n/m)$ simultaneously throughout the displayed range.}
+
+\hd{Main step}
+For $m\ge n^{0.24}$ start earlier with $M\asymp m\ell^A$ holes. We show that for any $j$ between $m$ and $M$, in any $j$-subset of those earlier holes, every collection of $m$ holes receives probability at least $c m/j$ of being hit first. This proves the cumulative exposure inequality (20) from the near-capacity paper [1] in this range. A single slot can have low probability. The argument requires only a bound for a group.
+
+To prove the group estimate we study the correlations between rows of a matrix counting prefix overlaps. Large Fourier coefficients lie in a union of dilates of short reciprocal sets. A count of additive coincidences controls the number of strongly correlated rows. Sampling a few rows then makes the fixed-set occupancy bound usable even for groups chosen after observing the table.
+
+\hd{Scope}
+For $m<n^{0.24}$ we use the simpler below-fourth-root result of [1]. The rest of the proof is given here. This is an unreviewed research draft. The constant $C$ can be extremely large. The argument leaves the loads around $m=\sqrt n$ and farther into the intermediate range unresolved.
+\newpage
+\sect{1}{The exposure criterion and parameters}
+Take $n^{0.24}\le m\le \sqrt n/\ell^C$. Let $A$ be a sufficiently large absolute constant, $M=\lfloor m\ell^A\rfloor$, $R=M/m$ and $G=F_M$. We first choose a small absolute $c_0>0$ using a fixed smooth majorant in Section 7. We then choose $A$ using $c_0$ and finally $C$ using $A$. All assertions may assume $n$ sufficiently large. The finitely many smaller $n$ are covered by $T_m\le2n$.
+
+For any set $Y$ of holes let $q_Y(x)$ denote the probability, over one fresh uniform home, that the first hole found is $x$. Put $S_t=\{p_0,\ldots,p_{t-1}\}$ and
+\[
+     N_t(d)=\#\{(i,l):0\le i,l<t,\ p_i-p_l\equiv d\bmod n\}.
+\]
+The offsets are distinct through $t\le n/4$. For squares, factor the difference. For triangles a repeat would force $2n$ to divide $(i-l)(i+l+1)$, with one odd factor and both nonzero factors smaller than $2n$ in magnitude. This also shows that the triangular order completes in $n$ steps.
+
+\hd{Proposition 1}
+With failure probability at most $n^{-B}$ for any prescribed fixed $B>0$, simultaneously for all $m\le j\le M$, $U\subseteq Y\subseteq G$ with $|U|=m$, $|Y|=j$,
+\[
+              \sum_{x\in U}q_Y(x)\ge\gamma m/j.                \tag{1}
+\]
+The constant $\gamma>0$ is absolute. In particular, along the actual process,
+\[
+ \sum_{j=m+1}^M\min_{\substack{U\subseteq F_j\\|U|=m}}
+                  \sum_{x\in U}q_{F_j}(x)
+       \ge \gamma m\sum_{j=m+1}^M j^{-1}
+       \ge \tfrac12\gamma m\log R.
+\]
+
+To see the relevant arithmetic, put $t=\lfloor c_0 n/j\rfloor$. Each $x\in U$ has $t$ different homes probing it in this prefix. A competing earlier hole $y$ eliminates at most $N_t(y-x)$ homes. The remaining wins for different $x$ are disjoint. Thus
+\[
+ n\sum_{x\in U}q_Y(x)\ge mt-
+             \sum_{x\in U}\sum_{y\in Y\setminus\{x\}} N_t(y-x). \tag{2}
+\]
+We will bound the double sum by $C_0 mj t^2/n$ with $C_0$ independent of $c_0$. A bound for each summand is unnecessary.
+
+The key scale parameters will be $b=n/t$, $H=t^2/n=n/b^2$ and $P=H^{1/10000}$. Here $b\asymp_{c_0} j$, $H\le n^{0.52}$, and for any required fixed $D$ we can arrange $P\ge\ell^D$ by taking $C$ large in terms of $A,D$. In particular $R\le P$.
+\newpage
+\sect{2}{Concentration on deterministic sets}
+For a deterministic set $E$ of positions of size $a>0$, we use
+\[
+     \Pp\{|G\cap E|>Ma/n+z\}\le \exp(-z^2/(4a)),\quad z>0.       \tag{3}
+\]
+For clarity, here is the proof from [1, 2], extending the full-set comparison of [3]. Write $X_s$ for the number occupied in $E$ after $s$ insertions and $p=a/n$. Translation invariance gives $\E X_s=ps$. Skipping input $i$ and replaying all other inputs gives $X_s^{(-i)}$ of law $X_{s-1}$, with
+\[
+                     X_s^{(-i)}\le X_s\le X_s^{(-i)}+1.
+\]
+Indeed the original occupied set contains the reduced one with one extra slot. If a later key is placed differently, the reduced run fills that extra slot and the discrepancy moves.
+
+For the Doob increments $d_i$ of $X_s$ as inputs are revealed in order, $|d_i|\le1$ by this same comparison with the skipped run. Given the prefix before $i$, the increment has mean zero and is independent of the skipped event. Put $D_s=\Pp(X_s\le r)$ with threshold $r$ fixed across loads. Then
+\[
+ (ps-r)D_s
+ \le\sum_i\E[d_i(\one_{X_s^{(-i)}\le r}-\one_{X_s\le r})]
+ \le s(D_{s-1}-D_s).
+\]
+Take $s=n-M$, $r=ps-z\ge0$. Iteration from $\lfloor r/p\rfloor+1$ through $s$ and $\log(1+y)\ge y/2$ on $[0,1]$ yield
+\[
+           -\log D_s\ge\frac1{2n}\int_{r/p}^{s}(pv-r)\,dv
+                           =\frac{z^2}{4a}.
+\]
+A negative threshold gives an impossible event. This proves (3).
+
+\hd{Weighted consequence}
+Write $\|f\|_2^2=\sum_x |f(x)|^2$ with counting measure. Simultaneously for any fixed polynomial-size family of deterministic functions $f$, with failure probability at most $n^{-B}$,
+\[
+             \sum_{x\in G}|f(x)|
+           \le \frac{M}n\|f\|_1+O_B(\ell)\|f\|_2.                \tag{4}
+\]
+Constants may depend on the fixed polynomial. Sort the absolute values $a_1\ge\cdots\ge a_n\ge a_{n+1}=0$. By (3) and a union bound, all prefix counts exceed their means by at most $O_B(\sqrt{i\ell})$. Partial summation gives an error at most
+\[
+ C_B\sqrt\ell\sum_i(a_i-a_{i+1})\sqrt i
+       \le C_B\sqrt\ell\sum_i a_i/\sqrt i\ll_B\ell\|f\|_2 .
+\]
+As $M\le\sqrt n$, the first term in (4) is at most $\|f\|_2$.
+\newpage
+\sect{3}{Fourier estimates for long prefixes}
+For $\sqrt n\le t\le n/4$ take a fixed nonnegative smooth $w$ supported in $(-2,2)$ with positive integral. Define the functions on $\Z/n\Z$
+\[
+ g(z)=\sum_{i\in\Z:\ p_i\equiv z}w(i/t),\qquad W=\sum_z g(z)\asymp t,\qquad
+ K(d)=\frac n{W^2}\sum_z g(z)g(z+d)-1.
+\]
+Use $e(x)=\exp(2\pi i x)$ and the unnormalized transform $\widehat K(\xi)=\sum_d K(d)e(\xi d/n)$. Write $b=n/t$, $H=t^2/n$ as before. The eigenvalues are $\lambda_0=0$ and
+\[
+     \lambda_\xi=\widehat K(\xi)
+       = n\left|W^{-1}\sum_i w(i/t)e(\xi p_i/n)\right|^2
+                                \qquad(\xi\ne0).
+\]
+
+\hd{Rational approximation}
+Choose $a/q$ reduced with $1\le q\le t$ and $\beta=\xi/n-a/q$ satisfying $|\beta|\le1/(qt)$. For the normalized sum inside the absolute value one has
+\[
+       O_w\left(\frac{\chi(q)}{\sqrt{q(1+t^2|\beta|)}}+
+                                \frac1{\sqrt t}\right),         \tag{5}
+\]
+where $\chi(q)=1$ except that for triangles and even $q$ it is zero.
+
+Indeed take the period $Q=q$ for squares and $Q=2q$ for triangles. Poisson summation in residue classes gives the sum as
+\[
+ \frac tW\sum_{l\in\Z}
+     \left(\frac1Q\sum_{r\bmod Q} e(ap_r/q+lr/Q)\right)
+      \int w(x)e\left(\beta p_{tx}-ltx/Q\right)\,dx ,
+\]
+where $p_{tx}$ is the polynomial at a real argument. The complete averages are $O(q^{-1/2})$ by squaring and grouping by the difference of the two indices. Only shifts divisible by $Q/\gcd(2a,Q)$ survive, with at most two such shifts in the square case and at most four in the triangular case. For the latter, if $q$ is even the shift $r\mapsto r+q$ negates the $l=0$ summand.
+
+The quadratic integral is $O_w((1+t^2|\beta|)^{-1/2})$ by the second derivative bound, or by cutting out an interval of length $(t^2|\beta|)^{-1/2}$ about the stationary point and integrating by parts outside. For nonzero $l$ with $|l|\ge 40$ its first derivative has magnitude $\gg |l|t/q$ on the support and two integrations by parts give $O_w((q/(|l|t))^2)$. For the finitely many other nonzero $l$, either $t^2|\beta|\ge t/(40q)$ and the quadratic estimate suffices, or the derivative bound holds with a smaller constant. After the complete averages these terms together cost $O_w(t^{-1/2})$, giving (5).
+\newpage
+\sect{3\,a}{Counting the large coefficients}
+If $v=q\xi-an$ is zero for $\xi\ne0$, the reduced denominator divides $n$. In the prime case this is impossible since $1<q\le t<n$. In the triangular case $q$ is even, so the main term of (5) vanishes. Otherwise $q(1+t^2|\beta|)=q+H|v|$. It follows that
+\[
+ \max_\xi\lambda_\xi\ll b^2,\qquad
+ \lambda_\xi\le C_w\left(b+\frac{n}{q+H|v|}\right)\quad(v\ne0).    \tag{6}
+\]
+In particular, for $z\ge1$ and $\lambda_\xi>C'_w b^2/z$, if $z\le b$ and $C'_w$ is sufficiently large, one must have
+\[
+            q\ll H z,\qquad 0<|v|\ll z,\qquad q\xi=v\bmod n.    \tag{7}
+\]
+There are $O_w(H z^2)$ such frequencies. For fixed $q$ the nonzero $v$ must be multiples of $d=\gcd(q,n)$. There are $O_w(z/d)$ choices and each has $d$ lifts.
+
+Divide the coefficients exceeding a sufficiently large constant times $b$ into dyadic bands according to (7). Equivalently take cutoffs $C'_w b^2/2^i$ down to $2^i\le b$. Each band contributes $O_w(Hb^4)$ to the sum of squares and the rest cost $O_w(nb^2)$. Since $Hb^2=n$, Parseval gives
+\[
+                 \sum_d K(d)^2\ll_w b^2\ell.                   \tag{8}
+\]
+Also $|K(0)|\ll_w b$ since $g$ is bounded. For prime squares this follows from the two possible roots and the bounded support. For triangles, the offsets have period $2n$ and exactly two representatives in that period, by symmetry and the permutation property.
+
+\hd{A moment estimate away from zero}
+For every fixed integer $r\ge2$ there exists $C_r$ such that
+\[
+                  \sum_{d\ne0}|K(d)|^r\ll_{r,w} n\ell^{C_r}.    \tag{9}
+\]
+For a nonzero difference, the possible integer lifts $D$ with $|D|\ll t^2$ number $O(H)$. Each has $O(\tau(2|D|))$ representations by factoring a difference of squares or $(i-j)(i+j+1)=2D$. The scaling $n/W^2$ is $O(1/H)$. Apply the power mean inequality and sum over all the lifts, using $\tau(2s)\le2\tau(s)$. For completeness,
+\[
+ \sum_{s\le X}\tau(s)^r\le X\sum_{d_1,\ldots,d_r\le X}
+ \frac1{\operatorname{lcm}(d_1,\ldots,d_r)}
+ \le X\prod_{p\le X}\left(1+\sum_{v\ge1}\frac{(v+1)^r}{p^v}\right)
+ \ll_r X\log(2X)^{C_r}.
+\]
+The product runs over primes. Its local factor is $1+O_r(1/p)$, so the standard prime harmonic bound suffices.
+\newpage
+\sect{4}{Additive energy of reciprocal sets}
+For a finite set $S$ of residues modulo $N$, let $E(S)$ count the ordered solutions of $s_1+s_2=s_3+s_4$ in $S^4$. We will need the following elementary estimate, of the type studied for short reciprocal intervals in [5]. We include the proof for both moduli.
+
+\hd{Lemma 2}
+If $N$ is prime or a power of two and $2\le Q\le N^{0.56}$, put
+\[
+ S=\{x^{-1}\bmod N:1\le x\le Q,\ \gcd(x,N)=1\}.
+\]
+Then $E(S)\ll Q^{2.9}$.
+
+\textbf{Proof.} Write $r(s)$ for the multiplicity of $s$ as a sum of two members. We have $r(s)\le Q$ and $\sum_s r(s)\le Q^2$. We may assume $Q$ sufficiently large, so $2Q<N$ and $r(0)=0$.
+
+If $4Q^3<N$, a congruence of two sums implies equality of the rational numbers by clearing denominators. For a fixed positive reduced rational $a/b$, the equation $1/x+1/y=a/b$ gives $(ax-b)(ay-b)=b^2$, where $b\le Q^2$ if represented. Hence $r(s)\ll_\eta Q^\eta$ for any fixed $\eta>0$ by the divisor bound.
+
+Otherwise $N\le4Q^3$. First set aside the sums with $d=\gcd(s,N)>Q^{1/4}$. These are possible only for the dyadic modulus. Their pairs satisfy $x+y=0$ modulo the smallest power of two exceeding $Q^{1/4}$, since $x+y=sxy\bmod N$. The total number of such pairs is $O(Q^{7/4})$, so their contribution to energy is $O(Q^{11/4})$.
+
+For all remaining $s$ choose by Dirichlet approximation integers $a,b$ with
+\[
+       1\le b\le\lfloor\sqrt{NQ}\rfloor,\qquad
+       a=bs\bmod N,\qquad |a|\ll\sqrt{N/Q}.
+\]
+Then $a\ne0$ since $b<N/d$ by $Q\le N^{0.56}$ and $d\le Q^{1/4}$. For each pair we have
+\[
+ axy-b(x+y)=hN,\quad |h|\ll Q^{3/2}/\sqrt N,\qquad
+              (ax-b)(ay-b)=b^2+ahN .
+\]
+If the right hand side vanishes then $a x=b$ or $a y=b$ for a represented pair. Substituting the first in the preceding equation gives $N\mid bx$, impossible since $x$ is a unit and $0<b<N$. The other case is identical. Each nonzero right hand side has magnitude polynomial in $Q$, hence has $O_\eta(Q^\eta)$ signed factor pairs. Thus $r(s)\ll_\eta Q^\eta(1+Q^{3/2}/\sqrt N)\ll Q^{0.7}$ for a small fixed $\eta$. Summing squares proves the lemma.\hfill$\square$
+\newpage
+\sect{5}{Correlations between rows}
+Now restrict to $t=\lfloor c_0 n/j\rfloor$ as in Section 1 and use a smooth majorant $w\ge1$ on $[0,1]$. Set
+\[
+    C_t(d)=b^{-2}\sum_z K(z)K(z+d)
+          =\frac1{nb^2}\sum_\xi \lambda_\xi^2 e(\xi d/n).
+\]
+This is real, even, and $|C_t(d)|\ll\ell$ by (8). We claim
+\[
+             \#\{d:|C_t(d)|>P^{-1}\}\le b^2 P^{-5}.             \tag{10}
+\]
+All estimates below hold once $n$ is sufficiently large. They are uniform in $m,j$.
+
+Split at $\lambda_\xi=b^2 P^{-4}$. For the smaller coefficients, Parseval and (8) give
+\[
+ \sum_d |C_{\rm lo}(d)|^2
+   =\frac1{nb^4}\sum_{\rm lo}\lambda_\xi^4
+       \ll b^2 P^{-8}\ell.
+\]
+Their exceptional set at height $1/(2P)$ has size $O(b^2P^{-6}\ell)$. For the larger coefficients use (7) with $z=C'_w P^4\le b$. Their frequencies belong to
+\[
+  1\le q\le Q=\lceil H P^5\rceil,\quad
+         0<|v|\le P^5,\quad q\xi=v\bmod n .
+\]
+
+\hd{Reduction to reciprocal sets}
+Group the solutions by $d_0=\gcd(q,n)$ and $v$. Necessarily $d_0\mid v$ and $d_0\le P^5$. In each group $\xi$ is a lift modulo $n$ of
+\[
+              (v/d_0)\,(q/d_0)^{-1}\pmod {n/d_0}.
+\]
+After dividing the modulus $n/d_0$ by $\gcd(v/d_0,n/d_0)$, the resulting modulus $N$ is at least $n/P^5$. The projected residues modulo $n/d_0$ belong to the image of a reciprocal set modulo $N$ under the injective additive map $z\mapsto (v/d_0)z\bmod(n/d_0)$. We have $Q\le N^{0.56}$ for large $n$ by $H\le n^{0.52}$ and $P=H^{1/10000}$. By Lemma 2 their energy is $O(Q^{2.9})$. Lifting to $n$ increases the bound by at most $d_0^4$ since a coincidence projects to one.
+
+Each coefficient $\lambda_\xi^2/(nb^2)$ is $O(1/H)$ by (6). Assign each frequency to just one eligible group. Expanding the fourth power and using orthogonality bounds the fourth norm of each group contribution by $O(n^{1/4}d_0 Q^{2.9/4}/H)$. There are at most $2P^{10}$ groups.
+\newpage
+\sect{5\,a}{A uniform bound for averages of rows}
+By the triangle inequality for the fourth norm,
+\[
+ \sum_d |C_{\rm hi}(d)|^4\ll
+        n P^{60} Q^{2.9}/H^4\ll b^2 P^{75}H^{-0.1}\le b^2P^{-900}.
+\]
+Here $n/H=b^2$ and $H=P^{10000}$. Combining the two exceptional sets proves (10) since $\ell=o(P)$.
+
+\hd{Using the earlier random table}
+Apply (3) to all translates of the deterministic set in (10), at every relevant $t$. With failure probability at most $n^{-B}$, the number of points in $G$ inside any such translate is at most
+\[
+        \frac{M b^2}{n P^5}+O_B\left(b P^{-5/2}\sqrt\ell\right)
+                         \le b P^{-2}.                         \tag{11}
+\]
+Indeed $M b/n=O_{c_0}(M^2/n)$ is bounded. There are at most polynomially many tests. We always allow a larger failure exponent in individual applications so their union has the stated probability.
+
+Now let $U\subseteq G$, $|U|=m$. Write $f_U(y)=m^{-1}\sum_{x\in U} K(y-x)$. Expanding the square, using (11), and recalling $b/m\ll_{c_0} R\le O(P)$, we have
+\[
+ \|f_U\|_2^2
+   =\frac{b^2}{m^2}\sum_{x,x'\in U} C_t(x'-x)
+   \ll b^2\left(P^{-1}+\ell\, b P^{-2}/m\right)
+   \le b^2P^{-0.9}.                                             \tag{12}
+\]
+The last inequality needs only that $P$ dominate a sufficiently large fixed power of $\ell$. In particular $U$ can be selected after observing $G$. No concentration bound is applied to the random function $f_U$.
+
+\hd{Why (12) needs another step}
+The estimate concerns the counting norm over the whole group. We need an estimate of the values averaged over $Y$, which can also be selected from $G$. A direct Cauchy--Schwarz estimate loses a factor of order $\sqrt{j}$. The next section approximates $f_U$ by an average of few rows so that its exceptional level set can be controlled by a union bound. Truncation first keeps the number of sampled rows small.
+\newpage
+\sect{6}{Sampling rows without conditioning on the sample}
+Let $K_*(d)$ agree with $K$ when $d\ne0$ and $|K(d)|\le P^{0.01}$, and be zero elsewhere. Write $K_{\rm tail}$ for the removed part off the diagonal. By (9) with $r=2{,}000{,}000$,
+\[
+    \|K_{\rm tail}\|_2^2\ll n\ell^{C_r} P^{-0.01(r-2)}
+                           \le b^2 P^{-10}.
+\]
+Indeed $n=b^2P^{10000}$ and we take $D$ in $P\ge\ell^D$ larger than $C_r+100$. This is a fixed exponent choice, independent of the table. Applying (4) to all translates gives, simultaneously with high probability,
+\[
+          \sum_{y\in G}|K_{\rm tail}(y-x)|\le bP^{-4}
+                          \quad\text{for every }x .             \tag{13}
+\]
+Replacing $K$ in $f_U$ by $K_*$ gives $f_*$. The norm of the removed diagonal average is $|K(0)|/\sqrt m\ll b/\sqrt m$. The tail average has norm at most $\|K_{\rm tail}\|_2$. Thus by (12),
+\[
+                    \|f_*\|_2^2\le b^2P^{-0.85}.                \tag{14}
+\]
+
+Let $s=\lceil P^{0.12}\rceil$. Some tuple $x_1,\ldots,x_s\in U$ gives
+\[
+  g_*(y)=s^{-1}\sum_{i=1}^sK_*(y-x_i),\qquad
+                \max_y|g_*(y)-f_*(y)|\le P^{-0.02}.
+\]
+Indeed sample independently and uniformly from $U$. The probability of any deviation is at most $2n\exp(-c s P^{-0.06})<1$ by Hoeffding. For this tuple, the set $E=\{|g_*|>2P^{-0.02}\}$ has size at most $b^2P^{-0.81}$ by (14).
+
+Before observing $G$, consider every tuple in the whole group whose resulting set meets this size bound. These are deterministic tests, at most $n^s$ for each scale. By (3), with failure probability at most $n^{-B}$, all such tests at all scales satisfy
+\[
+ |G\cap E|\le M b^2 P^{-0.81}/n+O_B(b P^{-0.405}\sqrt{s\ell})
+                  \le b P^{-0.3}.                              \tag{15}
+\]
+The cost $s\log n$ in the tail exponent accounts for all tuples. The argument first asserts (15) simultaneously and only then uses a tuple chosen from $U$.
+
+For $Y\subseteq G$ of size $j$, $|f_*|\le3P^{-0.02}$ outside $E$ and $|f_*|\le P^{0.01}$ everywhere. Hence $j^{-1}\sum_{y\in Y}|f_*(y)|\le3P^{-0.02}+(b/j)P^{-0.29}=o(1)$.
+\newpage
+\sect{7}{Exposure and survival}
+Combining Section 6 and (13), we obtain
+\[
+    \left|\frac1{mj}\sum_{x\in U}
+              \sum_{y\in Y\setminus\{x\}}K(y-x)\right|=o(1).     \tag{16}
+\]
+The diagonal is absent on both sides of the truncation. All estimates hold on events determined by $G$ alone. For $d\ne0$ the majorant gives
+\[
+                N_t(d)\le\frac{W^2}n(1+K(d)).
+\]
+Take $W\le C_w t$ with a constant depending only on the fixed majorant. Equations (2) and (16) give $n\sum_{x\in U}q_Y(x)\ge mt-2C_w^2mjt^2/n$. Fix $c_0<\min(1/8,1/(4C_w^2))$. Then at least $mt/2$ homes lead to a hit on $U$. Since $t\ge c_0 n/(2j)$ for large $n$, this proves (1) with $\gamma=c_0/4$.
+
+For a specified $m$-subset $U$ of a good $G$, as long as all of $U$ survives, its probability of losing a member at the next step is at least $\gamma m/j$. Therefore
+\[
+ \Pp(F_m=U\mid G)\le\prod_{j=m+1}^M(1-\gamma m/j)
+                  \le(2/R)^{\gamma m}.                         \tag{17}
+\]
+The conditioning here is only on $G$. All future homes are independent uniform draws.
+
+\hd{Coverage for arbitrary subsets of the earlier holes}
+For $n/m\le k\le n/4$, use the construction of Section 3 at scale $k$ with a different fixed smooth weight, supported in $(0,1)$, between zero and one, and positive on an interval. Denote its functions by $g_k,K_k$, and put $\mu=W_k/n\asymp k/n$. By injectivity, $0\le g_k\le\one_{S_k}$. By (8) and (4), simultaneously for all $x,k$ with failure probability at most $n^{-B}$,
+\[
+              \sum_{y\in G}|K_k(y-x)|\ll_B (n/k)\ell^{3/2}.
+\]
+For $V\subseteq G$ of size $v>0$ and $L=km/n$, this gives
+\[
+ \frac{\Var_h\left(\sum_{x\in V}g_k(x-h)\right)}{(v\mu)^2}
+      =\frac1{v^2}\sum_{x,y\in V}K_k(y-x)
+      \le C_B\ell^{3/2}\frac m{v L}.                             \tag{18}
+\]
+Here the diagonal is included. The logarithms can be absorbed by the survival estimate. No power improvement in $L$ is needed in (18). Add the event for these row bounds to the definition of a good $G$.
+\newpage
+\sect{8}{Counting sets with too many misses}
+We adapt the counting argument of [1]. Write $p_k(U)$ for the fraction of homes missing the $m$-set $U$ in the first $k$ probes. Fix a good $G$ and one $k$ as in (18), and set
+\[
+ \eta=\gamma/16,\quad r=\lfloor\eta m\rfloor,\qquad
+ \alpha=\exp(-c_1 L)+\frac{4 C_B\ell^{3/2}R^{-\gamma/4}}{L},
+\]
+where $c_1>0$ is a small absolute constant. For $p_k(U)>\alpha$, start with $J$ empty. While possible, choose $x\in U\setminus J$ such that $x-S_k$ covers at least a $\mu/2$ fraction of the homes still missing $J$, and add $x$ to $J$. After $r$ choices the uncovered fraction would be at most $\exp(-r\mu/2)\le\exp(-c_1 L)$, which is impossible. Hence we stop earlier.
+
+Let $D_J$ be the holes of $G$ covering less than a $\mu/2$ fraction of the homes still missing $J$. This list depends only on $J,G,k$. We have $U\subseteq J\cup D_J$. If $v=|D_J|>0$, the mean of $\sum_{x\in D_J}g_k(x-h)$ over the remaining homes is at most $v\mu/2$. The fraction of remaining homes exceeds $\alpha$, so by Jensen the left hand side of (18) for $V=D_J$ is at least $\alpha/4$. Consequently
+\[
+        |D_J|\le\frac{4 C_B\ell^{3/2}m}{\alpha L}\le mR^{\gamma/4}.
+\]
+We can enumerate all possible $J$ before revealing the future insertions. The number of bad final sets is at most
+\[
+      \left(\sum_{i\le r}\binom Mi\right)(2eR^{\gamma/4})^m
+             \le(eR/\eta)^{\eta m}(2eR^{\gamma/4})^m.
+\]
+Multiply by (17). For $R$ sufficiently large this gives
+\[
+        \Pp\{p_k(F_m)>\alpha\mid G\}\le R^{-\gamma m/2}.         \tag{19}
+\]
+Thus all the stated bounds hold simultaneously except with probability at most $n^{-B}$, after allowing for the polynomial number of $m,k$ and increasing the intermediate failure exponents. The conditional failure term is negligible since $m\ge n^{0.24}$.
+
+\hd{Summation}
+The terms below $u$ cost $O(u)$. From $u$ to $n/4$ the two terms in $\alpha$ sum to $O_B(u(1+\ell^{5/2}R^{-\gamma/4}))$. Fix $A>16/\gamma$ so this is $O_B(u)$. The rest through $2n$ is bounded by monotonicity at $\lfloor n/4\rfloor$, where $L\asymp m$. For the unconditional mean use $B=3$ and $T_m\le2n$. Conversely, each probe position is uniform for a fresh home, so $\Pp_h(T_m\le k)\le k/u$. Summing through $\lfloor u/2\rfloor$ proves the lower bound and the theorem.\hfill$\square$
+\newpage
+\sect{9}{Scope, constants and remaining difficulty}
+\hd{Choice of constants}
+The majorant and hence $c_0,\gamma$ are fixed first. Choose $A>16/\gamma$. In (9) fix $r=2{,}000{,}000$ and choose $D>\max(1000,C_r+100,A+1)$. Any sufficiently large fixed $C$ then works, for example $C=A+10000(D+1)$, because
+\[
+ H=t^2/n\gg_{c_0} n/M^2\ge\ell^{2(C-A)}\,\Omega_{c_0}(1).
+\]
+None of these choices depends on the desired failure exponent $B$. For the lower range one may apply the below-fourth-root proof of [1] with exponent $0.24$ and an earlier stage of size $\lfloor n^{0.245}\rfloor$. Only its elementary dyadic completion and the classical prime Kloosterman bound are needed there. The stronger estimates in [1] beyond $1/4$ are independent of this extension.
+
+\hd{The gap}
+The separate large-table draft [4] treats $n\ge u^{3+\delta}$ for fixed $\delta>0$. The all-load draft [2] gives a mean bound $O(u\log^{5/2}(2u))$. The present argument gives sharp order up to a power of a logarithm below $\sqrt n$ in the number of holes. For example, $m\asymp\sqrt n$ is still outside the sharp ranges.
+
+Two limitations occur in this proof. For $t$ comparable to $\sqrt n$, the parameter $H=t^2/n$ can be bounded. The gain $H^{-0.1}$ from the energy argument then need not tend to zero. Also when $M>\sqrt n$ the mean term in (4) can no longer be absorbed by the counting norm alone. The obstruction in [1, Section 10] concerns a lower bound for each individual slot of every subset. It does not rule out a lower bound for the total over a specified group along the actual process.
+
+\hd{References}
+{\small
+[1] \emph{Quadratic probing near capacity}. Companion draft, 17 December 2026. See Sections 2--3, 5a and 10--11.
+
+[2] \emph{Quadratic probing at every load}. Companion draft, 17 December 2026. The fixed-load comparison and the use of centered overlaps are developed there.
+
+[3] Y. Guo, S. Pettie and C. Wan. A sharp analysis of fixed offset hash tables. \arx{2610.31363}, 2026, Sections 3--5.
+
+[4] \emph{Expected insertion time for fixed quadratic probing}. Companion draft, 17 December 2026.
+
+[5] J. Bourgain and M. Z. Garaev. Kloosterman sums in residue rings. \arx{1309.1124}. Background on reciprocal sets. Lemma 2 here uses only the explicit elementary argument given in Section 4.
+
+[6] Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou. Quadratic probing insertions are $\e^{-(1+o(1))}$ time. \arx{2608.28512}, v2, 2026. See the model and Theorem 1.1.
+}
+\end{document}

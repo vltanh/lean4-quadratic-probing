@@ -1,0 +1,14 @@
+n=5 drift pairs=1024 strict=622
+n=5 exact band mean and variance checks=45
+n=7 drift pairs=16384 strict=12056
+n=7 exact band mean and variance checks=63
+n=8 drift pairs=65536 strict=51984
+n=8 exact band mean and variance checks=72
+h=2 rational coincidences by denominator and sum=615
+h=3 rational coincidences by denominator and sum=12529
+n=8 common-list inequalities=254
+n=16 common-list inequalities=65534
+n=17 common-list inequalities=131070
+n=5 M=4 m=2 earlier layouts=5 overlap=321/625
+n=7 M=5 m=3 earlier layouts=21 overlap=211/343
+n=8 M=6 m=3 earlier layouts=28 overlap=135141/262144

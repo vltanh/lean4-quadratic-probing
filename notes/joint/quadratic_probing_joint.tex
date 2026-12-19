@@ -1,0 +1,297 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,headheight=15pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{teal}{HTML}{006E6B}
+\definecolor{soft}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Quadratic probing across probe lengths}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}ALGORITHMS \enspace / \enspace HASH TABLES}
+\fancyhead[R]{\small\sffamily\color{ink}Proof draft \enspace $\cdot$ \enspace 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Quadratic probing across probe lengths}
+\fancyfoot[R]{\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\linespread{1.06}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[2]{\noindent{\Large\bfseries\sffamily\color{ink}\textcolor{teal}{#1}\quad #2}\par\vspace{4pt}}
+\newcommand{\hd}[1]{\par\smallskip{\bfseries\sffamily\color{teal}#1}\par\nopagebreak}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
+\newcommand{\e}{\varepsilon}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ex}{\mathrm e}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ms}{\mathcal M}
+\newcommand{\vs}{\mathcal V}
+\newcommand{\ws}{\mathcal W}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ph}{\varphi}
+\newcommand{\CZ}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\begin{document}
+\raggedbottom
+{\fontsize{24}{28}\selectfont\bfseries\sffamily\color{ink}Quadratic probing across\\probe lengths\par}
+\vspace{6pt}
+{\large\sffamily\color{teal}An all-load bound and a criterion for a sharp tail\par}
+\medskip
+
+Use a table of $n$ slots, independent uniform homes, insertion only and no relocation. From home $h$ the probes are $h+p_i\bmod n$ starting at $i=0$. For odd prime $n$ use $p_i=i^2$ and follow the first $n$ probes by a linear scan from home if needed. For powers of two use $p_i=i(i+1)/2$. Let $F_m$ be the set of $m$ holes after $n-m$ insertions. Let $T_m$ be the next insertion cost, counting probes through the successful one. Put $u=n/m$, $v=\min(m,u)$ and $\ell=\log(2n)$.
+
+\boxtext{\textbf{Theorem 1.} At every load, in both models,
+\[
+          \E T_m\ll u\log^2(2v).
+\]
+With probability at least $1-n^{-B}$ for each fixed $B>0$, the conditional means over a fresh home satisfy $\E_h T_m\ll_B u\ell^2$ simultaneously at every load.}
+
+The main proof gives $O(u\ell^2)$ directly. To replace $n$ inside the logarithm by $v$ in the unconditional statement, it uses two companion results only at the ends of the range. The argument improves the power $5/2$ in the previous all-load draft [1]. It also gives $O(n\ell^3)$ expected total cost through capacity.
+
+\hd{Why the exponent changes}
+The Fourier estimate at a single scale has a logarithmic loss in the sum of squares. Adding the norms over all scales repeats the loss. Instead we add the kernels before taking a norm. A modular inverse maps the scales beyond the square root back to small scales. A count of pairs of distinct rational points bounds interactions between scales.
+
+\hd{What is still needed}
+Sections 5--7 prove a separate restriction estimate for all subsets of an earlier table, even one with more than $\sqrt n$ holes. A conditional result then reduces the long tail to a bound on the probability of a particular set surviving. This probability hypothesis is open in the intermediate range. This draft is unreviewed.
+\newpage
+\sect{1}{One deterministic kernel for all probe lengths}
+Write $e(x)=\exp(2\pi i x)$, $\widehat f(\xi)=\sum_{x\bmod n} f(x)e(\xi x/n)$ and $\|f\|_2^2=\sum_x|f(x)|^2$. Use a fixed nonnegative smooth $w\le1$ supported inside $(1/8,1/4)$ and positive on an interval. For dyadic integers $t$ with $t_0\le t\le n/4$, put
+\[
+ g_t(z)=\sum_{i:\ p_i\equiv z}w(i/t),\quad W_t=\sum_z g_t(z)\asymp t,
+ \quad a_t=g_t/W_t,\quad R_t(d)=\sum_z a_t(z)a_t(z+d).
+\]
+Take $t_0$ a sufficiently large fixed power of two. Then $g_t$ is supported on the first $t$ offsets and $0\le g_t\le1$. For squares this follows by factoring the difference of two squares. For triangles a collision requires $2n\mid(i-j)(i+j+1)$, impossible for distinct $0\le i,j<n$ since one factor is odd and both have magnitude below $2n$. We may assume $n\ge 4t_0$ since $T_m\le2n$.
+
+For any fixed layout $F$ of $m$ holes the weighted count $Z_t=\sum_{x\in F} a_t(x-h)$ has mean $m/n$. On a miss it vanishes, so for $p_t(F)=\Pp_h(T_m>t)$,
+\[
+ p_t(F)\le \frac{\Var_h Z_t}{(m/n)^2}
+           =\frac{n}{m^2}\sum_{x,y\in F}\big(R_t(y-x)-1/n\big).
+\]
+Let $D=\sum_t t(R_t-1/n)$, summing over the stated scales. Its mean is zero. Grouping the tail at dyadic lengths and using the last dyadic $t>n/8$ through the possible scan gives
+\[
+           \E_h T_m\le t_0+16\frac{n}{m^2}\sum_{x,y\in F}D(y-x).       \tag{1}
+\]
+\hd{Proposition 2}
+For either order, $\|D\|_2\ll\ell$. Equivalently,
+\[
+       \frac1n\sum_{\xi\ne0}\left(\sum_t t|\widehat a_t(\xi)|^2\right)^2
+             \ll \ell^2.                                               \tag{2}
+\]
+The equivalence follows by Parseval. Sections 2--3 prove this deterministic estimate. We keep the diagonal $x=y$ in (1).
+\newpage
+\sect{2}{Duality of the two ranges of lengths}
+For a nonzero frequency write $\xi/n=c/N$ in lowest terms, so $N\ge2$. For real $s>0$ define
+\[
+ A_s^*(c,N)=\sup_{q\ge1,\ a\in\Z,\ qc\ne aN}
+     \frac{s}{q+(s^2/N)|qc-aN|},
+\]
+where $q$ is integral. The nonzero remainder is essential. We have
+\[
+        t|\widehat a_t(\xi)|^2\ll 1+A_t^*(c,N).                        \tag{3}
+\]
+Indeed choose a reduced approximant $a/q$ with $q\le t$ and $|\beta|=|\xi/n-a/q|\le1/(qt)$ by Dirichlet approximation. The smooth quadratic estimate in [2, Section 3, (5)] gives
+\[
+ |\widehat a_t(\xi)|\ll t^{-1/2}+\chi(q)\big(q(1+t^2|\beta|)\big)^{-1/2},
+\]
+where $\chi=1$ except for triangular probes with even $q$, when it is zero. This calculation holds also below $\sqrt n$. In brief, split into progressions of period $q$ or $2q$ and apply Poisson summation. Complete averages are $O(q^{-1/2})$ by squaring. The zero mode integral is $O((1+t^2|\beta|)^{-1/2})$ by the quadratic integral bound. For nonzero mode $l$ the derivative on the support has magnitude $\gg |l|t/q$ for large $t$, since $|\beta|\le1/(qt)$ and the support stays strictly below $1/4$. Two integrations by parts give $O((q/(|l|t))^2)$. In the triangular case the zero mode cancels for even $q$ by shifting by $q$. Exact approximation is impossible for prime squares and has even denominator for the dyadic case. This proves (3).
+
+\hd{An exact inverse relation}
+Writing $c'$ for the inverse of $c$ modulo $N$,
+\[
+                   A_t^*(c,N)=A_{N/t}^*(c',N).                         \tag{4}
+\]
+Indeed the candidates are positive integers $q,r$ with $r\equiv\pm qc\pmod N$, where $r=|qc-aN|$. Switching them gives exactly the candidates for $c'$, with
+\[
+              \frac{t}{q+t^2r/N}=\frac{N/t}{r+Nq/t^2}.
+\]
+Thus terms above $\sqrt N$ can be treated on the reciprocal scale. Terms with $N/t<1$ contribute a bounded geometric sum since $A_s^*\le s$.
+\newpage
+\sect{3}{A simultaneous estimate on the circle}
+For $1\le s\le\sqrt N$ put $A_s(\theta)=\sup_{q\ge1,a\in\Z} s/(q+s^2|q\theta-a|)$, now allowing equality. For $|\theta-c/N|\le 1/(2N)$,
+\[
+                  A_s^*(c,N)\le 2A_s(\theta),
+\]
+since the denominator increases by at most $q/2$. For any finite geometric progression $\mathcal S\subset[1,\sqrt N]$ of ratio two we claim
+\[
+      \int_0^1 \left(\sum_{s\in\mathcal S} A_s(\theta)\right)^2
+                  d\theta\ll\log^2(2N).                              \tag{5}
+\]
+
+\hd{Counting intersections}
+For dyadic $x\ge1$, the event $A_s\ge x$ is covered by intervals around reduced fractions $a/q$, $q\le s/x$, of radius $d_q=1/(qsx)$ on the circle. Reducing a fraction improves its score. The event has measure $O(1/x^2)$ by summing lengths. Take $s\le t$ in $\mathcal S$, and a second threshold $y$ with intervals around $b/r$, $r\le t/y$, of radius $d'_r=1/(rty)$.
+
+For distinct centers modulo one, at fixed $q,r$ the number of intersecting pairs is $O(qr(d_q+d'_r))$. Indeed the nonzero difference numerators $ar-bq$ modulo $qr$ must be multiples of $\gcd(q,r)$ within circular distance $qr(d_q+d'_r)$ of zero. Each has at most $\gcd(q,r)$ preimages. Multiplying by $2\min(d_q,d'_r)$ and summing over $q,r$ gives $O(1/(x^2y^2))$.
+
+Equal reduced centers have $r=q$. Their contribution is at most
+\[
+ C\min(s/x,t/y)\min(1/(sx),1/(ty))
+       \ll \min\{x^{-2},y^{-2},s/(txy)\}.
+\]
+Expand the product of $A_s,A_t$ using $A_s\le 1+2\sum_{x\le s} x\one_{A_s\ge x}$ with dyadic $x$, and likewise for $t$. The single sums and distinct-center terms cost $O(1)$. For $x=2^i,y=2^j$, the equal-center terms after weighting cost $O(\min(2^{-|i-j|},s/t))$. With $d=\log_2(t/s)$ they total $O(\log(2N)(1+d)2^{-d})$. Summing over $s,t$ proves (5).
+
+Integrate on the disjoint grid cells about $c/N$, using (4) on the long scales and inversion as a permutation of units. For each $N$ the sum of the squared sums of $A_t^*$ over reduced numerators is $O(N\log^2(2N))$. Here the short and inverted scales are two separate progressions. Now $\sum_{N\mid n}N\le2n$ in either model, and the constant terms in (3) cost $O(n\ell^2)$. This proves (2).
+\newpage
+\sect{4}{Application to the insertion history}
+We recall the occupancy comparison proved in [1, Lemma 1]. For every deterministic set $S$ of slots of size $a>0$,
+\[
+ \Pp\left(\left||F_m\cap S|-ma/n\right|>z\right)
+          \le 2\exp(1-z^2/(4a)).                                     \tag{6}
+\]
+It uses the coupling that skips one input and replays the others. The smaller occupied set remains contained in the larger one, with a single discrepancy throughout.
+
+A useful quantitative form is that for any deterministic real $f$ and $h\ge1$,
+\[
+ \left|\sum_x(\one_{F_m}(x)-m/n)f(x)\right|
+            \le C\sqrt{\ell(h+\ell)}\|f\|_2                            \tag{7}
+\]
+except with probability $e^{-h}$. Indeed sort the positive and negative parts separately by decreasing magnitude. The discrepancy of each prefix of length $i$ is at most $C\sqrt{i(h+\ell)}$ by (6) and a union bound. Summing by parts on a list with magnitudes $a_i$ costs $O(\sqrt{h+\ell}\sum_i a_i/\sqrt i)$, proving (7).
+
+Apply (7) to $D(\cdot-x)$ for every $x$ at every load, taking $h=(B+3)\ell$. Proposition 2 and the zero mean of $D$ give, simultaneously with the required probability,
+\[
+          \max_{m,x}\left|\sum_{y\in F_m}D(y-x)\right|\ll_B\ell^2.
+\]
+Equation (1) proves the conditional result. Taking $B=3$ and using $T_m\le2n$ gives $\E T_m\ll u\ell^2$. Summing over $m$ yields the stated total expectation. For the unconditional refinement in Theorem 1, if $m<n^{1/8}$ use [2, Theorem] or [4, Theorem 1] below the fourth root. If $u<n^{1/4}$ use [3, Theorem 1] with $\delta=1$. Both give $O(u)$. In the remaining range $\ell\le 8\log(2v)$. This completes Theorem 1.\hfill$\square$
+
+\hd{The diagonal limitation}
+For a fixed layout the diagonal part of $\sum_{x,y\in F} D(y-x)$ alone is of order $m\log n$ for large $n$, since $R_t(0)\asymp1/t$ and $R_t(0)\ge 1/t$ by support size. A bound using the absolute values of these terms cannot remove all logarithms. The next argument uses information about survival of a group of holes to treat misses directly.
+\newpage
+\sect{5}{A restriction estimate above the square-root scale}
+Let $G=F_M$ for any $M$, and let $\Lambda$ be a deterministic set of $d\ge1$ frequencies. Write $Uz(x)=n^{-1/2}\sum_{\xi\in\Lambda}z_\xi e(\xi x/n)$ and $a=\sqrt{d/n}$. With probability at least $1-n^{-B}$,
+\[
+ \sup_{\|z\|_2\le1}\left|\sum_x (\one_G(x)-M/n)|Uz(x)|^2\right|
+                            \ll_B a\ell^2.                            \tag{8}
+\]
+This holds simultaneously for any fixed polynomial number of tests and loads, by increasing $B$. It requires no independence between hole indicators.
+
+\hd{Nets in the uniform norm}
+Use the metric $\rho(z,z')=\|U(z-z')\|_\infty$ on the complex Euclidean unit ball. For $0<r\le a$, there is an $r$-net within the ball with
+\[
+                          \log |\mathcal N_r|\ll a^2\ell/r^2 .
+\]
+To see this, view the space as real of dimension $2d$ and let $Z$ be standard Gaussian there. Each real or imaginary part of $UZ(x)$ has standard deviation at most $a$. A union bound gives $\Pp(\rho(Z,0)\le L)\ge1/2$ for $L=C a\sqrt\ell$. Take a maximal $r$-separated set and multiply its points by $3L/r$. The translates of the radius-$L$ metric ball about these points are disjoint. For a centrally symmetric set $A$ the Gaussian measure of $A+y$ is at least $e^{-\|y\|_2^2/2}$ times that of $A$, by averaging the two opposite shifts in the density. Summing the translated masses gives the claimed bound.
+
+\hd{From the nets to (8)}
+Set $r_i=a2^{-i}$, using the singleton zero at $i=0$ and the nets above through $I=\lceil 3\log_2(2n)\rceil$. Approximate each $z$ by a net point at each level. Consecutive choices $z_i,z_{i-1}$ satisfy
+\[
+ \big\||Uz_i|^2-|Uz_{i-1}|^2\big\|_2
+ \le \rho(z_i,z_{i-1})(\|Uz_i\|_2+\|Uz_{i-1}\|_2)\le 6 r_i .
+\]
+For every such pair apply (7) with $h=C_B 4^i\ell$. The log of the number of pairs is $O(4^i\ell)$, so a union bound over pairs and levels costs at most $n^{-B}$ for suitable $C_B$. Each increment costs $O_B(a\ell)$, and the final error is $O(\sqrt n r_I)$ by Cauchy--Schwarz. Summing proves (8).
+\newpage
+\sect{6}{A single earlier table and all its subsets}
+Take $\sqrt n\le k\le n/4$, now allowing all integer lengths, and use $g_k,a_k,R_k$ as in Section 1. Put $b=n/k$, $H=k^2/n$ and $K=nR_k-1$. Its eigenvalues for convolution are $\lambda_0=0$ and $\lambda_\xi=n|\widehat a_k(\xi)|^2$ for $\xi\ne0$.
+
+\hd{Proposition 3}
+With probability at least $1-n^{-B}$ simultaneously for all $M,k$ and all nonempty $V\subseteq G=F_M$,
+\[
+ \frac{\Var_h\big(\sum_{x\in V}g_k(x-h)\big)}{(|V|W_k/n)^2}
+       \ll_B \frac{M/H+b\ell^3}{|V|}.                                 \tag{9}
+\]
+In particular the bound has a term linear in $M/H$, even for $M>\sqrt n$.
+
+\textbf{Proof.} The counting estimate in [2, Section 3a] gives $\lambda_\xi\ll b^2$ and, for $1\le z\le b$ and sufficiently large fixed $C$,
+\[
+                   \#\{\xi:\lambda_\xi>C b^2/z\}\ll H z^2.
+\]
+Indeed the approximant in Section 2 must have $q\ll H z$ and $0<|q\xi-an|\ll z$. For fixed $q$ this difference is divisible by $\gcd(q,n)$ and each admissible value has exactly that many lifts modulo $n$. The nonzero condition makes the count $O(z)$ per denominator.
+
+Divide into dyadic bands with $z=2,4,\ldots\le b$ between $C b^2/z$ and $2C b^2/z$. Frequencies below the last band contribute operator norm $O(b)$, even after restriction. On each band the convolution matrix has form $U\operatorname{diag}(\lambda)U^*$ with $U$ as in Section 5. If $P_G$ projects onto the coordinates of $G$, (8) gives
+\[
+ \|P_G U\|_{\rm op}^2\le M/n+O_B(z\ell^2/b).
+\]
+Thus the compression to $G$ contributes operator norm $O_B(M/(Hz)+b\ell^2)$. Sum the geometric series for the first term and at most $O(\ell)$ copies of the second. The left side of (9) equals $|V|^{-2}\sum_{x,y\in V} K(y-x)$, giving the result by the operator bound.\hfill$\square$
+
+By contrast, applying (7) to rows with absolute values before restricting them gives a mean term of order at most $M\sqrt{\ell/H}$. The dependence on $H$ in (9) is what makes the next summation possible.
+\newpage
+\sect{7}{A conditional bound for the long tail}
+Suppose $n^{1/8}\le m\le n^{3/4}$, $M=\lfloor m\ell^5\rfloor$, $R=M/m$, and $n$ sufficiently large. Let $q_Y(x)$ be the probability that a fresh insertion into a layout with holes $Y$ fills $x$. Define the random variable
+\[
+           A_m=\sum_{j=m+1}^M\,\sum_{x\in F_m} q_{F_j}(x).
+\]
+Only the final survivors are used here. No minimum over all hypothetical subsets is needed.
+
+\boxtext{\textbf{Proposition 4 (conditional).} Suppose for some fixed $C\ge0$,
+\[
+       \Pp\{A_m<m(\log R-C)\}\ll_C \ell^{-2}.                       \tag{10}
+\]
+Then $\sum_{k\ge \lceil\max(m,u)\rceil}\Pp(T_m>k)\ll_C u$. In particular this gives the sharp order for $m\le\sqrt n$ under (10).}
+
+\textbf{Proof.} Fix $G=F_M$ satisfying (9) with $B=4$. For a specified $m$-subset $U$ of $G$, its probability of being the final set and meeting the lower bound in (10) is at most $(e^C/R)^m$, conditional on $G$. Indeed multiply the indicator of its continued survival by the exponential of the cumulative hit probability on $U$ over completed steps. This is a supermartingale starting at one because $(1-p)e^p\le1$. On $F_m=U$ its final value is $\exp(A_m)$. This argument does not condition on future good behavior.
+
+For $\max(m,u)\le k\le n/4$ put $L=k/u$, $\mu=W_k/n$, and
+\[
+        \alpha=e^{-cL}+D\left(1/H+b\ell^3/M\right).
+\]
+Here $c>0$ is sufficiently small and $D$ will be a large constant depending on $C$. We count $m$-sets $U\subseteq G$ with $p_k(U)>\alpha$. Starting with $J=\varnothing$, add an element $x$ of $U\setminus J$ whenever $x-S_k$ covers at least a $\mu/2$ fraction of the homes still uncovered, where $S_k$ is the prefix of $k$ offsets. After $\lfloor m/4\rfloor$ steps the uncovered fraction would be at most $e^{-cL}$ for suitable $c$. Thus the procedure stops with $i=|J|\le m/4$.
+
+All elements of $U\setminus J$ lie in the list $V_J$ of slots in $G$ that cover less than that fraction. On the remaining homes the average weighted hit count from $V_J$ is at most $|V_J|\mu/2$, since $g_k\le\one_{S_k}$. The remaining fraction exceeds $\alpha$, so (9) and Jensen give $|V_J|\le C_1(M/H+b\ell^3)/\alpha\le C_1 M/D$.
+\newpage
+\sect{7\,a}{Keeping the cost of the selected set}
+Fix $0<\delta<1$ and take $D\ge C_1/\delta$. For each $i$, there are at most $\binom Mi$ choices of $J$, each leaving at most $\binom{\lfloor\delta M\rfloor}{m-i}$ choices for the rest. Consequently
+\[
+ \#\{U:p_k(U)>\alpha\}\le
+ \sum_{i\le m/4}\binom Mi\binom{\lfloor\delta M\rfloor}{m-i}
+ \le (m+1)(2eR)^m\delta^{3m/4}.
+\]
+For the last bound use $\binom{a}{b}\le(ea/b)^b$ and $m^m/(i^i(m-i)^{m-i})\le2^m$, with the usual convention at zero. Using $m-i$ for the remaining size is crucial. The power of $R$ cancels exactly against the survival bound. Choosing $\delta$ so that $2e^{1+C}\delta^{3/4}<1/4$, the conditional probability of a bad set at any one $k$ together with $A_m\ge m(\log R-C)$ is at most $2^{-m}$.
+
+\hd{Summation}
+Write $K_0=\lceil\max(m,u)\rceil$. The sum of the exponential terms costs $O(u)$, and
+\[
+    \sum_{K_0\le k\le n/4}\left(\frac{n}{k^2}+\frac{n\ell^3}{kM}\right)
+           \ll \frac{n}{K_0}+\frac{n\ell^4}{M}\ll u .
+\]
+The remaining tail through $2n$ is controlled by monotonicity at $\lfloor n/4\rfloor$. The failure of (9) and the union of the exponentially small probabilities cost $o(u)$. On the exceptional event in (10) apply the simultaneous estimate of Theorem 1 with $B=4$. Its expected contribution is $O_C(\ell^{-2}u\ell^2+2n\cdot n^{-4})=O_C(u)$. This proves Proposition 4.\hfill$\square$
+
+\hd{Scope}
+For $m\le\sqrt n$, at most $O(u)$ probes precede $K_0$. For $m>\sqrt n$ there can be a further interval between $\sqrt n$ and $m$ beyond the short-prefix bound of [3]. Proposition 4 makes no claim for it. In particular (10) alone is not asserted to solve every load. The argument of [2] needs only a smaller constant times $m\log R$ in its own range, thanks to the smaller mean term there. No proof of (10) in the intermediate range is given here.
+\newpage
+\sect{8}{Two consequences}
+\hd{A moment above one below the square-root scale}
+For every fixed $0<\delta<1/2$ there exists $\sigma>0$ such that for either order
+\[
+       \E T_m^{1+\sigma}\ll_\delta u^{1+\sigma}
+                    \qquad (1\le m\le n^{1/2-\delta}).                \tag{11}
+\]
+For $m<n^{0.24}$ this is [4, Section 9]. For the rest use [2] with $\beta=\delta/20000$ and $M=\lfloor mn^\beta\rfloor$ in place of the logarithmic enlargement. To check the parameter change, use the notation there. Throughout its group estimate $t=\lfloor c_0 n/j\rfloor$ and
+\[
+    H=t^2/n\gg n^{2\delta-2\beta},\quad
+    P=H^{1/10000}\gg n^{(2\delta-2\beta)/10000},\quad
+    R=M/m\le n^\beta.
+\]
+Thus $R\le P$, $P$ dominates every required logarithm, $H\le n^{0.52}$ and $M\le\sqrt n$. These are all the scale restrictions used in [2, Sections 2--7]. The counting argument there in Section 8 requires only $R$ sufficiently large. With failure probability at most $n^{-4}$, its estimate is
+\[
+    p_k(F_m)\le e^{-c km/n}+C\ell^{3/2} R^{-\gamma/4}(km/n)^{-1},
+                       \qquad u\le k\le n/4,
+\]
+where $\gamma>0$ is absolute. Sum with weights $O_\sigma(k^\sigma)$, using monotonicity through $2n$ beyond $n/4$. Dividing by $u^{1+\sigma}$, the cost is $O_\sigma(1+\ell^{3/2}R^{-\gamma/4}m^\sigma)$, bounded for $0<\sigma<\min(1,\beta\gamma/8)$. The exceptional contribution is negligible. Decrease $\sigma$ if necessary for the lower range.
+
+\hd{Total work with high probability}
+The $O(n\ell^3)$ bound on total cost also holds with probability $1-n^{-B}$, allowing a constant depending on $B$. At each step use its actual cost divided by $2n$ if the conditional mean bound of Theorem 1 holds at the current state, and zero otherwise. This variable $X$ lies in $[0,1]$ and $\E(e^X\mid\text{past})\le\exp((e-1)\E(X\mid\text{past}))$. The deterministic upper bounds on the conditional means sum to $O_B(\ell^3)$. Iterate, apply Markov's inequality and use Theorem 1 with a higher failure exponent so that with the required probability no step was replaced.
+\newpage
+\sect{9}{Checks and dependencies}
+\hd{Independent parts of the argument}
+The proof of $O(u\ell^2)$ uses only the fixed-set comparison of [1] and elementary quadratic exponential sum estimates. It is independent of the exposure argument and of the companion sharp results. Those sharp results are used to express the logarithm in terms of the smaller parameter. The all-load proof keeps the contribution of the diagonal. Even perfectly uniform independent sampling can exhibit a variance contribution of order $1/L$ at a scale with $L$ expected hits, so variance alone does not furnish the conjectured sharp mean.
+
+Proposition 3 uses (6), the quadratic estimates and the Gaussian covering argument given here. Proposition 4 additionally requires the unproved condition (10). Equation (11) uses the smaller group exposure bound proved in [2], with no use of (10).
+
+\hd{Finite checks}
+The accompanying script checks the inverse substitution (4) by enumerating both signs of the remainder, including fractions with reduced denominator smaller than the table size. It tests the distinct-center count on rational grids. It separately checks (1) by computing actual insertion costs for small layouts and verifies the survival supermartingale inequality on ordered paths. The numerical checks are independent of the limiting estimates.
+
+\hd{Companion drafts}
+{\small
+[1] \emph{Quadratic probing at every load}. See Lemma 1 and Sections 2 and 10. The fixed-set comparison extends the full-set recurrence of Y. Guo, S. Pettie and C. Wan, \emph{A sharp analysis of fixed offset hash tables}, \arx{2610.31363}.
+
+[2] \emph{Quadratic probing below the square-root scale}. See Sections 3 and 3a for smooth exponential sums and Sections 5--8 for the group argument.
+
+[3] \emph{Expected insertion time for fixed quadratic probing}. See Theorem 1 and Section 10.
+
+[4] \emph{Quadratic probing near capacity}. See Sections 3 and 9--11.
+}
+
+\hd{Model}
+The completion convention for prime squares is the one used by Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou, \emph{Quadratic probing insertions are $\e^{-(1+o(1))}$ time}, \arx{2608.28512}. Removing completion altogether can produce infinite cost from a positive-probability event.
+\end{document}

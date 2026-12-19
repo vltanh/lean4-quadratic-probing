@@ -1,0 +1,766 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,headheight=15pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{teal}{HTML}{006E6B}
+\definecolor{soft}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Quadratic probing in the critical window}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}ALGORITHMS \enspace / \enspace HASH TABLES}
+\fancyhead[R]{\small\sffamily\color{ink}Proof draft \enspace $\cdot$ \enspace 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Quadratic probing in the critical window}
+\fancyfoot[R]{\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\linespread{1.06}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[2]{\noindent{\Large\bfseries\sffamily\color{ink}\textcolor{teal}{#1}\quad #2}\par\vspace{4pt}}
+\newcommand{\hd}[1]{\par\smallskip{\bfseries\sffamily\color{teal}#1}\par\nopagebreak}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
+\newcommand{\e}{\varepsilon}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ex}{\mathrm e}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ms}{\mathcal M}
+\newcommand{\vs}{\mathcal V}
+\newcommand{\ws}{\mathcal W}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ph}{\varphi}
+\newcommand{\CZ}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\begin{document}
+\raggedbottom
+{\fontsize{24}{28}\selectfont\bfseries\sffamily\color{ink}Quadratic probing in the\\critical window\par}
+\vspace{6pt}
+{\large\sffamily\color{teal}A sharper sparse range and independent deletion clocks\par}
+\medskip
+
+Insert into an initially empty table of $n$ slots using independent uniform homes, with no deletions or relocations. The probes from home $h$ are $h+p_i\bmod n$, $i\ge0$. For odd prime $n$ take $p_i=i^2$ followed after $n$ probes by a linear scan from home. For powers of two take $p_i=i(i+1)/2$. A deletion in the analysis means the removal of a hole by an insertion. Write $F_j$ for the $j$ holes after $n-j$ keys, $T_m$ for the next cost through the successful probe and
+\[
+ u=n/m,\qquad \ell=\log(2n),\qquad \sqrt n/\ell^A\le m\le\sqrt n\ell^A       \tag{1}
+\]
+for any fixed $A>0$. All limits and constants allow dependence on $A$.
+
+\boxtext{\textbf{Results.} Put $M=\lceil n^{0.51}\rceil$ and $G=F_M$. Starting from $G$, a deterministic differential equation gives probabilities $v_x$. There is a coupling of $F_m$ to a set $B$ with independent indicators of parameters $v_x$ conditional on $G$, satisfying
+\[
+                 \E|F_m\mathbin\triangle B|\le m n^{-0.14}.
+\]
+This holds for sufficiently large $n$. In addition, with $K_*=\lceil u\sqrt m\,\ell^2\rceil$,
+\[
+             \sum_{k\ge K_*}\Pp(T_m>k)\ll u/\ell^2 .
+\]
+The second assertion includes the completion scan. It does not use the coupling.}
+
+\hd{Sharp mean on a wider range}
+Independently, Theorem 4 proves $\E T_m=\Theta_\delta(u)$ whenever $m\le\sqrt n/\ell^{4+\delta}$, for every fixed $\delta>0$. The quantitative estimate in Sections 8--15 also gives $O(n\ell^2)$ expected work to fill the table.
+
+\hd{Scope}
+The error is small relative to $m$. That alone does not make it negligible for a very long miss event. We show how to use it at short and intermediate lengths and give an explicit sufficient condition involving only $G$ and the deterministic probabilities. Theorem 5 gives a separate sufficient condition on the expected overlap of two continuations at the center. This bound and the unrestricted mean remain unresolved.
+
+\newpage
+\sect{1}{Inputs and notation}
+Write $S_k=\{p_0,\ldots,p_{k-1}\}$ for $k\le n/4$. These offsets are distinct. For squares use primality and the factorization of $i^2-j^2$. For triangular probing $2n\mid(i-j)(i+j+1)$ is impossible for $0\le i<j<n$, since one factor is odd and both are nonzero of magnitude below $2n$. Write $p_k(U)$ for the fraction of homes $h$ with $(h+S_k)\cap U=\varnothing$ when $k\le n/4$.
+
+\hd{Inputs from the companion drafts}
+From [1, Lemma 1] and [2, Theorem 1], for deterministic nonempty $D$,
+\begin{align}
+ \Pp\{|F_j\cap D|>j|D|/n+z\}&\le 2\exp(1-z^2/(4|D|)),               \tag{2}\\
+                \E T_j&\ll (n/j)\ell^2.                               \tag{3}
+\end{align}
+Also by [2] the same upper bound with a constant depending on $b$ holds for the conditional mean over the fresh home simultaneously at all loads except with probability $n^{-b}$, for fixed $b>0$.
+
+Let $0\le w\le1$ be a smooth function supported inside $(1/8,1/4)$ and positive on an interval. Put
+\[
+       g_k(z)=\sum_{0\le i<k:\ p_i=z\bmod n} w(i/k),\qquad
+       \mu_k= n^{-1}\sum_z g_k(z)\asymp k/n .
+\]
+In particular $0\le g_k\le\one_{S_k}$. For $\sqrt n\le k\le n/4$, [3, Section 3a] gives, for the unnormalized Fourier transform,
+\[
+                   \max_{\xi\ne0}|\widehat g_k(\xi)|\ll\sqrt n .          \tag{4}
+\]
+From [2, Proposition 3], except with probability at most $n^{-b}$ over $G$, simultaneously for every such $k$ and every $D\subseteq G$,
+\[
+ \Var_h\left(\sum_{x\in D}g_k(x-h)\right)
+   \ll_b |D|\mu_k^2\left(\frac{Mn}{k^2}+\frac nk\ell^3\right).           \tag{5}
+\]
+The companion arguments derive these inputs without a survival hypothesis. The survival hypothesis of [2, Proposition 4] is not used. Only (2) and (4) are needed for the far tail.
+\newpage
+\sect{2}{A small description of a long miss}
+\hd{Theorem 1}
+For any fixed $b>0$, with failure probability at most $n^{-b}$ over $F_m$, simultaneously for all $\sqrt n\le k\le n/4$, $L=k/u$,
+\[
+             p_k(F_m)\ll_b \frac n{k^2}+\frac{m\ell^2}{L^3}.           \tag{6}
+\]
+In fact this estimate applies to every $1\le m\le n$. The right side can always be capped at one.
+
+\textbf{Proof.} For fixed $k$ put $B_0=n/k$. Take
+\[
+ \alpha=C_b\left(n/k^2+B_0\ell^2/L^2\right).
+\]
+We may assume $\alpha<1$. Suppose an $m$-set $U$ has $p_k(U)>\alpha$. Starting with $J=\varnothing$, add $x\in U\setminus J$ whenever $x-S_k$ covers at least a $\mu_k/2$ fraction of the homes $H_J$ still missing $J$. Each step decreases the remaining count by a factor at most $1-\mu_k/2$. Since at least one home must survive, this stops after at most $r=C B_0\ell$ steps. Here and below a ceiling is absorbed in $C$. Taking $C_b$ large ensures $r<m/2$, since $L^2>C_b B_0\ell^2$ and $m=B_0 L$.
+
+For each proposed $J$ with $|H_J|>\alpha n$, consider the deterministic set
+\[
+  D_J=\{x:\ |(x-S_k)\cap H_J|<(\mu_k/2)|H_J|\}.
+\]
+The stopping rule gives $U\setminus J\subseteq D_J$. For uniform $x$ the variable $Z=\sum_{h\in H_J}g_k(x-h)$ has mean $\mu_k |H_J|$ and variance at most $C|H_J|$ by (4) and Parseval. Indeed the latter is bounded by
+$n^{-2}\max_{\xi\ne0}|\widehat g_k(\xi)|^2\sum_\xi|\widehat{\one}_{H_J}(\xi)|^2$.
+On $D_J$ the value is below half the mean. Consequently
+\[
+             |D_J|\le C B_0^2/\alpha\le n/4                           \tag{7}
+\]
+after increasing $C_b$. The last inequality uses the first term of $\alpha$.
+
+\hd{Which lists are deterministic?}
+This time the list is made from all $n$ slots, with no reference to the realized holes. Accordingly (2) applies to each proposed list even though the eventual choice of $J$ is adaptive.
+\newpage
+\sect{2\,a}{Paying for the choice of the list}
+For any proposed $J$ as above, at least $m/2$ final holes must lie in $D_J$ if this is the stopping list. For nonempty $D_J$, the expected count is at most $m/4$. By (2) with, for instance, $z=m/5$,
+\[
+ \Pp\{|F_m\cap D_J|\ge m/2\}
+        \le 2\exp(1-c\alpha L^2).
+\]
+The event is impossible when $D_J$ is empty. The number of descriptions is at most $(n+1)^{\lceil r\rceil}$, with logarithm $O(B_0\ell^2)$. Since $\alpha L^2\ge C_b B_0\ell^2$, a union bound over all descriptions and all $k$ proves Theorem 1.\hfill$\square$
+
+\hd{Summation at the upper end}
+Whenever $\sqrt n\le K\le n/4$, the simultaneous estimate and monotonicity past $\lfloor n/4\rfloor$ imply
+\[
+ \sum_{k\ge K}\Pp(T_m>k)
+       \ll \frac nK+\frac{m\ell^2 u^3}{K^2}+n^{-3}.                   \tag{8}
+\]
+Here $T_m\le2n$ and we used $b=4$. In (1) the choice $K=K_*$ lies between $\sqrt n$ and $n/4$ for all sufficiently large $n$. The two main terms are $O(u/\ell^2)$ since $n/(K_*u)\le m^{3/2}/(n\ell^2)$ and $m^{3/2}/n=o(1)$. This proves the stated far-tail estimate. The same bound holds for the sum of the conditional miss probabilities on the good event of Theorem 1.
+
+\hd{Where the counting argument stops}
+With $L=k/u$ the second term of (6) is $m\ell^2/L^3$. To sum this with bounded cost in units of $u$ requires $L$ of order at least $\sqrt m\,\ell$. The estimate is therefore insufficient on its own to decide the conjecture. We next examine the law of the holes themselves. This also separates the random fluctuations of the last insertions from the spatial variation of the earlier table.
+\newpage
+\sect{3}{A system of deterministic probabilities}
+Assume (1) and take
+\[
+       M=\lceil n^{0.51}\rceil,\quad G=F_M,\quad
+       s=M-m,\qquad K=\lfloor n^{0.66}\rfloor.
+\]
+For sufficiently large $n$, $m<M$ and $K<n/4$. Denote a current set of holes by $Y\subseteq G$. Form $d_0,\ldots,d_{n-1}$ by keeping the first occurrence of each offset in the complete order, including the scan. This permutation gives the same winning slot, although the actual probe cost still counts repetitions. For $i<K$ we have $d_i=p_i$. For $x\in G$ define
+\[
+  r_x(Y)=\frac1n\sum_{i=0}^{n-1}\prod_{l<i}
+           (1-\one_Y(x-d_i+d_l)).
+\]
+This is the probability that a random home would reach $x$ before any other hole if $x$ were available. It does not depend on membership of $x$ itself. Put $q_x(Y)=\one_Y(x)r_x(Y)$. This is the probability of filling $x$. The number $K$ will only split estimates in the proof.
+
+For a vector $v\in[0,1]^G$ extend by zero outside $G$ and define
+\[
+  r_x(v)=\frac1n\sum_{i=0}^{n-1}\prod_{l<i}(1-v_{x-d_i+d_l}).
+\]
+Because the offsets are distinct, this is the exact expectation of $r_x(Y)$ when the indicators are independent with means $v_y$. Solve
+\[
+       v'_x(t)=-v_x(t)r_x(v(t)),\qquad v_x(0)=1\quad (x\in G).         \tag{9}
+\]
+This polynomial vector field is locally Lipschitz. The solution stays in the unit cube by the exponential integral formula and hence exists uniquely on $[0,s]$. Write $v_x=v_x(s)$ for the endpoint. All probabilities in the surrogate depend on $G$ only.
+
+\hd{Theorem 2}
+There is a joint construction of the original $F_m$ and a set $B\subseteq G$ whose indicators given $G$ are mutually independent with means $v_x$, such that
+\[
+                 \E |F_m\mathbin\triangle B|\le m n^{-0.14}.           \tag{10}
+\]
+The expectation includes $G$. Conditional on $G$ the two sets need not be independent of one another. A fraction of order $n^{-0.14}$ is small, but the absolute number of errors can grow with $n$.
+\newpage
+\sect{4}{A contraction for the coupled processes}
+Condition on $G$. Start two processes $Y(0)=B(0)=G$. Give each $x\in G$ an independent rate-one Poisson clock whose rings have independent uniform marks on $[0,1]$. Upon a ring at $x$ with mark $z$, apply both rules to the states just before the ring.
+\begin{itemize}
+\item In $Y$ remove $x$ if it is present and $z\le r_x(Y)$.
+\item In $B$ remove $x$ if it is present and $z\le r_x(v(t))$.
+\end{itemize}
+The second process has independent indicators with probabilities $v_x(t)$ by (9). The first is the original insertion process with rate-one arrivals, stopped when full. Indeed $\sum_x q_x(Y)=1$ for nonempty $Y$ and each transition has the correct rate. In particular
+\[
+       \sum_x v_x(t)\ge M-t\ge m \qquad(0\le t\le s),                 \tag{11}
+\]
+since $\sum_x v_x(t) r_x(v(t))$ is the probability that $B(t)$ is nonempty.
+
+\hd{The cancellation}
+If both processes were using their own state-dependent rates in a particular pair of states $Y,B$, the infinitesimal drift of their symmetric difference would be
+\[
+ \sum_{x\in Y\cap B}|r_x(Y)-r_x(B)|
+    -\sum_{x\in Y\setminus B}r_x(Y)-\sum_{x\in B\setminus Y}r_x(B).
+\]
+This is nonpositive. In fact write $C=Y\cap B$. For $x\in C$, $r_x(C)$ dominates both rates by monotonicity. Moreover,
+\[
+       \sum_{x\in C}(r_x(C)-r_x(Y))\le\sum_{x\in Y\setminus C}r_x(Y)
+\]
+since the total rate in $C$ is at most that in $Y$, including when $C$ is empty. Use the same inequality for $B$. Replacing the second rates by $r_x(v(t))$ can increase the drift by at most the sum of absolute changes on $B$. Therefore
+\[
+ \E[|Y(s)\triangle B(s)|\mid G]
+ \le \int_0^s\sum_{x\in G}v_x(t)\E[|r_x(B(t))-r_x(v(t))|\mid G]\,dt.  \tag{12}
+\]
+Here we used independence of $B_x(t)$ and $r_x(B(t))$ conditional on $G$, since no earlier probe in the permutation can be $x$ itself. This avoids any amplification factor from a general bound on the derivative of the vector field.
+\newpage
+\sect{5}{Fluctuations on a band of probe positions}
+Fix $t$ and $G$, suppressing conditioning and time in $B,v$. Partition $0\le i<K$ into $i=0$ and bands $k\le i<\min(2k,K)$ with dyadic $k\ge1$. The contribution of $i=0$ is deterministic. Let $f_x(B)$ denote the contribution of one band to $r_x(B)$, $b_x=\E f_x(B)$, and $P_k=\sum_x v_x b_x$. The latter is the probability that the winner for a fresh uniform home in $B$ has index in the band.
+
+\hd{Maximum change from toggling a competitor}
+Changing $B_y$ for $y\ne x$ changes $f_x$ by at most
+\[
+                    D_k=n^{-1+o(1)}(1+k^2/n).                       \tag{13}
+\]
+Indeed, it can only affect indices with $p_i-p_l\equiv x-y\pmod n$, $0\le l<i<2k$. There are $O(1+k^2/n)$ nonzero integer lifts $D$ in the possible range. Factoring $(i-l)(i+l)=D$ or $(i-l)(i+l+1)=2D$ gives at most $n^{o(1)}$ pairs per lift by the divisor bound. All indices being used are less than $K<n/4$. This estimate is uniform in $x,y,k$.
+
+\hd{A variance bound sensitive to the mean}
+For $a_i=\prod_{l<i}(1-v_{x-d_i+d_l})$ one has $b_x=n^{-1}\sum_{i\text{ in band}}a_i$. Write $\partial_y f_x$ for the difference between setting $B_y=1$ and $B_y=0$. The independent-coordinate variance inequality gives
+\begin{align*}
+ \Var f_x(B)&\le\sum_y v_y(1-v_y)\E(\partial_y f_x)^2\\
+ &\le\frac{D_k}n\sum_{i\text{ in band}} a_i\sum_{l<i}v_{x-d_i+d_l}
+ \le\frac{D_k}n\sum_{i\text{ in band}}a_i\log(1/a_i).
+\end{align*}
+The first inequality follows by revealing one bit at a time and applying Jensen to its conditional increment. For the second use (13), monotonicity and the exact product formula for each absolute first difference. Multiplication by $1-v_y$ restores the missing factor, even when $v_y=1$. Terms with $a_i=0$ are zero. The last inequality uses $z\le-\log(1-z)$.
+\newpage
+\sect{5\,a}{Averaging over the possible winning slots}
+The concavity of $z\log(1/z)$, padding the band with zeros to length $n$, yields
+\[
+              \Var f_x(B)\le D_k b_x\log(1/b_x).
+\]
+For $0\le b_x\le1$, the last factor times $b_x$ is at most $10\ell b_x+O(n^{-9})$, by splitting at $n^{-10}$. Thus by Cauchy--Schwarz,
+\[
+ \sum_x v_x\E|f_x(B)-b_x|
+       \le\big(M D_k(10\ell P_k+O(M n^{-9}))\big)^{1/2}.                \tag{14}
+\]
+Keeping $P_k$ in this inequality matters for long prefixes.
+
+\hd{Bounding the mass of late winners}
+Work on the event where (5) holds for $G$ with $b=6$. By (11) and independence, $\Pp(|B|<m/2)\le e^{-m/8}$ at any fixed time. A winner of index at least $k$ requires a miss at length $k$. For any realization of $B$ with at least $m/2$ slots, the weighted count from $B$ vanishes on a miss and has mean $|B|\mu_k$ over the home. Apply (5) and divide by the squared mean. For $\sqrt n\le k\le K$ we obtain
+\[
+ \Pp(\text{winner index}\ge k)
+    \ll \frac{Mn}{m k^2}+\frac{n\ell^3}{m k}+e^{-m/8},                 \tag{15}
+\]
+where the event requires that a winner exists. This controls $P_k$ in each long band and also the entire remaining part $i\ge K$. The estimate for $G$ is simultaneous over subsets. The Chernoff inequality at a fixed time is used under the integral in (12), with no assertion about simultaneous concentration in continuous time.
+
+\hd{Short bands}
+For $k\le\sqrt n$, (13)--(14) with $P_k\le1$ bound the integrand for each band by $n^{o(1)}\sqrt{M/n}$. There are $O(\ell)$ bands and the time interval has length at most $M$. Their combined cost is at most
+\[
+                    n^{o(1)} M^{3/2}/\sqrt n=n^{0.265+o(1)} .
+\]
+\newpage
+\sect{6}{Finishing the coupling}
+For $\sqrt n<k<K$, substitute (13) and (15) into (14). The integrand in (12) for one such band is at most
+\[
+            n^{o(1)}\left(\frac{M}{\sqrt{nm}}
+                       +\sqrt{\frac{M k}{nm}}\right).
+\]
+Integrating and summing the bands costs at most
+\[
+     n^{o(1)}\left(\frac{M^2}{\sqrt{nm}}+
+                           M^{3/2}\sqrt{\frac{K}{nm}}\right)
+          \le n^{0.345+o(1)},                                         \tag{16}
+\]
+using $m=n^{1/2+o(1)}$. For the final part $i\ge K$, bound the absolute difference by the sum of the two nonnegative terms. Their weighted expectations coincide and equal the probability of a late winner. Thus (15) bounds the integrated contribution by
+\[
+             O\left(\frac{M^2n}{mK^2}+\frac{Mn\ell^3}{mK}
+                   +M e^{-m/8}\right)\le n^{0.35+o(1)}.                \tag{17}
+\]
+In particular repeated square probes and the possible scan require no estimate of pair multiplicities in this last range. If (5) fails, charge at most $M$ disagreements. Since the failure probability is at most $n^{-6}$, the unconditional expectation in (12) is at most $n^{0.35+o(1)}$.
+
+\hd{Returning to a fixed count}
+The embedded successive removals of $Y$ follow the original transition probabilities at every nonempty state. Their waiting times are independent exponential random variables of mean one, independent of that embedded chain. This follows from the independent marked clocks given the current state and the constant total rate. Continue the clocks past $s$ if needed, and append dummy rate-one transitions after capacity. Couple $F_m$ by taking the first $s=M-m$ genuine removals from $G$ along this chain. The distance to $Y(s)$ is at most $|N-s|$ for $N\sim\operatorname{Pois}(s)$, with expectation $\le\sqrt M$. No independence of $N$ from $B(s)$ is needed.
+
+Consequently $\E|F_m\triangle B(s)|\le n^{0.35+o(1)}$, which implies (10). This is an estimate for the actual full probe order and involves no truncation of the underlying process.\hfill$\square$
+\newpage
+\sect{7}{What the coupling implies for the mean}
+Put $k_0=2^{\lceil\log_2 u\rceil}$, $K_1=2^{\lceil0.06\log_2 n\rceil}k_0$ and use $t=2^i k_0$ for integers $i\ge0$. For $t<K_*$ put
+\[
+    L=t/u,\qquad Z_t=\sum_x v_x g_t(x-h),\qquad
+    S=\E_{G,h}\sum_{k=0}^{K_1-1}\prod_{i<k}(1-v_{h+p_i}).
+\]
+Here $h$ is a fresh uniform home independent of the coupling. An empty product is one.
+
+\hd{Corollary 3}
+In the window (1),
+\[
+ S-o(u)\le\E T_m\le S+
+     \sum_{K_1\le t<K_*} t\,\Pp_{G,h}(Z_t<L^{4/5})+o(u).             \tag{18}
+\]
+In particular a sufficient condition for the sharp mean is
+\[
+             \sum_{k_0\le t<K_*} L\,\Pp_{G,h}(Z_t<L^{4/5})=O(1).     \tag{19}
+\]
+All sums involving $t$ use just the geometric grid above.
+
+\textbf{Short prefixes.} A fixed disagreement is probed with probability at most $k/n$ by a random home in the first $k$ probes. Thus by (10) the total error through $K_1-1$ is at most
+\[
+                  K_1^2\E|F_m\triangle B|/n\ll u n^{-0.02}.
+\]
+The expectation for $B$ is exactly $S$ by conditional independence and distinctness. For $t<K_1$, a product miss has probability at most $e^{-Z_t}$ given $G,h$. Grouping the short sum above $k_0$ into blocks $[t,2t)$ proves that (19) bounds $S$ by $O(u)$, since $\sum L e^{-L^{4/5}}$ is bounded.
+
+\hd{First estimate on longer prefixes}
+When $Z_t\ge L^{4/5}$ the weighted sum from $B$ is at least $L^{4/5}/2$ except with conditional probability $e^{-c L^{4/5}}$ by the multiplicative Chernoff bound for independent variables in $[0,1]$. The sum of these errors weighted by $t$ for $t\ge K_1$ is $o(u)$. If the true table misses, all this weight must come from $D=B\setminus F_m$.
+\newpage
+\sect{7\,a}{The cost of the remaining disagreements}
+Let $\Delta=|F_m\triangle B|$. Discard the event $\Delta>m n^{-0.06}$ and the exceptional event of (5). Their combined probability is $O(n^{-0.08})$ by (10) and Markov. These events are independent of the new home. The cost of discarding them in the sum of $t\Pp(T_m>t)$ is $o(u)$ by the conditional bound in Section 1, using the cap $2n$ on its failure event of probability at most $n^{-6}$. Indeed $\sum_{t<T_m}t\le2T_m$.
+
+In the remaining cases $D\subseteq G$ and $|D|\mu_t\ll n^{-0.06}L=o(L^{4/5})$, since $L\le n^{1/4+o(1)}$. Apply (5) conditionally on both layouts, with $h$ still uniform. The probability of a contribution at least $L^{4/5}/2$ from $D$, averaged with the good-event indicator, is at most
+\[
+ C\frac{\E\Delta}{m} L^{2/5}
+        \left(\frac{M n}{m t^2}+\frac{\ell^3}{L}\right).
+\]
+Summing with weights $t$ costs at most
+\[
+ C u n^{-0.14}\sum_{K_1\le t<K_*}
+       \left(\frac{M m}n L^{-3/5}+\ell^3 L^{2/5}\right)
+       \le u n^{-0.04+o(1)} .
+\]
+The far tail is $o(u)$ by (8). This proves (18) and the sufficient condition.\hfill$\square$
+
+\hd{An alternative condition for the intermediate range only}
+The proof of [2, Proposition 3] bounds the operator on all vectors supported on $G$. Thus (5) holds for weights $v$ with $|D|$ replaced by $\sum_x v_x^2$. The mean is at least $m\mu_t$ by (11). Chebyshev and the same summation without $L^{2/5}$ show that the sum on the right of (18) is
+\[
+              O\left(u\ell^4\,\E\sum_x v_x^2/m\right)+o(u).
+\]
+Up to additive $2m n^{-0.14}$, $\E\sum v_x^2$ equals the expected number of common holes in two original independent continuations from the same $G$. Use two independent copies of the coupling conditional on $G$. Neither this overlap estimate at the needed scale nor (19) is assumed in what follows.
+\newpage
+\sect{8}{A sharper range below the critical load}
+\boxtext{\textbf{Theorem 4.} For either order and every fixed $0<\kappa<1/2$,
+\[
+       \E T_m\ll_\kappa u\left(1+\ell^2 X^{-\kappa}\right),
+           \qquad X=\sqrt n/m\ge1 .
+\]
+In particular $\E T_m=\Theta_\delta(n/m)$ for $m\le\sqrt n/\ell^{4+\delta}$, for every fixed $\delta>0$. In combination with [5] the expected work through capacity is $O(n\ell^2)$. This part is independent of (9)--(19).}
+
+By [3] we need only treat $1\le X\le\ell^{C_0}$ for a sufficiently large fixed constant $C_0$. Bounded $X$ is covered by (3), so in the proof we may assume $X$ sufficiently large in terms of the fixed constants. Choose $0<r<1$, $0<\beta<\gamma<1/2$ with $r\beta>\kappa$ and set
+\[
+        M=\lfloor mX^r\rfloor,\quad R=M/m,\quad G=F_M.
+\]
+These choices replace the $M,G$ of the preceding sections.
+
+\hd{Two steps}
+First we show that, except with probability $O(X^{-5})$,
+\[
+     \sum_{j=m+1}^M\sum_{x\in F_m} q_x(F_j)\ge\gamma m\log R.         \tag{20}
+\]
+We obtain a bound for all groups of $m$ slots at each of a geometric sequence of earlier loads. The key inequality is $M/\sqrt n\le X^{r-1}$. A high moment estimate on rational frequencies controls competition with earlier holes in the probe sequence.
+
+Second we count final sets using (20). For the longest prefixes one description controls the sum of all miss probabilities with their length weights. This saves a logarithm over summing individual estimates.
+
+\hd{Convention}
+In this part $X^{o(1)}$ denotes a factor bounded by $O_\varepsilon(X^\varepsilon)$ for every fixed $\varepsilon>0$. Little-oh terms tend to zero uniformly as $X$ grows in the stated range. The distinction between $X$ and $\ell$ matters when summing the mean over loads.
+\newpage
+\sect{9}{High moments for the rational frequencies}
+Use $e(y)=\exp(2\pi i y)$. Consider a set $\Lambda$ of frequencies $\xi\bmod n$ labelled by reduced fractions $b/q$ modulo one with
+\[
+ q\le Q,\qquad \|\xi/n-b/q\|_{\R/\Z}\le P/n,
+\]
+where $P,Q$ are bounded by fixed powers of $X$. Suppose each label occurs once at most, with at most $C z$ labels per denominator, $z\ge1$. For $\sum|c_\xi|^2=1$ and any fixed integer $h\ge2$ we claim
+\[
+    \E_{x\bmod n}\left|\sum_{\xi\in\Lambda}c_\xi e(\xi x/n)\right|^{2h}
+                           \le X^{o(1)} (C z)^{h-1}.                \tag{21}
+\]
+A coincidence of two $h$-fold sums of frequencies implies a coincidence of their rational sums modulo one, since $2hP/n<Q^{-2h}$ for large $n$. By expansion and absolute values it suffices to count the latter with weights $|c_\xi|$.
+
+For each denominator $q$ let $b_q$ be the counting $\ell^2$ norm of the coefficients with that denominator. At any fixed tuple of $2h$ denominators, the weighted count is at most
+\[
+                   (C z)^{h-1}\prod_{i=1}^{2h} b_{q_i}.
+\]
+Indeed, on $\mathbb Q/\mathbb Z$ the counting $\ell^2$ norm of the convolution for either half is bounded by the first factor's $\ell^2$ norm times the other $h-1$ factors' $\ell^1$ norms. Use Cauchy--Schwarz for the two halves and the cardinality per denominator.
+
+\hd{Which tuples are possible?}
+For every prime $p$ dividing the common denominator, the maximum exponent of $p$ among the $q_i$ must be attained at least twice. Otherwise, clear denominators using their least common multiple and reduce modulo $p$. Precisely one summand would be nonzero, since each input fraction is reduced. This necessary condition gives a bound independent of the number of labels up to a divisor factor.
+\newpage
+\sect{9\,a}{Summation over the denominators}
+For each prime $p$ and level $l$ up to the maximum exponent just considered, record $S=\{i:p^l\mid q_i\}$. Every such $S$ has size at least two. Multiplying one copy of $p$ into $d_S$ for each recorded pair $(p,l)$, starting from ones, gives
+\[
+                          q_i=\prod_{S\ni i}d_S .
+\]
+The indices $S$ range over all subsets of $\{1,\ldots,2h\}$ of size at least two. Thus we can upper bound the sum of $\prod_i b_{q_i}$ by summing independently over all $1\le d_S\le Q$, taking $b_q=0$ for $q>Q$.
+
+Whenever nonnegative functions $f_i$ depend on variables $d_S$ with $i\in S$, we have
+\[
+    \sum_{(d_S)}\prod_i f_i((d_S)_{S\ni i})
+      \le\prod_i\left(\sum_{(d_S)_{S\ni i}} f_i^2\right)^{1/2}.
+\]
+To see this, eliminate one variable at a time. For $d_S$ apply H\"older with all exponents $|S|$ to the factors indexed by $S$. Bound each counting norm of order $|S|$ by its counting norm of order two, using $|S|\ge2$. Continue with the resulting functions on the remaining variables. This proves the displayed inequality by induction.
+
+Apply this to $f_i=b_{\prod_{S\ni i}d_S}$. For any $q\le Q$, there are at most $\tau(q)^{2^{2h}}$ ways to choose the factors in its product, where $\tau$ counts positive divisors. Hence each squared norm on the right is bounded by
+\[
+       \max_{q\le Q}\tau(q)^{2^{2h}}\sum_q b_q^2\le X^{o(1)}
+\]
+by the divisor bound, since $h$ is fixed and $Q$ is at most a fixed power of $X$. This proves (21).
+
+\hd{Order of parameters}
+The fixed exponent bounding $Q$ may be very large. We first fix that exponent and then take $h$ large. The assertion $X^{o(1)}$ applies after both choices. No moment order depending on $n$ is used.
+\newpage
+\sect{10}{Testing small subsets of an earlier table}
+Let $m\le j\le M$, $a=j/\sqrt n$, $t=\lfloor n/j\rfloor$, $H=t^2/n\asymp a^{-2}$. Let $z\ge1$ be bounded by a fixed power of $X$. For frequencies as in (21), with probability $1-O(X^{-B})$ for any fixed $B$, simultaneously for all $U\subseteq F_j$ with $f=|U|/\sqrt n\ge m/\sqrt n$,
+\[
+ \left(\sum_{\xi\in\Lambda}
+       \left|n^{-1/2}\sum_{x\in U}e(\xi x/n)\right|^2\right)^{1/2}
+       \ll_\varepsilon f X^\varepsilon\sqrt z                      \tag{22}
+\]
+for any prescribed fixed $\varepsilon>0$. We may take a union over any fixed power of $X$ tests. Put $d=|\Lambda|\le X^D$ for a fixed sufficiently large $D$, omitting the empty case.
+
+\hd{Proof}
+Take a $1/2$-net of the complex Euclidean unit sphere of size $\le5^{2d}$, by packing disjoint balls of radius $1/4$. For each net polynomial $\phi(x)=\sum c_\xi e(\xi x/n)$, the set $A=\{|\phi|>X^\varepsilon\sqrt z\}$ has uniform mass $p\le X^{-2h\varepsilon+o(1)}$ by (21). Choose $h$ so $2h\varepsilon>10(D+B+2)$. For every net point simultaneously, by (2) and a union bound,
+\[
+        |F_j\cap A|/\sqrt n\le ap+C_B\sqrt{p(d+\log X)}
+\]
+except with probability $O(X^{-B})$. Empty sets need no estimate. On this event the contribution from $A$ to $n^{-1/2}\sum_{x\in U}|\phi(x)|$ is $o(f)$, since $|\phi|\le\sqrt d$ and $f\ge X^{-1}$. The rest contributes at most $f X^\varepsilon\sqrt z$. The supremum of the absolute value of a linear functional on the unit sphere is at most twice its maximum on the net. Duality proves (22).
+
+\hd{Why we separate the diagonal}
+A slot can coincide with itself in each autocorrelation. Its contribution can be as large as the main term at $t=\lfloor n/j\rfloor$. We will treat the high frequencies only after subtracting the full diagonal.
+\newpage
+\sect{11}{The competition between two probe ranges}
+For fixed nonnegative smooth weights $w_1,w_2$ of positive integral supported in $(-2,2)$, set
+\[
+ g_i(x)=\sum_{l\in\Z:p_l=x\bmod n}w_i(l/t),\quad
+ W_i=\sum_x g_i(x),\qquad
+ K(d)=\frac n{W_1W_2}\sum_x g_1(x+d)g_2(x).
+\]
+This notation is local to Sections 11--13. In particular $p_l$ here is the polynomial even at negative integers. We claim that, with failure probability $O(X^{-B})$ at any of our loads $j$, simultaneously whenever $U,V\subseteq F_j$ each have size at least $m$,
+\[
+          \sum_{x\in U,\ y\in V:\ x\ne y} K(x-y)
+                         = (1+o(1)) |U||V| .                          \tag{23}
+\]
+The estimate holds for any fixed number of pairs of weights. It concerns ordered pairs. No symmetry between the two weights is required.
+
+\hd{Fourier approximation}
+Put $P_t(x)=p_{tx}/t^2$, extending the polynomial to real arguments. Define
+\[
+ I_i(v)=\frac t{W_i}\int w_i(x)e(vP_t(x))\,dx,
+ \qquad \Phi(v)=I_1(v)\overline{I_2(v)} .
+\]
+Let $A(\theta)$ be the product of $W_1^{-1}\sum_l w_1(l/t)e(\theta p_l)$ and the conjugate of the corresponding expression for $w_2$. Then $\widehat K(\xi)/n=A(\xi/n)$. For a reduced Dirichlet approximant $b/q$ with $q\le t$, $|\theta-b/q|\le1/(qt)$,
+\[
+       A(\theta)=\frac{c(q)}q\Phi(t^2(\theta-b/q))+O(t^{-1/2}).        \tag{24}
+\]
+This follows by the Poisson summation calculation of [3, Section 3], retaining the zero mode. Each nonzero-mode remainder after summation is $O(t^{-1/2})$. For squares the squared complete average is $c(q)/q$ with $c(q)=1,0,2$ respectively for odd $q$, $q=2\bmod4$ and $4\mid q$, by [4, Section 7]. For triangles even $q$ gives zero by shifting by $q$. Odd $q$ gives $1/q$ since $2$ is invertible and squaring the complete average leaves only the zero difference.
+\newpage
+\sect{11\,a}{Cutting off the rational approximants}
+Take $Q=\lceil X^E\rceil$ for a sufficiently large fixed $E$ to be chosen below. Choose an even real smooth $0\le\chi\le1$ equal to one on $[-1,1]$ and zero outside $[-2,2]$. Define a periodic function
+\[
+ A_0(\theta)=\sum_{q\le Q}\frac{c(q)}q
+      \sum_{b\in\Z:(b,q)=1}(\Phi\chi_Q)(t^2(\theta-b/q)),
+                \qquad \chi_Q(v)=\chi(v/Q).
+\]
+For all fixed derivative orders $l\ge0$, $|\Phi^{(l)}(v)|\ll_l(1+|v|)^{-1}$. Indeed the derivatives of each integral have smooth amplitudes with uniformly bounded derivatives on a fixed compact support. The quadratic second derivative estimate of [3] gives decay $(1+|v|)^{-1/2}$ for each.
+
+The summands have disjoint supports for distinct reduced centers since $4Q^3<t^2$. Any center of a nonzero term must agree with the chosen approximant in (24). Otherwise, writing $q'$ for the latter denominator, one gets $1\le 2Qqq'/t^2+q/t=o(1)$. If the approximant has $q>Q$ or the scaled argument has magnitude above $Q$, its contribution in (24) is $O(1/Q)$. Thus
+\[
+               \|A-A_0\|_\infty\ll 1/Q .
+\]
+Let $K_0$ have transform $n A_0(\xi/n)$. It is real as $A_0(-\theta)=\overline{A_0(\theta)}$. For nonzero $\xi$ with nonzero multiplier, the unique center has
+\[
+         v=q\xi-bn\ne0, \qquad |v|\le2qQ/H,\qquad
+      |A_0(\xi/n)|\ll (q+H|v|)^{-1}.                                \tag{25}
+\]
+Exact equality with a nonzero frequency is impossible for primes since $q<n$, and has even denominator for powers of two. In the latter case the coefficient vanishes. There are at most a fixed power of $X$ such frequencies, by the bounds on $q,v$ and the at most $q$ solutions per congruence. Hence $|K_0(0)|$ is at most a fixed power of $X$.
+\newpage
+\sect{11\,b}{Applying the moment bound to the multiplier}
+Partition (25) by dyadic $z\ge1$ with
+\[
+                 H z\le q+H|v|<2H z .
+\]
+Then $q\le 2H z$ and $0<|v|<2z$. For each $q$ the number of frequencies is $O(z)$. Indeed $\gcd(q,n)$ divides $v$ and gives precisely that many lifts for each eligible value.
+
+A rational label can occur more than once. We verify the multiplicity explicitly. For a fixed $b/q$, $|\xi/n-b/q|\le 2Q/t^2$ modulo one allows $O(1+Q/H)$ choices. A further dyadic decomposition avoids this loss.
+
+Group the denominators in the band by $D\le q<2D$, for dyadic $D$. The number of occurrences of any one label in this part is $O(1+z/D)$, since $|q\xi-bn|<2z$ after choosing representatives. Split into at most that many classes with labels distinct within each class. Each class has $O(\min(z,D))$ labels per denominator. Apply (22) to each class with that parameter. Add the squared bounds, since the classes are disjoint. The product $(1+z/D)\min(z,D)$ is $O(z)$, and there are $O(\log X)$ choices of $D$. Thus, on the whole band,
+\[
+          \sum_{\xi}\left|\sum_{x\in U}e(\xi x/n)\right|^2
+               \ll |U|^2X^{2\varepsilon} z\log X .
+\]
+All classes are deterministic. There are at most a fixed power of $X$ of them, so (22) applies simultaneously after increasing its failure exponent.
+
+Using (25), Cauchy--Schwarz on each band and $A_0(0)=1+O(1/Q)$, Fourier inversion gives
+\[
+ \left|\sum_{x\in U,y\in V}K_0(x-y)-|U||V|\right|
+  \ll |U||V|\left(Q^{-1}+X^{2\varepsilon}(\log X)^2/H\right)
+  =o(|U||V|)
+\]
+with $0<2\varepsilon<2(1-r)$, since $H\gg X^{2(1-r)}$. The diagonal of $K_0$ costs at most a fixed power of $X$ per shared slot, hence is negligible as well.
+\newpage
+\sect{12}{The remaining kernel off the diagonal}
+Write $K^{[D]}$ for the smooth kernel defined as $K_0$ in Section 11a with cutoff $D$ in place of $Q$. Increase $D$ from $Q$ by doubling until the last value $D_*\le n^{1/20}$. All approximation and separation inequalities in Section 11a hold through $D_*$. At most $O(D^2)$ grid points can contribute, since $q\le D$, $|v|\le2qD/H$ and the nonzero values give $O(D)$ choices including lifts per denominator. Thus $|K^{[D]}(0)|\ll D^2$. For $d\ne0$ telescope
+\[
+        K(d)-K_0(d)=
+         \sum_{Q\le D<D_*} (K^{[2D]}-K^{[D]})(d)
+                       +(K-K^{[D_*]})(d).
+\]
+Set each term to zero at $d=0$ and denote it by $J_D$, using $D_*$ for the last term. Each has operator norm $O(1/D)$ with the uniform measure. Indeed the normalized multiplier error is $O(1/D)$, and removing a diagonal costs $O(D^2/n+1/t)$ since $|K(0)|\ll n/t$ by bounded probe multiplicity.
+
+\hd{The smooth part}
+For every fixed integer $p\ge2$ we have, independently of $E$,
+\[
+               \frac1n\sum_d |J_D(d)|^p\ll_p (\log(2D))^{C_p}.        \tag{26}
+\]
+To see this, the coefficient of $e(s\theta)$ at cutoff $D$ is
+\[
+ \frac1{t^2}\int_{\R}\Phi(v)\chi_D(v)e(-sv/t^2)\,dv
+       \sum_{q\le D}\frac{c(q)}q\sum_{b\bmod q}^{*}e(-sb/q).
+\]
+For $s\ne0$ the sum over denominators is $O(\tau_D(|s|)\log(2D))$, where $\tau_D$ counts positive divisors at most $D$. This follows by bounding the absolute Ramanujan sum by $\sum_{l\mid(q,s)}l$ using inclusion-exclusion. The integral is $O_N(\log(2D)(1+|s|/t^2)^{-N})$ by the derivative bounds of Section 11a and integration by parts. Summing the Fourier series on the grid gives, for $d\ne0$,
+\[
+ |K^{[D]}(d)|\ll_N\frac{\log^2(2D)}H
+    \sum_{s\equiv d\bmod n}
+                \tau_D(|s|)(1+|s|/t^2)^{-N}.
+\]
+\newpage
+\sect{12\,a}{Divisor moments at the cutoff scale}
+The weights without the divisor factor in the last sum total $O(H)$ for $N\ge2$. For any $Y\ge1$, expansion by divisors yields
+\begin{align*}
+  \frac1Y\sum_{1\le s\le Y}\tau_D(s)^p
+  &\le \sum_{l_1,\ldots,l_p\le D}
+           \frac1{\operatorname{lcm}(l_1,\ldots,l_p)}\\
+  &\le \prod_{p'\le D\ \mathrm{prime}}
+         \left(1+\sum_{v\ge1}\frac{(v+1)^p}{(p')^v}\right)
+   \ll_p (\log(2D))^{C'_p}.
+\end{align*}
+The last step uses the prime harmonic bound, as in [3, Section 3a]. Jensen with the preceding weights and then summation over $d\ne0$ reduce the moment of the smooth kernel to
+\[
+  \ll_p \frac{(\log(2D))^{2p}}{n H}
+       \sum_{s\ne0}\tau_D(|s|)^p(1+|s|/t^2)^{-2} .
+\]
+The displayed divisor estimate on dyadic ranges proves the desired bound because $nH=t^2$. It applies to both terms of a smooth difference.
+
+\hd{The last remainder}
+For $K$ itself and $d\ne0$, factor integer differences as in [3, (9)]. Then $K(d)$ is bounded by $O(1/H)$ times a sum of divisor counts $O(\tau(2|d+ln|))$ for $|d+ln|\le C t^2$. Use Jensen over $O(H)$ lifts and the same divisor estimate with cutoff $\lceil2Ct^2\rceil$. Since $\log t\ll\log(2D_*)$, this proves (26) for the final term too.
+
+\hd{Reason for the telescoping sum}
+A single estimate based on $\tau$ at every cutoff would introduce a power of $\ell$. The truncated divisors allow the norm decay at each cutoff to pay for that cutoff's own moment cost, even when $X$ grows much more slowly than $\ell$.
+\newpage
+\sect{12\,b}{Using a small operator norm on subsets}
+We explain the precise consequence of [4, Sections 4--6] used here. For a finite uniform probability space $(\Omega,\mu)$ and a nonnegative random measure $\nu$ assume
+\[
+      \Pp(\nu(S)>\mu(S)+z)\le C\exp(-c z^2/\mu(S))
+\]
+for deterministic nonempty $S$ and $z>0$. For a real symmetric kernel $L$ bounded in magnitude by one with operator norm $\rho$ on $L^2(\mu)$, the argument of [4, Lemma 2] gives
+\[
+ \E\sup_{0\le v,w\le\nu}
+     \left|\iint L(x,y)\,dv(x)\,dw(y)\right|\ll \rho^{1/40}.           \tag{27}
+\]
+For clarity, the simultaneous approximation property (8) in [4] holds for every submeasure of $\lambda=\nu/(1+\nu(\Omega))$ and every test in its stated convex hull. Approximate the two submeasures successively. Symmetry permits the second replacement and the first approximant is an allowed test. The cost is $2e^{-h/20}+\rho e^h$ on that event, by the density cap and mass bound of the approximants. Take $h=\tfrac12\log(1/\rho)$ for small positive $\rho$. The exceptional probability is at most $2\exp(-e^{h/2})$ by [4]. Use the bounded fourth moment of $1+\nu(\Omega)$ to remove normalization as there. This proves the stated version.
+
+For a nonsymmetric kernel use two copies of the space with the two off-diagonal blocks given by the kernel and its transpose and zero within copies. Give each copy half of $\nu$ and half of $\mu$. A union bound on the two parts gives the same concentration form up to constants, and the norm is half the original operator norm. Choosing submeasures on opposite copies proves (27) with an absolute change of constant.
+
+Here take the circle with $\nu=\one_{F_j}/\sqrt n$ in counting notation. Inequality (2) suffices since $j\le\sqrt n$. Put $J=\sum_D J_D$. For any prescribed $D_0$, (26)--(27) give
+\[
+   \E\sup_{U,V\subseteq F_j}
+          \left|\frac1n\sum_{x\in U,y\in V}J(x-y)\right|
+                              \ll X^{-D_0}                         \tag{28}
+\]
+by taking $E$ sufficiently large. We detail the choice to avoid a circular cutoff.
+\newpage
+\sect{12\,c}{Truncation and the first hit}
+Take $p=200$ and truncate $J_D$ at $T=D^{1/100}$. For each dyadic height $b=2^i T$, $i\ge0$, the indicator kernel of $b<|J_D|\le2b$ has norm at most its Hilbert--Schmidt norm $O((\log(2D))^{C_p/2} b^{-p/2})$ by (26). Apply (27) to it and multiply by $2b$. The geometric sum above $T$ costs
+\[
+                     O((\log(2D))^{C_p/80}T^{1-p/80}).
+\]
+The removed tail itself has Hilbert--Schmidt norm $O((\log(2D))^{C_p/2} T^{1-p/2})$. Thus the remaining kernel has norm $O(D^{-1/2})$. Applying (27) after division by $T$ costs $O(T^{39/40}D^{-1/80})$. Both terms are $O(D^{-1/500})$. Summing over the doubling sequence gives $O(Q^{-1/500})$, proving (28) with $E>500D_0$.
+
+Take $D_0>B+4$ and apply Markov's inequality, using $|U||V|/n\ge X^{-2}$. Together with Section 11b this proves (23), uniformly with the stated failure probability. All moment choices in Section 10 may now be made with this fixed $E$.
+
+\hd{Ordered competitors}
+Choose $\gamma<\gamma_1<1/2$. Partition $[0,1)$ into $b$ equal intervals, with $b$ a sufficiently large fixed integer. For each interval choose a smooth nonnegative majorant of its indicator supported in $(-2,2)$ of integral at most $(1+\eta)/b$, with fixed $\eta>0$ as small as needed. At a load $j$ use (23) on the $b(b+1)/2$ ordered pairs of intervals in which the first interval is at least as late as the second.
+
+For $U\subseteq F_j$ of size $m$, each $x\in U$ has $t$ candidate first hits from homes $x-p_i$, $0\le i<t$. A loss occurs only if some $y\in F_j$ has $x-y=p_i-p_l$ with $0\le l<i$. Distinctness gives $x\ne y$. Thus (23) bounds the number of lost candidates, counted with multiplicity, by
+\[
+       (1+o(1))\frac{mjt^2}n
+               \frac{(1+\eta)^2(b+1)}{2b}.
+\]
+Here $W_i/t$ tends to the corresponding integral. The coefficient can be fixed strictly below $1-\gamma_1$.
+\newpage
+\sect{13}{Cumulative exposure of the survivors}
+The remaining candidate wins are disjoint as events of the fresh home, since there is only one first hit. As $jt/n=1-o(1)$, we obtain
+\[
+              \sum_{x\in U} q_x(F_j)\ge\gamma_1 m/j                  \tag{29}
+\]
+for every such $U$ at this load. The estimate relies on the upper triangular half of the probe pairs. Counting every pair in both orders would lose the factor of two.
+
+\hd{Only a geometric sequence of loads is needed}
+Starting at $m$, increase the load parameter by a factor $1+\eta'$ rounded up, stopping at $M$ with the last step shortened if necessary. Use (29) at each upper endpoint, with $\eta'>0$ so small that $\gamma_1/(1+2\eta')>\gamma$. There are $O(\log X)$ endpoints. Except with probability $O(X^{-5})$, all these estimates hold by taking $B=8$. If $j$ is below its upper endpoint $j'$, $F_m\subseteq F_j\subseteq F_{j'}$, and each $x\in F_m$ has at least as large a winning probability in $F_j$ as in $F_{j'}$. Summing gives (20) since $\sum_{j=m+1}^M1/j=\log R+O(1/m)$ and there is strict slack in the constants.
+
+\hd{An upper bound for the probability of one endpoint}
+Condition only on $G=F_M$. For a specified $m$-subset $U$ of $G$, let $p_j=\sum_{x\in U}q_x(F_j)$ while $U$ is still present. The probability of retaining all of $U$ at a step is $1-p_j$. The indicator of continued survival times the exponential of the cumulative $p_j$ over completed steps is a supermartingale starting at one, since $(1-p_j)e^{p_j}\le1$. Thus
+\[
+             \Pp(F_m=U\text{ and (20) holds}\mid G)
+                                \le R^{-\gamma m}.                    \tag{30}
+\]
+This remains true even for an atypical $G$. In particular the argument has not conditioned on the future success of (29). We use (30) to exclude small collections of endpoints.
+\newpage
+\sect{14}{Counting small lists for the shorter lengths}
+Here $G=F_M$ and $M\le\sqrt n$. Use dyadic integer $k$ from $u\le k\le n/4$ and the original weights of Section 1. Write $L=k/u$, $A_k=g_k/(n\mu_k)$ and
+\[
+      Z_k(V,h)=\sum_{x\in V}A_k(x-h),\qquad
+      d_k(V)=\frac{n^2}{|V|^2}\Var_h Z_k(V,h).
+\]
+For all nonempty $V\subseteq G$ simultaneously, except with probability $n^{-6}$ over $G$, we have
+\[
+        d_k(V)\ll\frac{m\ell^{3/2}}{|V|L},\qquad
+        \sum_k k\,d_k(V)\ll\frac{n\ell^2}{|V|}.                       \tag{31}
+\]
+The first is [3, (18)]. It uses only $M\le\sqrt n$ and $k\ge\sqrt n$ in the row estimate. For the second, let $R_k(d)=\sum_z A_k(z)A_k(z+d)$. Use [2, Proposition 2] on all dyadic lengths there, giving $\|\sum_k k(R_k-1/n)\|_2\ll\ell$. Its rows have sum zero and the sum of absolute values on $G$ is $O(\ell^2)$ by [3, (4)], simultaneously by a union bound. Expand the variance and drop unneeded nonnegative terms after summing on $V\times V$. This proves (31).
+
+\hd{How many endpoints can the descriptions cover?}
+Fix $0<\theta<\gamma-\beta$ small, and condition on a good $G$. Allow any $J\subseteq G$ with $|J|\le\theta m$. If all remaining members of $U$ must lie in a list of size at most $mR^\beta$ determined by $G,J$ and the test, then at most
+\[
+ \left(\sum_{i\le\theta m}\binom{M}{i}\right)(2eR^\beta)^m
+                 \le R^{(\beta+\theta+o(1))m}
+\]
+endpoints are described per test. We take $\theta<1/2$. By (30), even over $O(\ell)$ tests the probability of a described endpoint satisfying (20) is $O(\ell^{-6})$.
+\newpage
+\sect{14\,a}{Single lengths and a common description}
+For $J\subseteq U$ write $H_k(J)$ for the homes missing $J$ in the first $k$ probes, and $p_k(J)=|H_k(J)|/n$. First treat $1\le L\le\ell^3$ one length at a time. For fixed small $c>0$ and sufficiently large $C$, consider
+\[
+                 p_k(U)>e^{-cL}+\frac{C\ell^{3/2}}{L R^\beta}.        \tag{32}
+\]
+Starting with $J$ empty, add a member $x\in U\setminus J$ if $x-S_k$ covers at least a $\mu_k/2$ fraction of $H_k(J)$. Since $\mu_k\gg L/m$, the procedure must stop before $\lfloor\theta m\rfloor$ choices by (32) for small $c$. All remaining slots belong to the list $V\subseteq G$ of slots failing this coverage test. If $V$ is nonempty, the average of $Z_k(V,h)$ on $H_k(J)$ is below $|V|/(2n)$, since $g_k\le\one_{S_k}$. Thus $d_k(V)\ge p_k(J)/4$ by Jensen. By (31) and (32) the list has size at most $m R^\beta$. This is a description of the type in Section 14.
+
+Except for the described endpoints, summing the upper bounds from (32) gives
+\[
+        \sum_{1\le L\le\ell^3} k p_k(U)
+             \ll u\big(1+\ell^{3/2}R^{-\beta}\log\ell\big)\ll u(1+\ell^2 R^{-\beta}).
+\]
+
+\hd{Preparing the longer lengths}
+Let $\mathcal K$ be the remaining dyadic lengths $k$ with $L>\ell^3$ and $k\le n/4$. Begin with any $\lfloor\theta m/2\rfloor$ slots of $U$ as $J$. They are included in the description. For this initial choice, the first bound of (31) and Chebyshev give
+\[
+            \sum_{k\in\mathcal K}p_k(J)
+              \ll_\theta\sum_{L>\ell^3}\ell^{3/2}/L=o(1).            \tag{33}
+\]
+This preparatory step permits the same list to be used for all the remaining lengths.
+\newpage
+\sect{15}{One list for the sum over long probes}
+Suppose $\sum_{k\in\mathcal K} k p_k(U)>u(1+C\ell^2 R^{-\beta})$ for a sufficiently large constant $C$. Define
+\[
+ W(J)=\sum_{k\in\mathcal K} k p_k(J),\qquad
+ C_J(x)=\sum_{k\in\mathcal K} k\,\E_h
+               [\one_{H_k(J)}(h) A_k(x-h)] .
+\]
+As long as possible, add a member $x\in U\setminus J$ with $C_J(x)\ge W(J)/(2n)$. Its addition decreases the unweighted sum in (33) by at least $c' C_J(x)$ for an absolute $c'>0$, since $k A_k\le C'\one_{S_k}$. Throughout $W(J)\ge W(U)>u$. Thus each step decreases that sum by at least $c'/(2m)$, so only $o(m)$ further choices are possible. At stopping, $|J|\le\theta m$ and $U\setminus J$ is contained in $V=\{x\in G:C_J(x)<W(J)/(2n)\}$.
+
+For nonempty $V$, sum the strict inequalities defining $V$ and normalize by $|V|/n$. Then apply Cauchy--Schwarz on the lengths and homes together to obtain
+\begin{align*}
+ W(J)/2
+ &<\sum_{k\in\mathcal K} k\,\E_h\left[
+       \one_{H_k(J)}(h)\left(1-\frac{n Z_k(V,h)}{|V|}\right)\right]\\
+ &\le W(J)^{1/2}\left(\sum_{k\in\mathcal K} k\,d_k(V)\right)^{1/2}.
+\end{align*}
+Consequently $|V|\ll n\ell^2/W(J)<m R^\beta/C$ up to a constant by (31). Taking $C$ large gives $|V|\le mR^\beta$. The final list depends only on the unordered set $J$, $G$ and the lengths. The order and the starting subset cost no extra information.
+
+\hd{Conclusion}
+Except with probability $O(X^{-5}+\ell^{-6})$ neither description applies, (20) holds and $G$ is good. Thus $\sum_k k p_k(F_m)\ll u(1+\ell^2 R^{-\beta})$. The shorter lengths cost $O(u)$ and monotonicity at the last length $>n/8$ covers the rest through $2n$. On the exceptional event use the conditional bound $O(u\ell^2)$ in Section 1, with cap $2n$ on its failure event of probability $n^{-6}$. Since $R\asymp X^r$ and $r\beta>\kappa$, this proves the mean bound in Theorem 4.\hfill$\square$
+\newpage
+\sect{15\,a}{Summing the quantitative estimate}
+For $\delta>0$, choose $2/(4+\delta)<\kappa<1/2$. If $X\ge\ell^{4+\delta}$ then $\ell^2 X^{-\kappa}\le1$. Conversely for every load, every one of the first $k$ offsets from a uniform home is marginally uniform, so $\Pp_h(T_m\le k)\le k/u$. Summing through $\lfloor u/2\rfloor$ proves the lower bound.
+
+For the full build, apply Theorem 4 with $\kappa=1/4$ and apply [5, Theorem 1] with its parameter $1/8$ on the other side. We get
+\[
+ \E\sum_{m=1}^n T_m
+ \ll n\sum_{m=1}^n \frac1m
+ +n\ell^2\left(\sum_{m\le\sqrt n}\frac{(m/\sqrt n)^{1/4}}{m}
+       +\sum_{m>\sqrt n}\frac{(\sqrt n/m)^{15/8}}m\right).
+\]
+Both sums in parentheses are bounded by geometric series on doubling intervals away from $\sqrt n$. Hence the result is $O(n\ell^2)$ in expectation. No independence of successive insertion times is required.
+
+\hd{What this improvement measures}
+The estimate across loads replaces a uniform extra cost over a logarithmic band by an integrable power in the ratio of $m$ to $\sqrt n$. It removes a factor of $\log\ell$ in the earlier upper bound for total expected work. This calculation provides no matching lower bound on total work beyond $\Omega(n\log n)$, and does not imply a sharp next-insertion bound at the midpoint.
+\newpage
+\sect{16}{A reduction to one expected overlap}
+\boxtext{\textbf{Theorem 5.} Fix $A>0$, $C\ge1$ and suppose
+$\sqrt n/\ell^A\le m\le C\sqrt n$. Start two independent continuations from the same table $G=F_M$, now with $M=\lceil\sqrt n\,\ell^6\rceil$. Let $U,V$ be their final sets of $m$ holes. Then
+\[
+ \eta=\E|U\cap V|/m\qquad\Longrightarrow\qquad
+                \E T_m\ll_{A,C} u(1+\ell^{7/2}\eta).                       \tag{34}
+\]
+In particular $\eta=O(\ell^{-7/2})$ would suffice even at $m\asymp\sqrt n$. No such upper bound is asserted here.}
+
+The estimates of Sections 3--7 remain valid at this $M$, enlarging the exponent of the window (1) if needed. For large $n$ it lies between $m$ and $n^{0.51}$, and those estimates used only the upper bound for powers of $M$. Use the geometric grid of Section 7. Put
+\[
+  p_x=\Pp(x\in U\mid G),\qquad Z_t(p)=\sum_x p_x g_t(x-h).
+\]
+Then $\sum_x p_x=m$, $\E\sum_x p_x^2=m\eta$ and $\E\sum_x|p_x-v_x|\le m n^{-0.14}$ by (10). For $k<K_1$ one can replace the product probabilities in $S$ by those with parameters $p_x$ for another total error $O(u n^{-0.02})$. Indeed the difference of products of terms in $[0,1]$ is bounded by the sum of absolute changes. Average over the home and sum as in Section 7.
+
+\hd{Why the short lengths are the issue}
+For $t\ge u\ell^{10}$, (5) is effective with this choice of $M$. Below that cutoff its $Mn/t^2$ term is too expensive. Instead we compute the variance of the conditional expected count by using two continuations. In their product the diagonal is exactly the common holes. We will bound the off-diagonal terms with the rational approximation from Sections 9--12. Only the two marginal laws are needed for the concentration step.
+\newpage
+\sect{16\,a}{Cross terms for the two continuations}
+Let $t<u\ell^{10}$ be on the grid and put $Y=t/\sqrt n$. We need only consider sufficiently large $Y$ since smaller lengths cost $O_C(u)$. We have $Y\le\ell^{10+A}$ and $m/\sqrt n\ge1/Y$. We claim for the kernel $K$ from Section 11 with both weights equal to the weight in Section 1,
+\[
+      \left|\E\sum_{x\in U,y\in V:\ x\ne y} K(x-y)-m^2\right|
+                       \ll_C m^2Y^{-3/2}.                              \tag{35}
+\]
+Here the scale in the kernel is $t$ itself. The following details adapt the high probability estimates to an expectation.
+
+\hd{Small denominators}
+Use $Y$ as the size parameter in place of $X$ in Sections 9--11, with $H=Y^2$, $Q=\lceil Y^E\rceil$, and $\varepsilon=1/8$. Equation (22) applies to $U$ and $V$ separately since both are marginally $F_m$. In its proof only $f\ge1/Y$, $a\le C$ and the polynomial bounds in $Y$ are needed. The parameter $t$ enters (22) only in specifying the deterministic frequency sets. Thus the relative error for $K_0$ is
+\[
+            O(Q^{-1}+Y^{-7/4}(\log Y)^2+Q^2/m).
+\]
+The last term handles removing its diagonal. The uniform bound $\|K_0\|_\infty\ll Q^2$ follows by counting grid points as in Section 12. Take the failure exponent in (22) larger than $2E+5$ after allowing for the union over classes. Hence even on the exceptional event its contribution to the relative error in expectation is $O(Y^{-2})$.
+
+\hd{Remaining denominators}
+In (27) take $\nu=(\one_U+\one_V)/(2C\sqrt n)$ in counting notation. Its concentration follows from (2) by a union bound on the marginals, since $m\le C\sqrt n$. Both scaled submeasures are allowed. Fix $D_0=6$ and $E>500D_0$ before choosing the low-frequency failure exponent. Equations (26)--(28) now bound the expected absolute remainder by $O_C(n Y^{-6})\ll_C m^2 Y^{-4}$. This proves (35).
+\newpage
+\sect{16\,b}{The diagonal and the tail sum}
+Conditional independence given $G$ yields the identity
+\[
+  \frac{\E_{G,h}(Z_t(p)-m\mu_t)^2}{(m\mu_t)^2}
+     =\frac1{m^2}\E\sum_{x\in U,y\in V}K(x-y)-1 .
+\]
+For $t<u\ell^{10}$, (35) and $K(0)\ll n/t$ bound this by $O_C(Y^{-3/2}+\eta/L)$ where $L=t/u$. The product miss with parameters $p_x$ is at most $\exp(-Z_t(p))$. Split according to whether $Z_t(p)$ falls below $m\mu_t/2$ and use Chebyshev. The normalized dyadic cost, apart from bounded $Y$, is at most
+\[
+   O_C\left(\sum_{t<u\ell^{10}} L(e^{-cL}+Y^{-3/2}+\eta/L)\right)
+                  \ll_C 1+\eta\log\ell,
+\]
+where the sum is restricted to the indicated large $Y$, and $L\le CY$.
+
+For $K_1\le t<K_*$ use (18) with the original weights $v$. On the next page we bound this range and the remaining part of the product sum together.
+
+\hd{What the diagonal calculation achieves}
+The variance term at a shorter length costs $O_C(Y^{-3/2})$ plus a contribution proportional to the probability of the same hole surviving twice. This is where using a pair of conditionally independent continuations changes the calculation. For one table compared with itself, every single hole would contribute to the diagonal.
+\newpage
+\sect{16\,c}{A joint estimate for the remaining lengths}
+For the dyadic grid $u\ell^{10}\le t<K_*$ write $A_t=g_t/(n\mu_t)$. Let $D$ be the convolution operator from Section 14 summed over just this grid. Its eigenvalues are $w_0=0$ and $w_\xi=\sum_t t|\widehat A_t(\xi)|^2$ for $\xi\ne0$. By (4) and [2, Proposition 2],
+\[
+          \max w_\xi\ll n/(u\ell^{10}),\qquad
+          \sum_\xi w_\xi^2\ll n\ell^2.
+\]
+The latter follows by nonnegativity from the full grid bound. For each nonempty band $2^i\le w_\xi<2^{i+1}$ with $i\ge0$ let $d_i$ be its size. On the good event of [2, (8)], the orthogonal projection onto this band compressed to $G$ has norm at most $M/n+O(\ell^2\sqrt{d_i/n})$. This is the squared norm of the Fourier synthesis map restricted to rows in $G$. The bands are deterministic, so we can take failure probability $n^{-6}$ for all of them together. The part below one has norm at most one. Hence the compression of $D$ has norm at most
+\[
+   1+O\left(\frac M{u\ell^{10}}
+         +\frac{\ell^2}{\sqrt n}\sum_i 2^i\sqrt{d_i}\right)
+         \ll_C \ell^{7/2}
+\]
+by Cauchy--Schwarz over $O(\ell)$ bands and $\sum_i 4^i d_i\le\sum w_\xi^2$.
+
+For $b=p$ or $v$, $\sum b_x\ge m$. At each of these lengths the event $Z_t(b)<m\mu_t/2$ costs at most four times its variance over the home divided by $(m\mu_t)^2$. For $t\ge K_1$ this event includes $Z_t(v)<L^{4/5}$ for large $n$. Summing with weights $t/u$ as in (31) bounds the normalized cost by $O_C(\ell^{7/2}\sum_x b_x^2/m)$. For the product sum below $K_1$ the extra exponentials $e^{-cL}$ are summable. The exceptional probability costs $O(n^{-5})$ by the cap on the grid. Finally $\E\sum_x v_x^2/m\le\eta+2n^{-0.14}$. Equations (18) and (35) now give (34).\hfill$\square$
+
+\hd{Scale of the missing estimate}
+Cauchy--Schwarz gives $\eta\ge m/M$. For $m\asymp\sqrt n$ this lower bound is of order $\ell^{-6}$. The sufficient upper bound $O(\ell^{-7/2})$ would therefore allow the overlap to exceed that of uniform thinning by a factor of order $\ell^{5/2}$. The unconditional upper bound $\eta\le1$ leaves an actual gap.
+\newpage
+\sect{17}{Scope and review notes}
+Combining Theorem 4 with [5] gives the sharp mean in both ranges
+\[
+      m\le\sqrt n/\ell^{4+\delta}
+              \qquad\text{or}\qquad m\ge\sqrt n\ell^{1+\delta}
+\]
+for every fixed $\delta>0$. Bounded table sizes can be covered by adjusting constants. No assertion of priority or machine verification is made.
+
+\hd{What still fails at the center}
+For $m\asymp\sqrt n$, $X$ stays bounded. Increasing $M/m$ without bound would send $H\asymp n/j^2$ below one near $j=M$. The relative error in Section 11b need not be small. The denominator argument alone cannot then justify (29). Separately, the comparison of Section 7 needs control of the distribution of the deterministic solution started from random $G$. Conditional independence of the comparison indicators does not imply (19).
+
+\hd{Checks and proof dependencies}
+The accompanying finite tests examine the first occurrence order, coupling drift, band variance, rational denominator patterns, the common-list inequality and the two-continuation identity. They do not establish the asymptotic estimates. The parts most sensitive to the parameter choices are (22), the off-diagonal truncation in Section 12c, and the distinction between conditioning on $G$ and restricting the endpoint event in (30).
+
+\hd{Companion drafts}
+All references below are to mathematical drafts in the same repository. The input results are used without formal verification.
+
+[1] \emph{Quadratic probing at every load}. Lemma 1, fixed-count occupancy.
+
+[2] \emph{Quadratic probing across probe lengths}. Theorem 1 and Propositions 2--3. We do not use the survival hypothesis of its Proposition 4.
+
+[3] \emph{Quadratic probing below the square-root scale}. Sections 2--3a, 7 and the main theorem for the farther sparse range.
+
+[4] \emph{Expected insertion time for fixed quadratic probing}. Sections 4--7, including the simultaneous approximation property in the proof of Lemma 2.
+
+[5] \emph{Independent intervals for quadratic probing}. Theorem 1 for the opposite range.
+\end{document}

@@ -1,0 +1,350 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.98in,headheight=15pt,headsep=21pt,footskip=31pt]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{152F45}
+\definecolor{teal}{HTML}{006E6B}
+\definecolor{soft}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Independent intervals for quadratic probing}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}ALGORITHMS \enspace / \enspace HASH TABLES}
+\fancyhead[R]{\small\sffamily\color{ink}Proof draft \enspace $\cdot$ \enspace 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Independent intervals for quadratic probing}
+\fancyfoot[R]{\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\linespread{1.06}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\newcommand{\sect}[2]{\noindent{\Large\bfseries\sffamily\color{ink}\textcolor{teal}{#1}\quad #2}\par\vspace{4pt}}
+\newcommand{\hd}[1]{\par\smallskip{\bfseries\sffamily\color{teal}#1}\par\nopagebreak}
+\newcommand{\boxtext}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{soft}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\endgroup\par}
+\newcommand{\E}{\mathbb E}\newcommand{\Pp}{\mathbb P}
+\newcommand{\e}{\varepsilon}\newcommand{\Z}{\mathbb Z}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ex}{\mathrm e}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\ms}{\mathcal M}
+\newcommand{\vs}{\mathcal V}
+\newcommand{\ws}{\mathcal W}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ph}{\varphi}
+\newcommand{\CZ}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\A}{\mathcal A}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\begin{document}
+\raggedbottom
+{\fontsize{24}{28}\selectfont\bfseries\sffamily\color{ink}Independent intervals for\\quadratic probing\par}
+\vspace{6pt}
+{\large\sffamily\color{teal}A sharp mean above the square-root scale\par}
+\medskip
+
+Start with an empty table of $n$ slots and insert keys with independent uniform homes. There are no deletions or relocations. From home $h$, probe $h+p_i\bmod n$ for $i=0,1,\ldots$. Use $p_i=i^2$ for odd prime $n$ and, if necessary after $n$ probes, complete by scanning from home. Use $p_i=i(i+1)/2$ for powers of two. Let $T_m$ count probes through the first free slot on the next insertion with $m$ holes remaining. Set
+\[
+               u=n/m,\qquad a=m/\sqrt n,\qquad \ell=\log(2n).
+\]
+
+\boxtext{\textbf{Theorem 1.} For both orders, for every fixed $0<\eta<1/4$ and all $m\ge\sqrt n$,
+\[
+          \E T_m\ll_\eta u\left(1+\frac{\ell^2}{a^{2-\eta}}\right).        \tag{1}
+\]
+Consequently $\E T_m=\Theta_\delta(n/m)$ for every fixed $\delta>0$ throughout
+\[
+                           m\ge\sqrt n\,\log^{1+\delta}(2n).
+\]}
+
+The previous large-table draft [1] required $n\ge u^{3+\delta}$. The new range includes $m=n^{1/2+\delta}$ for every fixed positive $\delta$ for which this is a load. The sparse draft [3] handles the other side up to $\sqrt n/\ell^C$ for an absolute $C$. A band around $\sqrt n$ is still unresolved.
+
+\hd{Main idea}
+Break the circle into a fixed number of intervals. On each interval compare the original run with a separate run sharing the arrivals from that interval only. The comparison runs are independent of one another. A missing probe prefix in the original table now requires either deficits in many independent runs or an error in their approximation. Short probes control the number of changed slots. A single quadratic form bounds their total effect over all longer probe lengths.
+
+\hd{Status}
+This is an unreviewed proof draft. It uses earlier lemmas listed in Section 1. It does not use the conditional survival hypothesis in [2, Proposition 4].
+\newpage
+\sect{1}{Inputs and conventions}
+Write $F_j$ for the set of holes in a fixed-count run after $n-j$ insertions. We identify a set with its indicator when convenient. Use counting norms on $\Z/n\Z$ and $\widehat f(\xi)=\sum_x f(x)e(\xi x/n)$ with $e(z)=\exp(2\pi i z)$. Throughout, $n$ may be taken sufficiently large, since $T_m\le2n$ covers bounded exceptions.
+
+\hd{Short probes, from [1, Section 10, (17)]}
+For every $0<\eta<1/4$, with $k_0=\lfloor\sqrt{n/2}\rfloor$,
+\[
+       \Pp(T_j>k)\ll_\eta \min\{1,(n/(jk))^{2-\eta}\},
+       \qquad 1\le k\le k_0.                                          \tag{2}
+\]
+This estimate has no large-table restriction. It is the short-prefix part of [1]. The use of (2) below is distinct from its later application to whole insertions in that draft.
+
+\hd{Discrepancy, from [4, Lemma 1] and [2, (7)]}
+For every deterministic set $S$,
+\[
+ \Pp\big(\big||F_j\cap S|-j|S|/n\big|>z\big)\le2\exp(1-z^2/(4|S|))        \tag{3}
+\]
+when $|S|>0$. For polynomially many deterministic real functions $f$, simultaneously with failure probability at most $n^{-B}$ for any fixed $B$,
+\[
+     \left|\sum_x f(x)(F_j(x)-j/n)\right|\ll_B\ell\|f\|_2 .              \tag{4}
+\]
+Indeed (3) applied to the largest $i$ entries in each sign gives discrepancies $O_B(\sqrt{i\ell})$. Summation by parts and $\sum_{i\le n}1/i=O(\ell)$ give (4). Constants can depend on the polynomial. These estimates apply at any independent random count by conditioning on that count in the marginal run.
+
+\hd{One whole table, from [2, Theorem 1]}
+At any fixed $j>0$, except with probability at most $n^{-B}$,
+\[
+                       \E_h T(F_j,h)\ll_B(n/j)\ell^2 .                 \tag{5}
+\]
+Here $h$ is a fresh uniform home and $T(F,h)$ is the cost in a layout with holes $F$. Estimate (5) will only be used on an exceptional event. We set $T(\varnothing,h)=2n$ for the auxiliary full table.
+\newpage
+\sect{2}{The two Fourier estimates}
+Fix a smooth function $0\le w\le1$ supported inside $(1/8,1/4)$, positive on some interval. For powers of two $t_0\le t\le n/4$, with $t_0$ large and fixed, put
+\[
+   g_t(x)=\sum_{i:p_i\equiv x} w(i/t),\qquad
+   W_t=\sum_x g_t(x)\asymp t,\qquad A_t=g_t/W_t,\quad f_t=A_t-1/n.
+\]
+The support of $A_t$ lies in the first $t$ probe offsets. Let $R_t(d)=\sum_z A_t(z)A_t(z+d)$. We use
+\begin{align}
+ \max_{\xi\ne0}|\widehat A_t(\xi)|&\ll\sqrt n/t,
+ &\left(\frac1n\sum_{\xi}|\widehat f_t(\xi)|^4\right)^{1/2}
+                         &\ll \sqrt\ell/t\qquad(t\ge\sqrt n),            \tag{6}\\
+ D(d)&=\sum_t t(R_t(d)-1/n),
+ & \|D\|_2&\ll\ell.                                                     \tag{7}
+\end{align}
+Equation (6) is [3, Section 3a, (6) and (8)] by Parseval, with the indicated weight. In particular the large coefficient count there uses that an exact nonzero rational frequency either has prime denominator larger than $t$, or has even denominator and its triangular complete sum vanishes. Equation (7) is [2, Proposition 2], which combines the scales before taking the norm. It uses all the dyadic lengths indicated above.
+
+\hd{Why centering matters}
+For every real vector $v$ on the circle,
+\[
+ \sum_t t\,\E_h\left|\sum_x v(x) f_t(x-h)\right|^2
+         =\frac1n\sum_{x,y} v(x)D(y-x)v(y).                            \tag{8}
+\]
+This follows by expanding the square. Centering removes the constant frequency even for vectors of nonzero mass. We will use this for a difference of layouts that is supported on few coordinates. For a single length, multiplying $f_t$ by a spatial weight with bounded normalized Fourier $\ell^1$ norm preserves the fourth-moment estimate in (6). Both facts are needed to combine the independent comparisons.
+
+\hd{Choice of constants}
+Fix $d=16$. The number of independent comparison runs will be $d$ throughout. All constants below may depend on $d$ and $w$.
+\newpage
+\sect{3}{Sharing the arrivals from one interval}
+Take $s=n-m$. We can assume $s\ge n/2$, since at smaller loads the result follows from [1, Theorem 1] with $u\le2$. Give each home an independent Poisson stream of rate $s/n$ on $[0,1]$. In time order these give a run with $N\sim\operatorname{Pois}(s)$ independent uniform homes conditional on $N$. Stop accepting keys at capacity. Call the resulting set of holes $F$.
+
+Partition the table cyclically into $d$ contiguous intervals $I_i$ of lengths differing by at most one. Run $i$ uses the original streams at homes in $I_i$ and new independent streams of the same rate at all other homes. All added streams are mutually independent and independent of the original family. Let $N_i$ be its total count and $G_i$ its holes.
+\boxtext{The $G_i$ are mutually independent. Each is coupled to $F$. Conditioning on $F$ would destroy the independence, so we will estimate probabilities involving only the $G_i$ before intersecting with events about $F$.}
+
+\hd{Lemma 2. Disagreement in the shared interval}
+Uniformly for $a\ge1$,
+\[
+                     \E\sum_{x\in I_i}|F(x)-G_i(x)|
+                              \ll_\eta u a^\eta .                      \tag{9}
+\]
+
+\textbf{Proof.} Fix $I=I_i$ and run only the common stream, with occupied set $O^0$. Write $O$ and $O^i$ for the occupied sets of the two full runs. The skipped-input coupling gives $O^0\subseteq O\cap O^i$. Indeed, adding an input preserves containment of occupied sets after every subsequent input. At each shared insertion before capacity, its cost in the common run is at most its cost in the original run, since the former has more free slots.
+By translation invariance $\E |O\cap I|=\E |O^i\cap I|\le s|I|/n$. The right side is the expected number of common arrivals. Thus the left side of (9) is at most twice the expected number of common arrivals that fail to settle inside $I$ in the common run.
+
+For the first $n-\lceil m/2\rceil$ inputs of the original run we can bound this last number using probe lengths alone. Later arrivals can all be charged, irrespective of their home. Their expected number is $O(\sqrt n\exp(-c a^2))=O(u)$ by Cauchy--Schwarz, $\Var N=s$, and the Poisson upper tail at $s+\lfloor m/2\rfloor$.
+\newpage
+\sect{3\,a}{The boundary cost}
+At a step with $j$ free slots in the original run, let $h$ be the input's home. If it lies in $I$ and the common run places it outside $I$, then at least one of the first $T_j$ offsets from $h$ leaves $I$. For a given probe count $v$, this can happen at at most $\min(n,v^2)$ homes inside $I$. For $v<\sqrt n$ the offsets are nonnegative integers at most $v^2$, so all these homes are near the forward endpoint. For larger $v$ the bound is trivial. The original cost $T_j$ and $h$ are independent in law by translation invariance. The fact that the step occurs is independent of the home sequence, which can be sampled in advance.
+
+For $j\ge m/2$, put $u_j=n/j$. By (2),
+\[
+ \E\min(n,T_j^2)\ll_\eta u_j^2 (j/\sqrt n)^\eta.                       \tag{10}
+\]
+Indeed, if $u_j\ge k_0$ the trivial bound suffices with an absolute factor. Otherwise sum $O(k)\Pp(T_j>k)$ up to $k_0$, and add $n\Pp(T_j>k_0)$. The cost above $u_j$ is $O_\eta(u_j^{2-\eta}n^{\eta/2})$. Summing the boundary probabilities over steps now gives
+\[
+ \frac1n\sum_{j\ge m/2}^{n}\E\min(n,T_j^2)
+          \ll_\eta n^{1-\eta/2}\sum_{j\ge m/2}j^{-2+\eta}
+          \ll_\eta u a^\eta.
+\]
+Together with the late arrivals this proves (9).\hfill$\square$
+
+\hd{A comparison at the target count}
+Define $\mathcal B=\{s\le N\le s+\lfloor m/8\rfloor\}$. For $m\ge\sqrt n$ this event has probability bounded below by an absolute positive constant. For example the standard Poisson mass formula and Stirling's inequalities give a lower bound $c/\sqrt s$ per integer in $[s,s+\sqrt s/10]$ for large $s$. We may restrict to those integers. By monotonicity under additional keys, for any $p\ge1$,
+\[
+                     \E T_m^p\le C\E[\one_{\mathcal B} T(F,h)^p].       \tag{11}
+\]
+The same comparison holds for individual tail probabilities. We will use it only on long probes, leaving the short probes at the original fixed count.
+\newpage
+\sect{4}{A localized deficit in one comparison run}
+Put $r=\lfloor n/(4d)\rfloor$. In each $I_i$ choose a center $c_i$ and the triangular weight
+\[
+ b_i(x)=\frac1r\sum_z \one_{[0,r)}(z)\one_{[0,r)}(z+x-c_i),
+\]
+using group operations and placing the support wholly within $I_i$. Then $0\le b_i\le1$, $\sum_x b_i(x)=r$, and $n^{-1}\sum_\xi|\widehat b_i(\xi)|=1$ by Parseval. Fix $\rho=1/(5d)$ so that $r/n\ge\rho$ for large $n$. Define for a layout $Y$
+\[
+      Z_i(Y,h,t)=\sum_x Y(x)b_i(x) f_t(x-h),\qquad
+                    \tau=\rho m/(8n).
+\]
+
+\hd{Lemma 3}
+There is an absolute $C_0$ such that for every fixed $h$, $t\ge C_0\sqrt n$ among the lengths of Section 2, and $L=t/u$,
+\[
+ \Pp\left( |Z_i(G_i,h,t)|\ge\tau,\ m/2\le |G_i|\le 2m\right)
+                           \ll \ell^{3/2}/L.                            \tag{12}
+\]
+
+\textbf{Proof.} Condition only on the count of run $i$, leaving $j$ holes in the indicated range. Set $v(x)=b_i(x) f_t(x-h)$. The transform of a product is the normalized convolution of the transforms. Thus (6) and the Fourier norm of $b_i$ give
+\[
+    |\widehat v(0)|\ll\sqrt n/t,\qquad
+    \Big(n^{-1}\sum_\xi|\widehat v(\xi)|^4\Big)^{1/2}\ll\sqrt\ell/t.
+\]
+In particular $|(j/n)\widehat v(0)|\le\tau/2$ for sufficiently large $C_0$.
+
+Write $B_j(d)=\Pp(F_j(d)=1\mid F_j(0)=1)-j/n$. By (3), $\|B_j\|_2\ll\ell$. To see this, condition on the given vacancy at a cost of at most $n$ in each tail probability and integrate the capped tail. The sum of $B_j$ on any $s'$ positions has absolute value $O(\sqrt{s'\ell})$. Among the $k$ largest absolute entries at least half have one sign, so the $k$th largest is $O(\sqrt{\ell/k})$, as needed. Translation invariance and Parseval now give
+\[
+ \Var\Big(\sum_x F_j(x)v(x)\Big)
+  =\frac jn\sum_d B_j(d)\sum_x v(x)v(x+d)
+  \ll \frac jn\ell^{3/2}/t .
+\]
+Divide by $(\tau/2)^2$ and average over the admissible counts to prove (12).\hfill$\square$
+\newpage
+\sect{5}{The total cost of all layout differences}
+Let $V_i=b_i(F-G_i)$ denote pointwise multiplication and write $D*V_i$ for the ordinary unnormalized cyclic convolution. We have
+\[
+       \E\sum_t t\,\E_h |Z_i(F,h,t)-Z_i(G_i,h,t)|^2
+                \ll_\eta n^{-1} \ell^2 u a^\eta .                      \tag{13}
+\]
+
+\textbf{Proof.} By (8) the quantity inside the outer expectation is bounded by $n^{-1}\|V_i\|_1\|D*V_i\|_\infty$. For each run separately use (4) at its own count for all deterministic tests $b_i(y)D(y-x)$ indexed by $x$. Their norms are $O(\ell)$ by (7). With failure probability $O(n^{-8})$ the discrepancies of the two runs from their respective means on these tests are each $O(\ell^2)$. These marginal statements need no conditional independence given the counts of both runs.
+
+With the same failure allowance, $|N-s|,|N_i-s|\ll\sqrt{n\ell}$ by the Poisson tails. Thus $\big||F|-|G_i|\big|\ll\sqrt{n\ell}$, also after clipping at capacity. The difference of the mean terms for each test is at most
+\[
+ \frac{\big||F|-|G_i|\big|}{n}\sum_y b_i(y)|D(y-x)|
+            \ll \sqrt{\ell/n}\sqrt n\|D\|_2\ll \ell^{3/2}.
+\]
+Consequently $\|D*V_i\|_\infty\ll\ell^2$ outside the exceptional event. On that event the sum in (13) before the outer expectation is $O(n)$, since $\|f_t\|_1\le2$ and $\sum_t t\ll n$. Apply Lemma 2 to $\E\|V_i\|_1$. This proves (13).\hfill$\square$
+
+\hd{From squared discrepancies to probe counts}
+Summing the Markov bounds from (13) gives
+\[
+ \sum_t t\,\Pp\left(\exists i:\ |Z_i(F,h,t)-Z_i(G_i,h,t)|\ge\tau\right)
+        \ll_\eta \frac{n\ell^2 u a^\eta}{m^2}
+          =u\,O_\eta(\ell^2 a^{-2+\eta}).                             \tag{14}
+\]
+This is where the joint estimate (7) is used. Simply charging one full insertion on every home touched by a changed slot would lose much more.
+\newpage
+\sect{6}{Exceptions and independent deficits}
+Say the layouts are good if
+\[
+    m/2\le |G_i|\le 2m,\qquad \sum_x F(x)b_i(x)\ge\rho m/2
+                         \quad(1\le i\le d).
+\]
+Let $\mathcal E$ denote failure. We claim
+\[
+                \Pp(\mathcal B\cap\mathcal E)\ll e^{-c a^2}.           \tag{15}
+\]
+The count bounds follow by Poisson tails. On $\mathcal B$, conditional on $N$ alone, at least $7m/8$ holes remain. For the weighted bound use the definition of $b_i$. Each weighted count is the average of $r$ counts on intervals of length $r$, each of mean at least $7\rho m/8$. By (3) each individual count is below $3\rho m/4$ with probability $O(e^{-c a^2})$. For the average to be below $\rho m/2$, at least a third of the intervals must be below $3\rho m/4$. Markov's inequality on their fraction suffices. This proves (15) without a union bound over $r$.
+
+By (5) applied to $F$ on $\mathcal B$, the expected cost on $\mathcal B\cap\mathcal E$ is at most
+\[
+      O(u\ell^2 e^{-c a^2}+2n\cdot n^{-8})\ll_\eta u\ell^2 a^{-2+\eta}.  \tag{16}
+\]
+The exceptional events here concern the runs and are independent of the fresh home.
+
+\hd{What a miss requires}
+If $T(F,h)>t$ on $\mathcal B\setminus\mathcal E$, then $A_t(x-h)$ vanishes at every hole. Thus for every $i$,
+\[
+             Z_i(F,h,t)=-\frac1n\sum_x F(x)b_i(x)\le-4\tau .
+\]
+Unless an error in (14) occurs, all $d$ comparison runs must satisfy the event in (12). For a fixed $h$ these $d$ events are independent, since each uses just $G_i$ and the deterministic interval and probe weights. We drop the conditions on $F$ and $N$ before taking this product. The bound is uniform in $h$, so the chance of all these events is at most
+\[
+                           (C\ell^{3/2}/L)^d                           \tag{17}
+\]
+also after averaging over the fresh home. Here $t\ge C_0\sqrt n$ as in Lemma 3.
+\newpage
+\sect{7}{Finishing the proof}
+Set $K=\max(C_0\sqrt n,u\ell^{7/4})$ with $C_0\ge1$. Up through $k_0$ the fixed-count sum of miss probabilities is $O_\eta(u)$ by (2). From $k_0$ up through $\lceil 16K\rceil$, monotonicity at $k_0$ bounds the additional cost by
+\[
+  O_\eta(K a^{-2+\eta})
+   =O_\eta\big(u(a^{-1+\eta}+\ell^{7/4}a^{-2+\eta})\big).               \tag{18}
+\]
+This alone suffices if $16K\ge2n$. Otherwise use the dyadic $t\in[K,n/4]$. Every $k$ above $16K$ and below $2n$ can be charged to the largest such $t\le k$. Each $t$ is charged at most $16t$ times, including the completion scan since the last $t$ exceeds $n/8$.
+
+Apply (11) to this part of the tail. On $\mathcal B\cap\mathcal E$ the entire contribution is bounded by (16), up to the absolute comparison factor. Off $\mathcal E$ charge the comparison errors by (14). The independent deficits in (17) cost at most a constant times
+\[
+   \sum_{t\ge K} t(C\ell^{3/2}u/t)^d
+      \ll u\ell^{3d/2}(K/u)^{1-d}
+      \le u\ell^{7/4-d/4}\ll u ,
+\]
+where the sum is over dyadic lengths and $d=16$. These bounds prove (1).
+
+For each fixed $\delta>0$ choose $0<\eta<\min(1/4,2\delta/(1+\delta))$, so that $(1+\delta)(2-\eta)>2$. If $a\ge\ell^{1+\delta}$ the error factor in (1) is bounded. Conversely for every layout the first $k$ probes hit with probability at most $k/u$ by uniform translation and the union bound. This gives $\E T_m\gg u$ and concludes the proof.\hfill$\square$
+
+\hd{Order of conditioning}
+The comparison uses the fixed-count law on each marginal run when invoking (3)--(6). It uses unconditional independence across the comparison runs in (17). Keeping the event $\mathcal B$ inside the product would be invalid because the original total count depends on the shared streams. Only the original run needs to satisfy $\mathcal B$ for (11).
+\newpage
+\sect{8}{A moment above one}
+Fix $0<\sigma<1$. A weighted form of the argument yields
+\[
+ \E T_m^{1+\sigma}\ll_{\eta,\sigma}
+ u^{1+\sigma}\big(1+m^\sigma\ell^2 a^{-2+\eta}\big)
+                     \qquad(a\ge1).                                   \tag{19}
+\]
+For $s<n/2$, the large-table moment result [1, Section 10] applies for large $n$ since $u\le2$. Otherwise take $\eta$ smaller if needed, so that $\eta<1-\sigma$. This strengthens the right side when $a\ge1$.
+
+The tail up to $k_0$ is summable with weights $O_\sigma(k^\sigma)$ by (2). From $k_0$ to $16K$, after dividing by $u^{1+\sigma}$, the bound from (18) becomes
+\[
+  O_{\eta,\sigma}\big(a^{1+\sigma-2+\eta}
+              +\ell^{(7/4)(1+\sigma)}a^{-2+\eta}\big).
+\]
+The first term is bounded and the second is absorbed in (19), since $m\ge\sqrt n$ and $\sigma$ is fixed. For (14) and (16) simply charge the maximum weight $O_\sigma(n^\sigma)$. For (17) the resulting normalized dyadic sum is
+\[
+       O_\sigma\big(\ell^{3d/2}(K/u)^{1+\sigma-d}\big)
+            \ll_\sigma \ell^{(7/4)(1+\sigma)-d/4}\ll 1,
+\]
+where $d=16$. This proves (19).
+
+\boxtext{\textbf{Corollary 4.} If $m\ge n^{1/2+\delta}$ for fixed $0<\delta\le1/2$, then
+\[
+      \E T_m^{1+\sigma}\ll_{\delta,\sigma} u^{1+\sigma}
+                 \qquad \left(0<\sigma<\frac{4\delta}{1+2\delta}\right).
+\]}
+Indeed $m^\sigma a^{-2+\eta}$ decreases with $m$ for small $\eta$. At the lower endpoint it is $n^{\sigma(1/2+\delta)-(2-\eta)\delta}$, a negative power for sufficiently small $\eta$. Below the square-root scale the separate result [2, Section 8] supplies a positive moment gain for every fixed power below $1/2$.
+\newpage
+\sect{9}{One insertion history at many loads}
+For every fixed $\delta>0$, with probability tending to one over a single insertion history,
+\[
+       \E_h T(F_m,h)\ll_\delta u\qquad
+            \text{simultaneously for }m\ge\sqrt n\ell^{1+\delta}.       \tag{20}
+\]
+It suffices to consider $m\le n/2$ and then use monotonicity at $\lfloor n/2\rfloor$ for the other loads. Write $J=\lfloor u a^{1/4}\rfloor$. For $a$ sufficiently large $J<k_0$. By (2), $\E\min(T_m,J)\ll_\eta u$. Changing one earlier home changes the occupied set by at most a swap, by the skipped-input coupling. At most $2J$ fresh homes probe one of the two changed slots in the first $J$ steps. Hence the conditional truncated mean changes by at most $2J^2/n$. Bounded differences gives
+\[
+ \Pp\left\{\E_h\min(T(F_m,h),J)> C_\eta u\right\}
+      \le \exp(-c u^2 n/J^4)\le\exp(-c a)
+\]
+for sufficiently large $C_\eta$.
+
+For the tail beyond $J$, (2) up to $k_0$ costs $O_\eta(u a^{-(1-\eta)/4})$. The terms above $k_0$ in the proof of (1) cost
+\[
+ O_\eta\left(u\big(a^{-1+\eta}+\ell^2 a^{-2+\eta}
+                       +\ell^{3d/2}(K/u)^{1-d}\big)\right).
+\]
+The last factor $\ell^{3d/2}(K/u)^{1-d}$ is $O(a^{-1})$, by using $K/u\ge a$ once and $K/u\ge\ell^{7/4}$ for the remaining $d-2$ powers in the denominator. Thus Markov bounds the probability of a tail conditional mean exceeding $u$ by $O_\eta(a^{-(1-\eta)/4}+\ell^2 a^{-2+\eta})$. Start at $m=\lceil\sqrt n\ell^{1+\delta}\rceil$, repeatedly double, and include $\lfloor n/2\rfloor$. Summing the geometric bounds gives $o(1)$ for the choice of $\eta$ in Theorem 1. Monotonicity along the same history fills the gaps with a factor of at most two. This proves (20).
+
+\hd{Total cost}
+Combine (1) and the sparse theorem [3] with the all-load estimate (5) for the remaining range. The sum of $1/m$ inside the remaining band is $O(\log(2\ell))$. Hence the expected total cost through capacity is
+\[
+                          O(n\ell^2\log(2\ell)).
+\]
+The same order holds with probability tending to one. Indeed (20), [3] and (5) bound the sum of the conditional means by that order simultaneously. Stop counting costs just before a conditional mean bound fails. The exponential argument of [2, Section 8] for costs divided by $2n$ gives the result for this stopped sum, and the probability of stopping tends to zero.
+\newpage
+\sect{10}{What the comparison leaves open}
+For every fixed $\delta>0$ the sharp mean holds on the union
+\[
+     m\le\sqrt n/\ell^C \qquad\text{or}\qquad
+     m\ge\sqrt n\ell^{1+\delta}.
+\]
+Here the lower range comes from [3] and the upper one from Theorem 1. In particular $m$ of order $\sqrt n$ is still outside the conclusion. The cost in (14), divided by $u$, arises from two separate factors. The expected fraction of holes changed inside a shared interval is at most $O_\eta(a^{-2+\eta})$ relative to $m$. The comparison of probe counts then costs $O(\ell^2)$ per unit of this fraction. At $a$ bounded the former estimate supplies no small factor. Removing the logarithms in a single earlier overlap estimate would not by itself control all the terms in this argument.
+
+\hd{Checks for independent review}
+The local common run in Lemma 2 is a subsequence of both streams. It has no wrap or boundary modification of the probe order. The boundary argument concerns its home interval, while the actual placement can be anywhere in the whole table. The probability comparison uses the independent input sequence of the original run, without conditioning on the realized common stream.
+
+The companion exact program checks containment and the endpoint charge on small streams, the Fourier weight identities through their integer autocorrelations, equality (8), the deterministic deficit implication and the shared-stream construction in a finite product model. These diagnostics do not verify the asymptotic arguments.
+
+\hd{References and dependencies}
+{\small
+[1] \emph{Expected insertion time for fixed quadratic probing}. Companion draft, especially Sections 4--8 and the short-prefix estimate (17) in Section 10.
+
+[2] \emph{Quadratic probing across probe lengths}. Companion draft, Proposition 2 and Sections 4 and 8.
+
+[3] \emph{Quadratic probing below the square-root scale}. Companion draft, Sections 3 and 3a for the quadratic sums, and its theorem for the lower range only.
+
+[4] \emph{Quadratic probing at every load}. Companion draft, Lemma 1. Its fixed-count argument extends the occupancy comparison of Y. Guo, S. Pettie and C. Wan, \arx{2610.31363}.
+
+[5] Y. Hu, W. Kuszmaul, J. Liang, S. Walzer, H. Yu and R. Zhou. \emph{Quadratic probing insertions are $\e^{-(1+o(1))}$ time}, \arx{2608.28512}. See Theorem 1.1 for the prime-table result and the model convention.
+}
+\end{document}
