@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Quadratic probing on composite tables and a lower bound for translated probes"
+  description: >-
+    A key probes the translates of a fixed offset sequence by an independent
+    uniform home. After n unsuccessful attempts it scans the n slots from home.
+    For any m free slots the expected cost is at least n/(4m), both for a
+    prescribed layout and after n minus m independent uniform arrivals starting
+    from an empty table. The cost includes repeats and the successful probe.
+
+
+    For square offsets, no constant times n/m bounds this mean over all
+    composite table sizes. For every natural b there is a composite n and a
+    feasible m for which every layout costs more than b times n/m on average.
+    The proof counts reachable offsets modulo coprime products. Triangular
+    offsets on powers of two visit all slots before the scan. This entry
+    covers the finite results of Section 1. The manuscript's asymptotic
+    upper estimates and the uniform conjecture lie outside its scope.
+  authors: ["The-Anh Vu-Le"]
+  responsible_maintainers: ["The-Anh Vu-Le"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "math.NT"]
+  msc2020: ["68P05", "68W40", "11A07"]
+
+sources:
+  - title: "Quadratic probing outside the square-root window"
+    type: "unsigned research manuscript"
+    id: "https://github.com/vltanh/lean4-quadratic-probing/blob/3d846dd8af557f0ff6cc2709bf8351b2f9f60384/docs/paper/main.tex"
+    location: "docs/paper/main.pdf, Sections 1.2 and 1.4"
+    relationship: formalizes
+    note: "Selected claims about the model, the lower inequality of Theorem 1.1 and the composite obstruction."
+    author_endorsement: "n/a"
+  - title: "An improved hash code for scatter storage"
+    authors: ["W. D. Maurer"]
+    id: "https://doi.org/10.1145/362851.362880"
+    relationship: background
+    note: "Square offsets. The scan convention is specified separately in the manuscript."
+  - title: "The quadratic hash method when the table size is a power of 2"
+    authors: ["F. R. A. Hopgood", "J. Davenport"]
+    id: "https://doi.org/10.1093/comjnl/15.4.314"
+    relationship: background
+    note: "Full coverage for power-of-two tables. The proof uses the manuscript's parity argument."
+  - title: "The distribution of spacings between quadratic residues"
+    authors: ["Pär Kurlberg", "Zeév Rudnick"]
+    id: "https://doi.org/10.1215/S0012-7094-99-10008-1"
+    relationship: background
+    note: "Section 1 records the squarefree density. The library derives the required counts by root pairing and the Chinese remainder theorem."
+  - title: "Quadratic Probing Insertions Are ε^{-(1+o(1))} Time"
+    authors: ["Yang Hu", "William Kuszmaul", "Jingxun Liang", "Stefan Walzer", "Huacheng Yu", "Renfei Zhou"]
+    id: "https://arxiv.org/abs/2608.28512v2"
+    relationship: background
+    note: "Prime square benchmark and completion convention. The probabilistic upper estimates are outside the formalization."
+
+related_formalizations:
+  - id: "https://github.com/tamnd/taocp-lean/blob/9021e88237a9bb0ba4e2110dc0d645bf9211c417/TAOCP/V3/S6_4.lean#L508-L559"
+    relationship: independent
+    note: "Reviewed for overlap. The theorem quadratic_bijective uses home minus triangular offsets."
+  - id: "https://github.com/mo271/FormalBook/blob/4e276c1f93ff74fa6e35b9da2295be12c5ecd9c8/FormalBook/Ch35/Construction.lean#L32-L59"
+    relationship: independent
+    note: "Reviewed for overlap. The lemma two_mul_card_squares handles arbitrary finite fields of odd characteristic."
+  - id: "https://github.com/TankTechnology/CLRS-Lean/blob/9352a92ba9b1d44ad1349f9e57ac31c858ec81b8/src/CLRSLean/FourthEdition/Chapter_11/Section_11_4_Open_Addressing.lean#L196-L275"
+    relationship: independent
+    note: "Reviewed for comparison of probe definitions. This package computes triangular offsets in the naturals before reduction."
+
+status:
+  scope: >-
+    The finite coverage and cost statements in Sections 1.2 and 1.4,
+    including the lower bound in (1.2) over histories. The upper bound
+    in Theorem 1.1, Corollary 1.2, occupancy, moment, locality, prescribed
+    layout upper bounds, randomized variants, analytic estimates and results
+    quoted for context are outside the comparison. The uncompleted infinite
+    search is outside the finite model.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "Codex"
+      tool_setup: >-
+        Lean 4.37.0-rc2 with Mathlib, formalize-math-paper 4.8.1,
+        independent proof work on coverage and residue counts, review of
+        statement fidelity and source comparisons, compiler feedback,
+        axiom audit, Comparator, NanoDa and con-ron.
+      cost:
+        wall_time: "About 28 minutes through the local package review on 19 December 2026. See docs/CREDITS.md."
+        spend_usd: "not tracked"
+        hardware: "Local Linux x86-64 build"
+  spend_usd: "not tracked"
+  notes: >-
+    The unsigned manuscript is the source of the mathematical claims.
+    The maintainer requested a self-contained subset and selected the license. The tooling,
+    division of work and source provenance are recorded in docs/CREDITS.md.
+
+fidelity:
+  divergences: >-
+    The natural-number inequalities clear positive denominators in finite
+    uniform expectations. The lower bound holds for arbitrary fixed offsets
+    with the scan. Triangular coverage makes the scan unreachable in that
+    case. A sentinel of 2n+1 represents failure on a full table, outside the
+    nonempty-layout comparisons. The prime prefix proof covers floor((p+1)/2)
+    positions, including the case p=2. For composite sizes the proof takes
+    m=2b+1 and chooses n with 2m times the square count at most n, the
+    prescribed-factor formulation in Section 1.4.
+
+review:
+  status: "agent-reviewed"
+  reviewers: ["GPT-6, separate statement and proof checks", "GPT-6, literature and index checks"]
+  notes: >-
+    Separate checks covered the TeX hypotheses, scan, history distribution,
+    feasibility of the composite witness, cleared denominators and related
+    literature. The review concerns the selected formalization and its
+    description. No human peer review of the asymptotic arguments is claimed.
+
+alignment:
+  namespace: QuadraticProbingChallenge
+  statements:
+    - source: "Section 1.2, triangular permutation"
+      lean: QuadraticProbingChallenge.triangular_bijective
+      module: Palomar.Solution
+      status: proved
+    - source: "Section 1.2, distinct square prefix"
+      lean: QuadraticProbingChallenge.square_prefix
+      module: Palomar.Solution
+      status: proved
+      note: "Covers the entire initial half rounded up for odd primes."
+    - source: "Section 1.2, image of squaring"
+      lean: QuadraticProbingChallenge.prime_squares
+      module: Palomar.Solution
+      status: proved
+    - source: "Section 1.4, factorization of the square count"
+      lean: QuadraticProbingChallenge.squareImage_mul
+      module: Palomar.Solution
+      status: proved
+    - source: "Section 1.2, scan cap"
+      lean: QuadraticProbingChallenge.completion
+      module: Palomar.Solution
+      status: proved
+    - source: "Section 1.2, triangular search cap"
+      lean: QuadraticProbingChallenge.triangular_completion
+      module: Palomar.Solution
+      status: proved
+    - source: "Proof following Corollary 1.2, prefix union bound"
+      lean: QuadraticProbingChallenge.fast_homes
+      module: Palomar.Solution
+      status: proved
+      note: "For k at most n, including the entire range used in the lower bound."
+    - source: "Theorem 1.1, fixed-layout lower inequality"
+      lean: QuadraticProbingChallenge.mean_lower
+      module: Palomar.Solution
+      status: proved
+    - source: "Section 1.2, free set after t arrivals"
+      lean: QuadraticProbingChallenge.remaining_card
+      module: Palomar.Solution
+      status: proved
+    - source: "Theorem 1.1, history-averaged lower inequality"
+      lean: QuadraticProbingChallenge.history_lower
+      module: Palomar.Solution
+      status: proved
+      note: "Only the lower bound in (1.2), generalized to fixed translated offsets."
+    - source: "Section 1.4, small square image"
+      lean: QuadraticProbingChallenge.square_lower
+      module: Palomar.Solution
+      status: proved
+    - source: "Section 1.4, unbounded normalized cost on composite tables"
+      lean: QuadraticProbingChallenge.composite_obstruction
+      module: Palomar.Solution
+      status: proved

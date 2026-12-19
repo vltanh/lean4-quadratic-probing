@@ -1,81 +1,95 @@
-# Quadratic Probing Outside the Square-Root Window
+# Quadratic probing outside the square-root window, in Lean 4
 
-[Read the manuscript (PDF)](paper/quadratic_probing_manuscript.pdf) · [Standalone LaTeX source](paper/quadratic_probing_manuscript.tex)
+[![Lean Action CI](https://github.com/vltanh/lean4-quadratic-probing/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/vltanh/lean4-quadratic-probing/actions/workflows/lean.yml?query=branch%3Amain)
 
-How many probes does the next insertion need when only $m$ of $n$ slots remain empty? Independent random probes would cost $n/m$ on average. In quadratic probing, one random home address determines the entire sequence, and the earlier keys used the same offsets.
+How long does the next insertion take when only $m$ of $n$ slots remain empty? Independent random probes would take $n/m$ attempts on average. In quadratic probing a single random home determines the entire search. The manuscript gives order $n/m$ outside a logarithmic window around $m=\sqrt n$. The sharp order at $m=\lfloor\sqrt n\rfloor$ remains open.
 
-## Main contribution
+**Lean proves the lower bound in Theorem 1.1, the coverage facts and the composite counterexample.** The upper estimates rely on the arguments in the paper.
 
-Theorem 1.1 gives a single bound for all loads. Write $u=n/m$, $a=m/\sqrt n$ and $\ell=\log(2n)$. For fixed $0<\kappa<1/2$ and $0<\rho<1/4$,
+[Manuscript (PDF)](docs/paper/main.pdf) · [Manuscript source](docs/paper/) · [Result and proof map](docs/results.md)
 
-$$
-\frac{u}{4}\leq \mathbb E T_m \leq C_{\rho,\kappa}\,u\bigl(1+\ell^2\min\{a^\kappa,a^{-2+\rho}\}\bigr).
-$$
+![The slot visited on each probe from home zero. Squares modulo seven find the vacancy on probe eleven. Triangular offsets modulo eight find it on probe three.](docs/figures/probes.svg)
 
-In particular, the expected cost is **within a constant factor of $n/m$** for every fixed $\delta>0$ in either range
+*The only free slot is $3$. Modulo $7$, no square reaches it from home $0$. Repeated probes count, and the linear scan starts back at home. Modulo $8$, the triangular offsets begin $0,1,3$. [Figure and generator](docs/figures/)*
 
-$$
-m\leq \frac{\sqrt n}{\ell^{4+\delta}}
-\qquad\text{or}\qquad
-m\geq \sqrt n\,\ell^{1+\delta}.
-$$
+## Definitions
 
-This covers every fixed power $m\asymp n^\alpha$ with $0\leq\alpha\leq1$ except $\alpha=1/2$. Summing the decaying error on both sides gives **$O(n\log^2(2n))$ expected probes to fill the table** and $O(\log^2(2n))$ expected probes to find a uniformly chosen key at capacity.
+Distinct keys arrive at independent uniform homes in an initially empty table. Each takes the first free slot, without deletions or relocations. From home $h$, probe $h+p_i$ modulo $n$ starting at $i=0$. The cost $T_m$ includes the successful probe.
 
-The table starts empty. Distinct keys have independent uniform home addresses, with no deletions or relocations. All probes count, including repeats and the final success.
-
-| Table size | Offsets starting at index zero | Completion |
+| Table size | Offset $p_i$ | Completion |
 | --- | --- | --- |
-| Odd prime | $i^2$ | If all $n$ probes fail, scan linearly from the home |
+| Odd prime | $i^2$ | After $n$ failures, scan from $h$ through $h+n-1$ |
 | Power of two | $i(i+1)/2$ | The first $n$ offsets form a permutation |
 
-Section 1 gives a counterexample to extending the square-offset claim to every composite size with the same completion rule.
+[Probe cost and table history](QuadraticProbing/Defs.lean) · [Formal model and assumptions](docs/proofs/section-1.md)
 
-## Reading the proof
+## Results
 
-Section 2 compares prior results, including their load ranges and probe conventions. Sections 3–4 bound fluctuations in the free slots and combine the variance over probe lengths. Section 5 couples intervals to independent tables when at least $\sqrt n$ slots are free. Section 6 bounds the probability of retaining a prescribed group of slots and counts the possible groups when at most $\sqrt n$ are free. Appendices A–C supply the technical estimates. The main theorem is independent of the overlap criterion in Appendix D.
+The [Challenge](Palomar/Challenge.lean) states the finite claims in `QuadraticProbingChallenge`. The [Solution](Palomar/Solution.lean) proves them from the library.
 
-## Further results
+| Declaration | Statement |
+| --- | --- |
+| `triangular_bijective`, `triangular_completion` | On a power of two, every slot occurs once and every nonfull table admits insertion within $n$ probes. |
+| `square_prefix`, `prime_squares` | The initial square offsets through index $\lfloor(p-1)/2\rfloor$ are distinct for prime $p$. For odd $p$, the image has size $(p+1)/2$. |
+| `completion`, `remaining_card` | With the scan, any nonempty free set is reached within $2n$ probes. After $t\le n$ arrivals there are $n-t$ holes. |
+| `fast_homes`, `mean_lower` | At most $km$ homes hit a hole within $k\le n$ probes. For every layout the mean cost is at least $n/(4m)$. |
+| `history_lower` | The lower bound holds over the random insertion history and fresh home for every fixed offset sequence. |
+| `squareImage_mul`, `square_lower` | The square count $N$ is multiplicative on coprime moduli. If $2mN\le n$, every layout has mean cost at least $n/2$. |
+| `composite_obstruction` | For each natural $b$, some composite $n$ and feasible $m$ force mean square-probe cost greater than $b n/m$ for every layout. |
 
-- Section 7 bounds higher moments away from the window and proves that, with probability tending to one, the mean over a fresh home is of sharp order simultaneously at every load in the two stated ranges.
-- Sections 8–9 and Appendix D develop sufficient conditions for the missing bound, including a comparison with independent survival indicators given an earlier table.
-- Appendix E separates the two probe orders for prescribed layouts. With $m\le n^{1/8}$ every prime square layout costs $O(n/m)$ on average over the home. Some triangular layouts in the same range cost a factor of order $\log m$ more.
-- Appendix F treats general moduli with a completion scan and groups of fixed capacity. It also proves concentration for symmetric greedy probing. For Zamir’s randomized expanding windows, Theorem F.3 gives $O(u)$ expected probes and $O(u^2)$ expected locality radius at every load. Proposition F.4 gives a variant with a fixed number of random words per key.
+Write $u=n/m$, $a=m/\sqrt n$ and $\ell=\log(2n)$. For fixed $0<\rho<1/4$ and $0<\kappa<1/2$, [Theorem 1.1](docs/paper/sections/introduction.tex#L57) states
 
-## Open questions
+$$
+\frac{u}{4}\le \mathbb E T_m
+\le C_{\rho,\kappa}u\left(1+\ell^2\min\{a^\kappa,a^{-2+\rho}\}\right).
+$$
 
-1. Can one obtain $O(n/m)$ for every load, including $m\asymp\sqrt n$?
-2. Run two independent continuations from the same table with $M=\lceil\sqrt n\,\ell^6\rceil$ free slots until each has $m\asymp\sqrt n$ left. Is their expected intersection at most $O(m/\ell^{7/2})$? Theorem 9.1 and Appendix D show why this would suffice at the center. The estimate remains unproved.
-3. Can the total expected cost of filling the table be reduced to the lower bound of order $n\log n$?
-4. Is the expected maximum distance from home $O((n/m)^2)$ for the original polynomials at every load?
-5. How far beyond $n^{1/8}$ holes does the bound for every prime square layout extend?
-6. At $m=\lfloor\lambda\sqrt n\rfloor$ for fixed $\lambda>0$, does the mean divided by $n/m$ converge, and do the two orders have the same limit?
+For each fixed $\delta>0$ the manuscript obtains order $u$ when $m\le\sqrt n/\ell^{4+\delta}$ or $m\ge\sqrt n\,\ell^{1+\delta}$. Summing over loads gives $O(n\ell^2)$ expected probes to fill the table. The [result index](docs/results.md) covers the upper estimates, conditional bounds, open questions, companion notes and experiments.
 
-## Reproduction and review
+## Proof outline
 
-This is an unsigned research draft awaiting independent review. There is no Lean verification. To build it with TeX Live, start in the repository root and run
+For each hole $x$ and offset $s$, only the home $x-s$ can hit that hole with that offset. At most half the homes can succeed in the first $\lfloor n/(2m)\rfloor$ probes. Averaging the cost of those that miss proves the lower bound, even after conditioning on the history.
+
+For square offsets the same argument works over the entire square image. Each new odd prime factor multiplies the reachable fraction by at most $2/3$. Fix $m=2b+1$ and take enough factors to force at least half the homes into the scan. This gives the obstruction for composite sizes.
+
+| Stage | Lean |
+| --- | --- |
+| Distinct offsets and square counts | [Coverage](QuadraticProbing/Coverage.lean), [Squares](QuadraticProbing/Squares.lean) |
+| First hit, fixed layouts and composite sizes | [Cost](QuadraticProbing/Cost.lean) |
+| Sequential insertion and finite expectations | [History](QuadraticProbing/History.lean) |
+
+## Prior work
+
+[Hu et al.](https://arxiv.org/abs/2608.28512v2) obtain $u^{1+o(1)}$ for prime squares when $1<u<\sqrt{\log n}$. [Guo, Pettie and Wan](https://arxiv.org/abs/2610.31363) bound the mean by $1+2u^2$ for translated permutations at all loads. Square probing with repeats needs a separate comparison to a permutation. [Literature and formal precedents](docs/prior-work.md)
+
+## Verification
+
+Lean and Mathlib are pinned at `v4.37.0-rc2`. Run from the repository root. [Verification guide](docs/verification.md)
 
 ```sh
-cd paper
-pdflatex -halt-on-error quadratic_probing_manuscript.tex
-pdflatex -halt-on-error quadratic_probing_manuscript.tex
-pdflatex -halt-on-error quadratic_probing_manuscript.tex
+lake exe cache get
+lake build
+lake env lean scripts/Audit.lean
+lake env lake comparator --config=Palomar/comparator.json
 ```
 
-Separately, run `python3 check.py` from the repository root with Python 3.10 or newer. It compares all seven finite diagnostic suites with their saved outputs. They test identities and examples used during proof development. The asymptotic results require the mathematical arguments in the manuscript.
+[Comparator configuration](Palomar/comparator.json) · [Palomar metadata](Palomar/formalization.yaml)
 
-## Earlier work
+## Layout
 
-The seven notes retain the development of the proofs, including separate moment estimates and conditional results. The manuscript supersedes them for the main expected-cost claims.
+```text
+QuadraticProbing/  definitions, coverage, square counts, cost and insertion history
+Palomar/           Challenge, Solution, Comparator configuration and metadata
+docs/              manuscript, result map, prior work, proof notes and experiments
+scripts/           axiom audit, package checks and finite diagnostics
+```
 
-| Note | Focus |
-| --- | --- |
-| [Large tables](notes/large/quadratic_probing.pdf) | Short prefixes and the composite-size obstruction |
-| [Every load](notes/all-loads/quadratic_probing_all_loads.pdf) | Initial all-load upper bound |
-| [Near capacity](notes/near-capacity/quadratic_probing_near_capacity.pdf) | Individual survival probabilities and higher moments |
-| [Below the square root](notes/sparse/quadratic_probing_sparse.pdf) | Groups of surviving holes |
-| [Across probe lengths](notes/joint/quadratic_probing_joint.pdf) | Combined variance estimate |
-| [Independent intervals](notes/intervals/quadratic_probing_intervals.pdf) | Interval coupling and higher moments |
-| [Critical window](notes/critical/quadratic_probing_critical.pdf) | Rational frequencies and the two-continuation criterion |
+[Library entry point](QuadraticProbing.lean) · [Repository guide](docs/layout.md)
 
-The [locality experiments](experiments/locality/) include the simulation and generator checks for the randomized variant in Appendix F. Table 2 reports a subset of the [saved measurements](experiments/locality/results.csv).
+## Credits
+
+The-Anh Vu-Le is the formalization author and maintainer. The paper is unsigned. [Credits and review scope](docs/CREDITS.md)
+
+## License
+
+[Apache-2.0](LICENSE).
