@@ -1,0 +1,25 @@
+{
+  "challenge_module": "QuadraticProbing.Challenge",
+  "solution_module": "QuadraticProbing.Solution",
+  "theorem_names": [
+    "QuadraticProbingChallenge.triangular_bijective",
+    "QuadraticProbingChallenge.square_prefix",
+    "QuadraticProbingChallenge.prime_squares",
+    "QuadraticProbingChallenge.squareImage_mul",
+    "QuadraticProbingChallenge.completion",
+    "QuadraticProbingChallenge.triangular_completion",
+    "QuadraticProbingChallenge.fast_homes",
+    "QuadraticProbingChallenge.mean_lower",
+    "QuadraticProbingChallenge.remaining_card",
+    "QuadraticProbingChallenge.history_lower",
+    "QuadraticProbingChallenge.square_lower",
+    "QuadraticProbingChallenge.composite_obstruction"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

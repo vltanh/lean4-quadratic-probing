@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Nat.Prime.Defs
@@ -15,8 +16,9 @@ if it repeats a location or succeeds. Summing over homes clears denominators.
 
 Section 1 of the manuscript gives a lower bound n/(4m) and shows why a
 matching upper bound for squares cannot hold on arbitrary composite sizes.
-The comparison concerns these finite estimates and coverage facts. The upper
-bound for the random insertion process lies outside its scope. -/
+The comparison concerns these finite estimates and coverage facts. The lower bound
+also holds after averaging over the insertion history. The random-history
+upper bound lies outside this comparison. -/
 
 @[expose] public section
 
@@ -38,6 +40,14 @@ The sentinel gives cost 2n + 1 for a full table. -/
 def cost (p : ℕ → ZMod n) (F : Finset (ZMod n)) (h : ZMod n) : ℕ :=
   let hits := (Finset.range (2 * n)).filter (fun i => h + offset p i ∈ F)
   (insert (2 * n) hits).min' (Finset.insert_nonempty _ _) + 1
+
+/-- Insert a key at the first free location, erasing that slot from F. -/
+def fill (p : ℕ → ZMod n) (F : Finset (ZMod n)) (h : ZMod n) : Finset (ZMod n) :=
+  F.erase (h + offset p (cost p F h - 1))
+
+/-- Process the homes in index order, starting with every slot free. -/
+def remaining (p : ℕ → ZMod n) {t : ℕ} (homes : Fin t → ZMod n) : Finset (ZMod n) :=
+  (List.ofFn homes).foldl (fill p) Finset.univ
 
 end QuadraticProbing
 -- END SHARED DEFINITIONS
@@ -73,6 +83,12 @@ theorem completion (p : ℕ → ZMod n) (F : Finset (ZMod n)) (hF : F.Nonempty) 
     cost p F h ≤ 2 * n := by
   sorry
 
+/-- The triangular order never needs the scan on a power-of-two table. -/
+theorem triangular_completion (k : ℕ) (F : Finset (ZMod (2 ^ k))) (hF : F.Nonempty)
+    (h : ZMod (2 ^ k)) :
+    cost (fun i : ℕ => ↑(i * (i + 1) / 2)) F h ≤ 2 ^ k := by
+  sorry
+
 /-- At most km homes find a hole within the first k probes. -/
 theorem fast_homes (p : ℕ → ZMod n) (F : Finset (ZMod n)) (k : ℕ) (hk : k ≤ n) :
     (Finset.univ.filter (fun h => cost p F h ≤ k)).card ≤ k * F.card := by
@@ -84,9 +100,21 @@ theorem mean_lower (p : ℕ → ZMod n) (F : Finset (ZMod n)) (hF : F.Nonempty) 
     n ^ 2 ≤ 4 * F.card * ∑ h, cost p F h := by
   sorry
 
+/-- Each successful insertion removes exactly one hole. -/
+theorem remaining_card (p : ℕ → ZMod n) {t : ℕ} (homes : Fin t → ZMod n) (ht : t ≤ n) :
+    (remaining p homes).card = n - t := by
+  sorry
+
+/-- Theorem 1.1, lower inequality. Average over independent uniform homes for
+the history and the next key. There are n^(n-m) equally likely histories. -/
+theorem history_lower (p : ℕ → ZMod n) (m : ℕ) (hm : 0 < m) (hmn : m ≤ n) :
+    n ^ (n - m) * n ^ 2 ≤ 4 * m * ∑ homes : Fin (n - m) → ZMod n,
+      ∑ h, cost p (remaining p homes) h := by
+  sorry
+
 /-- When the square image occupies at most 1/(2m) of the table,
 the mean cost is at least n/2 for every layout with m holes. -/
-theorem square_lower (F : Finset (ZMod n)) (hF : F.Nonempty)
+theorem square_lower (F : Finset (ZMod n)) (_hF : F.Nonempty)
     (hd : 2 * F.card * (squareImage n).card ≤ n) :
     n ^ 2 ≤ 2 * ∑ h, cost (fun i => (i : ZMod n) ^ 2) F h := by
   sorry
