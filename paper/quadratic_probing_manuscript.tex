@@ -266,7 +266,7 @@ the cost of a linear scan on the exceptional event.
 Reference & Offsets & Range & Bound\\
 \midrule
 Kuszmaul and Xi~\cite{KX} & Permutation & $\alpha\le0.089$ & $O(1)$\\
-Guo et al.~\cite{GPW1} & Permutation & $\alpha<\alpha_*$ & $O(1)$\\
+Guo et al.~\cite{GPW1} & Permutation & $\alpha<\alpha_*$ & $O_\alpha(1)$\\
 Guo et al.~\cite{GPW1} & Squares with cap & $\alpha\le0.3761$ & $O(1)$\\
 Zamir~\cite{Zamir} & Permutation & All loads & $O(u^2\log n)$\\
 Hu et al.~\cite{Hu} & Prime squares & $1<u<\sqrt{\log n}$ & $u^{1+o(1)}$\\
@@ -300,7 +300,7 @@ homes have to pay for the entire square sequence. The conclusion holds
 for every layout, regardless of how earlier insertions chose their slots.
 
 The estimate \eqref{eq:target} is the order conjectured in the modern
-literature~\cite{KX,Hu,Smoothed}. We distinguish the uniform question
+literature~\cite{Hu,Smoothed}. We distinguish the uniform question
 from its iterated-limit version. A statement for every fixed free
 fraction as $n\to\infty$ allows the minimum table size to depend on
 that fraction. It need not control insertion with, for example,
@@ -312,8 +312,8 @@ independent of $\e$, along either family of sizes.
 \subsection{Benchmarks}
 Drawing independent cells with replacement gives mean $u$. A fresh
 uniform permutation gives mean $(n+1)/(m+1)$, by symmetry of the
-$m+1$ gaps around the marked cells. In double hashing the probe order
-has a random stride as well as a random starting point. Guibas and
+$m+1$ gaps around the marked cells. For a prime table, double hashing draws a uniform
+home and an independent uniform nonzero stride. Guibas and
 Szemer\'edi~\cite{GS} proved asymptotic equivalence with uniform
 probing up to a load of about $0.31$. Lueker and Molodowitch~\cite{LM}
 used a coupling to extend the comparison to every fixed load below one. A fixed quadratic sequence has no independent stride.
@@ -374,7 +374,7 @@ one of them. This permits the load to approach one.
 Zamir~\cite[Lemma~5.1 and Remark~5.3]{Zamir} bounded the variance of
 the occupied count in a deterministic set $S$ by $\alpha |S|$ for
 symmetric probing at load $\alpha$.
-For distinct fixed shifts this gives a miss bound of order $u^2/k$ at
+For distinct fixed shifts this bounds the miss probability by $O(u^2/k)$ at
 length $k$, hence expected cost $O(u^2\log n)$. Guo, Pettie and
 Wan~\cite[Theorem~4.1 and \S5]{GPW2} compare a history with each of
 its one-input deletions. Their recurrence for the probability that $S$
